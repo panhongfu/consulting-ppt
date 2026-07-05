@@ -284,21 +284,27 @@ class PromptPlanEvidenceTests(unittest.TestCase):
 
             prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
             per_slide_chars = []
+            per_slide_tables = []
             for slide in prs.slides:
                 slide_chars = 0
                 slide_text = []
+                slide_tables = 0
                 for shape in slide.shapes:
                     if getattr(shape, "has_text_frame", False) and shape.text.strip():
                         normalized = " ".join(shape.text.split())
                         slide_chars += len(normalized)
                         slide_text.append(normalized)
+                    if getattr(shape, "has_table", False):
+                        slide_tables += 1
                 per_slide_chars.append(slide_chars)
+                per_slide_tables.append(slide_tables)
                 if len(per_slide_chars) == 2:
                     second_slide_text = "\n".join(slide_text)
 
             self.assertGreaterEqual(per_slide_chars[1], 620, msg=f"slide2 chars={per_slide_chars}")
             self.assertNotIn("补充矩阵区域说明", second_slide_text, msg=second_slide_text)
-            self.assertGreaterEqual(per_slide_chars[3], 340, msg=f"slide4 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_chars[3], 520, msg=f"slide4 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_tables[3], 2, msg=f"slide4 tables={per_slide_tables}")
             self.assertGreaterEqual(per_slide_chars[6], 500, msg=f"slide7 chars={per_slide_chars}")
 
     def test_krohne_ten_page_build_turns_competition_page_into_brand_stage_landscape(self) -> None:

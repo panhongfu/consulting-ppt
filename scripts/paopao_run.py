@@ -6188,6 +6188,13 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     return ("安装加价", "安装复杂度、布线和现场条件都会拉开分体式价差。")
                 return ("配置溢价", "不同配置组合通常比标准口径更能解释终端价差。")
 
+            metric_items = [
+                ("先看配置", "组合决定价差", "材质、衬里、认证和安装顺序比 DN 更重要。"),
+                ("再看附加值", "项目属性拉价", "防爆、协议和现场条件会直接形成项目型溢价。"),
+                ("最后看口径", "口径不是主因", "只按标准口径比较，往往会误判真实成交价。"),
+            ]
+            metric_strip(sl, x, y, w, 0.78, metric_items, fill=C_WHITE)
+
             rows = []
             for item in evidence[:4] or ["配置差异"]:
                 head, detail = pricing_reason(item)
@@ -6195,15 +6202,15 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             add_table(
                 sl,
                 x,
-                y,
+                y + 0.96,
                 w,
-                1.62,
+                1.52,
                 ["配置项", "价格影响", "原因"],
                 rows,
                 col_widths=[max(2.10, w * 0.22), max(1.60, w * 0.18), max(3.20, w * 0.50)],
                 first_col_style=False,
             )
-            left, right = split_lr(0.5, gap=0.14, region=(x, y + 1.82, w, h - 2.28))
+            left, right = split_lr(0.5, gap=0.14, region=(x, y + 2.66, w, h - 3.28))
             lx, ly, lw, lh = left
             rx, ry, rw, rh = right
             panel(
@@ -6217,6 +6224,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     [(fit_text(claim, 78), 9.0, C_TEXT, False)],
                     [(fit_text("同一型号下，配置升级比口径变化更容易直接形成价差。", 72), 8.8, C_TEXT, False)],
                     [(fit_text("因此不能只看 DN 口径，而要看材质、认证、协议和安装方案。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("真正的价格分层来自配置组合是否把项目风险、寿命要求和安装复杂度一起打包进去。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("同样是电磁流量计，不同配置组合对应的客户信任、交付难度和售后责任并不相同。", 72), 8.8, C_TEXT, False)],
                 ],
             )
             panel(
@@ -6230,7 +6239,24 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     [(fit_text("报价拆解要先锁配置组合，再讨论标准型号。", 70), 8.8, C_TEXT, False)],
                     [(fit_text("高附加值订单应优先围绕认证、材质和安装复杂度做解释。", 70), 8.8, C_TEXT, False)],
                     [(fit_text("若只按表价或口径比较，容易误判真实价格带。", 70), 8.8, C_TEXT, False)],
+                    [(fit_text("销售解释顺序应从场景与配置切入，而不是先把讨论缩成 DN 口径价格。", 70), 8.8, C_TEXT, False)],
+                    [(fit_text("只有先讲清配置为什么必要，后续价格差异才更容易被客户和渠道接受。", 70), 8.8, C_TEXT, False)],
                 ],
+            )
+            add_table(
+                sl,
+                x,
+                y + h - 1.08,
+                w,
+                0.54,
+                ["报价拆解顺序", "优先解释项", "经营含义"],
+                [[
+                    "先配置后口径",
+                    fit_text("先看材质 / 认证 / 安装，再看标准型号与 DN 口径。", 30),
+                    fit_text("这样更容易守住高配置订单的价格解释权。", 24),
+                ]],
+                col_widths=[max(1.70, w * 0.18), max(3.60, w * 0.42), max(2.30, w * 0.24)],
+                first_col_style=False,
             )
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
