@@ -6215,6 +6215,77 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
 
 
+        def overlay_executive_overview(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            metric_items = [
+                ("整体盘子", "14 亿元营收", "说明科隆中国区仍是有体量的外资玩家。"),
+                ("核心业务", "7-8 亿电磁业务", "电磁业务本身仍构成主要收入底盘。"),
+                ("当前方向", "船舶 / 数据中心", "资源明显更集中在少数已验证或可跟踪方向。"),
+            ]
+            metric_strip(sl, x, y, w, 0.80, metric_items, fill=C_WHITE)
+            add_table(
+                sl,
+                x,
+                y + 0.98,
+                w,
+                1.30,
+                ["概览维度", "当前表现", "经营含义"],
+                [
+                    ["整体营收", "14 亿元规模", "公司并未退出市场，仍保有中国区业务体量。"],
+                    ["电磁业务", "7-8 亿多收入", "电磁仍是需要单独看待的核心收入底盘。"],
+                    ["重点方向", "船舶 / 数据中心", "经营重心开始集中到少数重点或探索方向。"],
+                ],
+                col_widths=[max(1.24, w * 0.14), max(2.00, w * 0.20), max(4.20, w * 0.48)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.60, gap=0.16, region=(x, y + 2.46, w, h - 3.02))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "当前判断",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("公司仍具规模，但核心问题已从“还能不能做大”转向“如何守住规模与毛利”。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("电磁业务本身仍有 7-8 亿多收入，因此这不是退出型局面，而是偏防守的经营切换。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("后续页面需要围绕组织收缩、产品集中、定价逻辑与少数方向突破口继续展开。", 74), 8.8, C_TEXT, False)],
+                ],
+            )
+            add_table(
+                sl,
+                rx,
+                ry,
+                rw,
+                min(1.38, rh),
+                ["后续主线", "页面落点", "为什么重要"],
+                [
+                    ["经营姿态", "组织经营 / 渠道治理", "判断当前到底是增长型还是守盘型经营。"],
+                    ["收入底盘", "产品结构 / 定价机制", "看收入由哪些型号和价格逻辑支撑。"],
+                    ["资源方向", "应用结构 / 机会判断", "看资源最终集中在哪些行业方向。"],
+                ],
+                col_widths=[max(1.18, rw * 0.18), max(1.90, rw * 0.30), max(2.40, rw * 0.34)],
+                first_col_style=False,
+            )
+            lower_y = ry + 1.54
+            lower_h = max(0.86, rh - 1.54)
+            panel(
+                sl,
+                rx,
+                lower_y,
+                rw,
+                lower_h,
+                "方向含义",
+                [
+                    [(fit_text("船舶是已验证方向，数据中心是值得跟踪的新方向，两者共同说明资源正在向少数重点机会收拢。", 68), 8.8, C_TEXT, False)],
+                    [(fit_text("因此第 1 页的任务不是罗列公司介绍，而是先把“有规模但已转向防守”的经营基调定下来。", 68), 8.8, C_TEXT, False)],
+                ],
+            )
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
+
+
         def overlay_summary_action(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
             stage_titles = [fit_text(item, 18) for item in evidence[:2]] or ["重点方向", "突破口"]
             stages = [(f"S{{idx}}", title, "") for idx, title in enumerate(stage_titles, start=1)]
@@ -6589,7 +6660,9 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             archetype = str(orientation.get("visual_archetype") or "")
             template = str(orientation.get("selected_template") or "")
             role = str(orientation.get("role") or "")
-            if "组织经营" in role:
+            if "综述" in role:
+                overlay_executive_overview(sl, x, y, w, h, claim, evidence)
+            elif "组织经营" in role:
                 overlay_operating_status(sl, x, y, w, h, claim, evidence)
             elif "产品结构" in role:
                 overlay_product_mix(sl, x, y, w, h, claim, evidence)

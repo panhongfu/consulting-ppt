@@ -301,6 +301,8 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                 if len(per_slide_chars) == 2:
                     second_slide_text = "\n".join(slide_text)
 
+            self.assertGreaterEqual(per_slide_chars[0], 850, msg=f"slide1 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_tables[0], 1, msg=f"slide1 tables={per_slide_tables}")
             self.assertGreaterEqual(per_slide_chars[1], 620, msg=f"slide2 chars={per_slide_chars}")
             self.assertNotIn("补充矩阵区域说明", second_slide_text, msg=second_slide_text)
             self.assertGreaterEqual(per_slide_chars[2], 980, msg=f"slide3 chars={per_slide_chars}")
