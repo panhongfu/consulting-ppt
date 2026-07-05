@@ -114,6 +114,58 @@ class LocalPipelineTests(unittest.TestCase):
             self.assertEqual(run_script.returncode, 0, msg=f"{run_script.stdout}\n{run_script.stderr}")
             self.assertTrue(deck_path.exists())
 
+    def test_make_deck_continuation_updates_page_contract_state(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-continuation-state-") as tmp:
+            task_dir = Path(tmp) / "demo-task"
+            task_dir.mkdir(parents=True, exist_ok=True)
+            (task_dir / "qa").mkdir(parents=True, exist_ok=True)
+            (task_dir / "paopao_task.json").write_text(
+                json.dumps(
+                    {
+                        "task_name": "demo-task",
+                        "page_count": 5,
+                        "language": "zh",
+                        "pipeline_mode": "direct_pptx",
+                        "status": "initialized",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "make-deck",
+                    "--task-dir",
+                    str(task_dir),
+                    "--pages",
+                    "10",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(result.returncode, 0, msg=f"{result.stdout}\n{result.stderr}")
+
+            manifest = json.loads((task_dir / "paopao_task.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["page_count"], 10)
+            self.assertEqual(manifest["requested_page_count"], 10)
+            self.assertEqual(manifest["continuation_state"]["previous_page_count"], 5)
+            self.assertEqual(manifest["continuation_state"]["continue_from_slide"], 6)
+            self.assertEqual(manifest["continuation_state"]["continue_to_slide"], 10)
+
+            state = json.loads((task_dir / "qa" / "public_runtime_state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["expected_pages"], 10)
+            self.assertEqual(state["page_contract"]["requested_pages"], 10)
+            self.assertEqual(state["page_contract"]["effective_pages"], 10)
+            self.assertEqual(state["page_contract"]["continuation"]["previous_page_count"], 5)
+            self.assertEqual(state["page_contract"]["continuation"]["continue_to_slide"], 10)
+            self.assertEqual(state["page_contract"]["access_notice"], {})
+
     def test_write_powerpoint_review_command_completes_pptx_gate_for_copied_task(self) -> None:
         source_task = ROOT / "output" / "krohne-interview-5p"
 

@@ -2233,11 +2233,22 @@ def cmd_init(args: argparse.Namespace) -> int:
 
 
 def _write_public_runtime_state(task_dir: Path, expected: int) -> dict[str, object]:
+    manifest = read_task_manifest(task_dir)
+    requested_pages = manifest.get("requested_page_count")
+    requested = requested_pages if isinstance(requested_pages, int) and requested_pages > 0 else expected
+    continuation = manifest.get("continuation_state") if isinstance(manifest.get("continuation_state"), dict) else {}
+    access_notice = manifest.get("access_notice") if isinstance(manifest.get("access_notice"), dict) else {}
     state = _pipeline_step_state(task_dir, expected)
     payload: dict[str, object] = {
         "schema": "paopao.public_runtime_state.v1",
         "task_dir": str(task_dir),
         "expected_pages": expected,
+        "page_contract": {
+            "requested_pages": requested,
+            "effective_pages": expected,
+            "continuation": continuation,
+            "access_notice": access_notice,
+        },
         "next": state,
     }
     state_path = task_dir / "qa" / "public_runtime_state.json"

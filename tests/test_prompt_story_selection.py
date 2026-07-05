@@ -108,6 +108,14 @@ class PromptStorySelectionTests(unittest.TestCase):
         self.assertEqual(slide9["selected_template"], "05B_landscape_zone_grid.md")
         self.assertEqual(slide9["native_component"], "render_user_reference_04_landscape_zones_page")
 
+    def test_krohne_ten_page_plan_keeps_all_ten_slides(self) -> None:
+        plan = self._krohne_ten_page_plan()
+
+        self.assertEqual(plan["expected_pages"], 10)
+        self.assertEqual(len(plan["slides"]), 10)
+        self.assertEqual([item["slide"] for item in plan["slides"]], list(range(1, 11)))
+        self.assertEqual(plan["slides"][-1]["role"], "总结建议")
+
     def test_krohne_ten_page_opportunity_story_avoids_policy_timeline_template(self) -> None:
         plan = self._krohne_ten_page_plan()
         slide8 = plan["slides"][7]
