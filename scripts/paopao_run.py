@@ -933,6 +933,7 @@ PAGE_RENDERER_ARCHETYPES = {
     "render_ref_incense_service_chain_page": "reference:output/chinese-incense-market-2026-3p/image2/image2_reference_02.png",
     "render_ref_incense_four_zone_market_page": "reference:output/chinese-incense-market-2026-3p/image2/image2_reference_03.png",
     "render_ref_outdoor_growth_runway_dashboard_page": "reference:output/outdoor_industry_3p/image2/image2_reference_01.png",
+    "render_ref_outdoor_value_chain_grid_page": "reference:output/outdoor_industry_3p/image2/image2_reference_02.png",
     "render_ref_outdoor_category_matrix_page": "reference:output/outdoor_industry_3p/image2/image2_reference_02.png",
     "render_ref_outdoor_investable_paths_page": "reference:output/outdoor_industry_3p/image2/image2_reference_03.png",
     "render_ref_rice_cooker_research_layer_grid_page": "reference:output/rice-cooker-market/image2/image2_reference_02.png",

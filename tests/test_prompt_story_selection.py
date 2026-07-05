@@ -154,6 +154,23 @@ class PromptStorySelectionTests(unittest.TestCase):
 
         self.assertGreaterEqual(len(catalog), 18)
 
+    def test_value_chain_template_gets_base_component_variant(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        value_chain = by_template["07B_value_chain_layer_map.md"]
+
+        selected_variant = paopao_run.selected_component_variant(
+            value_chain["native_component"],
+            value_chain["template"],
+            3,
+            set(),
+            set(),
+            "",
+            True,
+        )
+
+        self.assertEqual(selected_variant.get("variant"), "base")
+
 
 if __name__ == "__main__":
     unittest.main()
