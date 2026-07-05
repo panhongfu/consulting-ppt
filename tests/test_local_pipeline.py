@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -10,6 +11,109 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_scaffold_direct_build_script_uses_locked_manifest_only(self) -> None:
+        source_task = ROOT / "output" / "krohne-interview-5p"
+
+        with tempfile.TemporaryDirectory(prefix="paopao-scaffold-krohne-") as tmp:
+            task_dir = Path(tmp) / "krohne-interview-5p"
+            shutil.copytree(source_task, task_dir)
+
+            result = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(result.returncode, 0, msg=f"{result.stdout}\n{result.stderr}")
+            script = (task_dir / "build_deck.py").read_text(encoding="utf-8")
+            self.assertIn("direct_build_prompt_manifest.json", script)
+            self.assertIn("direct_build_packet_01.md", script)
+            self.assertIn("def slide_1(", script)
+            self.assertIn("render_market_status_page(", script)
+            self.assertNotIn("analysis_report.md", script)
+            self.assertNotIn("slide_story.json", script)
+            self.assertNotIn("/source/", script)
+
+    def test_scaffolded_build_script_is_python_parseable(self) -> None:
+        source_task = ROOT / "output" / "krohne-interview-5p"
+
+        with tempfile.TemporaryDirectory(prefix="paopao-scaffold-compile-") as tmp:
+            task_dir = Path(tmp) / "krohne-interview-5p"
+            shutil.copytree(source_task, task_dir)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            compiled = subprocess.run(
+                [
+                    "python3",
+                    "-m",
+                    "py_compile",
+                    str(task_dir / "build_deck.py"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(compiled.returncode, 0, msg=f"{compiled.stdout}\n{compiled.stderr}")
+
+    def test_scaffolded_build_script_can_run_in_copied_task_dir(self) -> None:
+        source_task = ROOT / "output" / "krohne-interview-5p"
+
+        with tempfile.TemporaryDirectory(prefix="paopao-scaffold-run-") as tmp:
+            task_dir = Path(tmp) / "krohne-interview-5p"
+            shutil.copytree(source_task, task_dir)
+            deck_path = task_dir / "pptx" / "deck.pptx"
+            if deck_path.exists():
+                deck_path.unlink()
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            run_script = subprocess.run(
+                [
+                    "python3",
+                    str(task_dir / "build_deck.py"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(run_script.returncode, 0, msg=f"{run_script.stdout}\n{run_script.stderr}")
+            self.assertTrue(deck_path.exists())
+
     def test_docs_focus_on_skill_itself_not_repo_history(self) -> None:
         docs = {
             "README": ROOT / "README.md",

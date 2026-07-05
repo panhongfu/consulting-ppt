@@ -24,6 +24,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 import zipfile
 from pathlib import Path
@@ -5709,6 +5710,349 @@ def build_direct_build_prompt_text(task_dir: Path, idx: int) -> str:
         analysis_text.rstrip(),
         DIRECT_BUILD_OUTPUT_CONTRACT.rstrip(),
     ]) + "\n"
+
+
+def _safe_nav_label(value: object, fallback: str) -> str:
+    text = _clean_assignment_text(value, limit=24)
+    if not text:
+        return fallback
+    text = re.sub(r"[，,。:：；;（）()\[\]【】]", "", text)
+    text = re.sub(r"\s+", "", text)
+    return text[:8] or fallback
+
+
+def _generated_nav_labels(manifest: dict[str, object]) -> list[str]:
+    slides = manifest.get("slides")
+    if not isinstance(slides, list):
+        return []
+    labels: list[str] = []
+    for idx, entry in enumerate(slides, start=1):
+        if not isinstance(entry, dict):
+            labels.append(f"{idx:02d}")
+            continue
+        labels.append(
+            _safe_nav_label(
+                entry.get("role") or entry.get("section_name") or entry.get("title"),
+                f"{idx:02d}",
+            )
+        )
+    return labels
+
+
+def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) -> str:
+    slides = manifest.get("slides")
+    if not isinstance(slides, list) or not slides:
+        raise SystemExit("qa/direct_build_prompt_manifest.json 缺少 slides 列表，无法生成 build_deck.py")
+
+    nav_labels = _generated_nav_labels(manifest)
+    packet_paths = {
+        int(entry["slide"]): str(entry["packet_path"])
+        for entry in slides
+        if isinstance(entry, dict) and isinstance(entry.get("slide"), int) and entry.get("packet_path")
+    }
+    slide_defs: list[str] = []
+    slide_calls: list[str] = []
+    for position, entry in enumerate(slides):
+        if not isinstance(entry, dict):
+            continue
+        slide = int(entry.get("slide", position + 1))
+        component = str(entry.get("selected_native_component") or "").strip()
+        if not component:
+            raise SystemExit(f"qa/direct_build_prompt_manifest.json 第 {slide} 页缺少 selected_native_component")
+        slide_defs.append(
+            textwrap.dedent(
+                f"""
+                def slide_{slide}(prs, manifest, orientations, packets):
+                    sl = new_slide(prs)
+                    payload = build_component_payload(orientations[{slide}])
+                    {component}(sl, **payload)
+                    apply_locked_overlay(
+                        sl,
+                        orientations[{slide}],
+                        active_index={slide - 1},
+                    )
+                """
+            ).strip()
+        )
+        slide_calls.append(f"    slide_{slide}(prs, manifest, orientations, packets)")
+
+    packet_map_text = "\n".join(
+        f"    {slide}: PACKET_DIR / {json.dumps(Path(path).name, ensure_ascii=False)},"
+        for slide, path in sorted(packet_paths.items())
+    )
+    nav_labels_text = json.dumps(nav_labels, ensure_ascii=False)
+    slide_def_text = "\n\n\n".join(slide_defs)
+    slide_call_text = "\n".join(slide_calls)
+
+    raw = f"""\
+        from __future__ import annotations
+
+        import hashlib
+        import json
+        import re
+        import sys
+        from pathlib import Path
+
+        TASK_DIR = Path(__file__).resolve().parent
+        REPO_ROOT = Path({json.dumps(str(PLUGIN_ROOT), ensure_ascii=False)})
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+        from deck_frame import *  # noqa: E402,F401,F403
+
+
+        MANIFEST_PATH = TASK_DIR / "qa" / "direct_build_prompt_manifest.json"
+        PACKET_DIR = TASK_DIR / "qa" / "direct_build_prompt_packets"
+        PACKET_PATHS = {{
+        {packet_map_text}
+        }}
+        NAV_LABELS = {nav_labels_text}
+
+
+        def sha256_text(text: str) -> str:
+            return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+        def load_locked_context() -> tuple[dict[str, object], dict[int, dict[str, object]], dict[int, str]]:
+            manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+            packets: dict[int, str] = {{}}
+            orientations: dict[int, dict[str, object]] = {{}}
+            for entry in manifest.get("slides", []):
+                slide = int(entry["slide"])
+                packet_path = TASK_DIR / entry["packet_path"]
+                packet_text = packet_path.read_text(encoding="utf-8")
+                packet_sha = sha256_text(packet_text)
+                if packet_sha != entry["packet_sha256"]:
+                    raise RuntimeError(f"Packet hash mismatch for slide {{slide}}: {{packet_path}}")
+                packets[slide] = packet_text
+                pattern = "SLIDE_%02d_ORIENTATION:\\\\s*\\\\n\\\\n(\\\\{{.*?\\\\}})\\\\n\\\\n---\\\\n\\\\nSOURCE_ANALYSIS_CONTEXT:" % slide
+                match = re.search(pattern, packet_text, re.S)
+                if not match:
+                    raise RuntimeError(f"Orientation block missing in packet {{packet_path}}")
+                orientations[slide] = json.loads(match.group(1))
+            return manifest, orientations, packets
+
+
+        def fit_text(value: object, limit: int = 72) -> str:
+            text = re.sub(r"\\s+", " ", str(value or "")).strip()
+            if len(text) <= limit:
+                return text
+            return text[: max(12, limit - 1)].rstrip() + "…"
+
+
+        def split_metric(text: str, idx: int) -> tuple[str, str, str]:
+            text = fit_text(text, 70)
+            m = re.search(r"(\\d[\\d.,%-]*\\s*(?:亿|万|倍|%|亿元|亿元级|bn|mn|m|k)?)", text, re.IGNORECASE)
+            if m:
+                value = m.group(1).strip()
+                label = fit_text(text[: m.start()].strip(" ：:-") or f"指标{{idx}}", 14)
+                note = fit_text(text[m.end():].strip(" ：:-") or "来源材料", 24)
+                return (label or f"指标{{idx}}", value, note or "来源材料")
+            return (fit_text(text, 14) or f"指标{{idx}}", str(idx), "来源材料")
+
+
+        def evidence_pairs(items: list[str], *, limit: int = 4) -> list[tuple[str, str]]:
+            pairs: list[tuple[str, str]] = []
+            for idx, item in enumerate(items[:limit], start=1):
+                parts = re.split(r"[：:;；，,]", item, maxsplit=1)
+                if len(parts) == 2 and parts[0].strip():
+                    head, body = parts
+                else:
+                    head, body = f"证据{{idx}}", item
+                pairs.append((fit_text(head, 16), fit_text(body, 44)))
+            if not pairs:
+                pairs.append(("证据", "补充来源材料中的关键事实与判断。"))
+            return pairs
+
+
+        def card_items(items: list[str], *, limit: int = 3) -> list[dict[str, object]]:
+            cards: list[dict[str, object]] = []
+            for idx, item in enumerate(items[:limit], start=1):
+                cards.append({{
+                    "title": fit_text(f"要点{{idx}}", 12),
+                    "bullets": [fit_text(item, 52)],
+                }})
+            if not cards:
+                cards.append({{"title": "要点", "bullets": ["补充关键机制、含义和证据。"]}})
+            return cards
+
+
+        def proof_points(items: list[str], *, limit: int = 4) -> list[dict[str, str]]:
+            pairs = evidence_pairs(items, limit=limit)
+            return [{{"title": head, "body": body}} for head, body in pairs]
+
+
+        def decision_items(items: list[str], *, limit: int = 4) -> list[tuple[str, str]]:
+            pairs = evidence_pairs(items, limit=limit)
+            return [(fit_text(head, 14), fit_text(body, 36)) for head, body in pairs]
+
+
+        def chart_spec(items: list[str]) -> dict[str, object]:
+            values = []
+            for idx, item in enumerate(items[:4], start=1):
+                m = re.search(r"(\\d+(?:\\.\\d+)?)", item)
+                values.append(float(m.group(1)) if m else float(idx))
+            if not values:
+                values = [1.0, 2.0, 3.0]
+            return {{
+                "title": "核心证据",
+                "categories": [f"项{{idx}}" for idx in range(1, len(values) + 1)],
+                "series": [("证据强度", values)],
+                "chart_type": "column",
+                "show_legend": False,
+                "label_fmt": "0.0",
+            }}
+
+
+        def build_component_payload(orientation: dict[str, object]) -> dict[str, object]:
+            evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
+            claim = fit_text(orientation.get("core_claim_hint") or orientation.get("title") or "核心判断", 120)
+            variant = str(orientation.get("selected_variant") or "").strip() or None
+            return {{
+                "thesis": claim,
+                "metrics": [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)],
+                "evidence_items": evidence_pairs(evidence, limit=4),
+                "story_cards": card_items(evidence, limit=3),
+                "proof_points": proof_points(evidence, limit=4),
+                "decision_items": decision_items(evidence, limit=4),
+                "chart": chart_spec(evidence),
+                "region": main_region(),
+                "variant": variant,
+            }}
+
+
+        def draw_nav(sl, active_index: int) -> None:
+            nav_count = max(1, len(NAV_LABELS))
+            nav_gap = 0.06
+            nav_x = 0.28
+            total_w = 12.64
+            nav_w = max(0.88, (total_w - nav_gap * (nav_count - 1)) / nav_count)
+            nav_y = 0.08
+            nav_h = 0.28
+            for idx, label in enumerate(NAV_LABELS):
+                fill = RGBColor(0x37, 0x60, 0x92) if idx == active_index else RGBColor(0xF0, 0xF5, 0xFA)
+                color = RGBColor(0xFF, 0xFF, 0xFF) if idx == active_index else RGBColor(0x37, 0x60, 0x92)
+                box(sl, nav_x + idx * (nav_w + nav_gap), nav_y, nav_w, nav_h, fill=fill, bcolor=RGBColor(0xD9, 0xE6, 0xF2), bw=0.6, rounded=False)
+                txt(sl, nav_x + idx * (nav_w + nav_gap), nav_y + 0.08, nav_w, 0.10, [[(label, 8.0, color, True)]], align=PP_ALIGN.CENTER, line_spacing=0.92, space_after=0)
+
+
+        def overlay_dashboard(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
+            metric_strip(sl, x, y, w, 0.78, [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)], fill=C_WHITE)
+            left, right = split_lr(0.62, gap=0.16, region=(x, y + 0.96, w, h - 1.58))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(sl, lx, ly, lw, lh, "关键证据", [[(fit_text(item, 60), 9.0, C_TEXT, False)] for item in evidence[:5]] or [[("补充关键证据", 9.0, C_TEXT, False)]])
+            rows = equal_rows(min(4, max(1, len(evidence[:4]))), gap=0.08, region=(rx, ry, rw, rh))
+            for idx, (row_y, row_h) in enumerate(rows, start=1):
+                text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充含义与动作"
+                panel(sl, rx, row_y, rw, row_h, f"判断{{idx}}", [[(fit_text(text, 48), 8.8, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
+        def overlay_matrix(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
+            left, right = split_lr(0.74, gap=0.16, region=(x, y, w, h - 0.54))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            cells = grid(2, 2, gap=0.12, region=(lx, ly, lw, lh))
+            for idx, cell in enumerate([cells[0][0], cells[0][1], cells[1][0], cells[1][1]], start=1):
+                cx, cy, cw, ch = cell
+                text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充矩阵区块说明"
+                panel(sl, cx, cy, cw, ch, f"区块{{idx}}", [[(fit_text(text, 42), 8.8, C_TEXT, False)]])
+            rail_rows = equal_rows(min(4, max(1, len(evidence[:4]))), gap=0.08, region=(rx, ry, rw, rh))
+            for idx, (row_y, row_h) in enumerate(rail_rows, start=1):
+                text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充决策含义"
+                panel(sl, rx, row_y, rw, row_h, f"决策{{idx}}", [[(fit_text(text, 40), 8.6, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="证据")
+
+
+        def overlay_flow(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
+            stages = [fit_text(item, 18) for item in evidence[:4]] or ["阶段一", "阶段二", "阶段三"]
+            add_flow(sl, x, y, w, 1.18, stages[:4], fill=C_WHITE, accent=C_PRIMARY)
+            cols = equal_cols(min(3, max(1, len(evidence[:3]))), gap=0.12, region=(x, y + 1.36, w, h - 1.92))
+            for idx, (cx, cw) in enumerate(cols, start=1):
+                text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充动作、角色与输出物"
+                panel(sl, cx, y + 1.36, cw, h - 1.92, f"模块{{idx}}", [[(fit_text(text, 46), 8.8, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
+
+
+        def overlay_default(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
+            cols = equal_cols(3, gap=0.12, region=(x, y, w, h - 0.58))
+            for idx, (cx, cw) in enumerate(cols, start=1):
+                text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充核心事实、机制或判断"
+                panel(sl, cx, y, cw, h - 0.58, f"模块{{idx}}", [[(fit_text(text, 50), 8.8, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
+        def apply_locked_overlay(sl, orientation: dict[str, object], *, active_index: int) -> None:
+            evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
+            title = fit_text(orientation.get("title") or "咨询风页面", 90)
+            takeaway = fit_text(orientation.get("core_claim_hint") or title, 120)
+            box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
+            draw_nav(sl, active_index)
+            line(sl, 0.28, 0.42, 13.02, 0.42, RGBColor(0x37, 0x60, 0x92), 1.0)
+            txt(sl, 0.36, 0.54, 12.20, 0.42, [[(title, 20.0, RGBColor(0x1C, 0x19, 0x17), True)]], line_spacing=0.94, space_after=0)
+            x, y, w, h = main_region()
+            archetype = str(orientation.get("visual_archetype") or "")
+            if archetype in {{"dashboard", "bridge_economics"}}:
+                overlay_dashboard(sl, x, y, w, h, evidence)
+            elif archetype in {{"matrix_grid", "map_landscape"}}:
+                overlay_matrix(sl, x, y, w, h, evidence)
+            elif archetype in {{"flow_path", "scr_thesis"}}:
+                overlay_flow(sl, x, y, w, h, evidence)
+            else:
+                overlay_default(sl, x, y, w, h, evidence)
+            box(sl, 0.28, 6.78, 12.72, 0.34, fill=RGBColor(0x37, 0x60, 0x92), bcolor=RGBColor(0x37, 0x60, 0x92), bw=0.8, rounded=False)
+            txt(sl, 0.44, 6.86, 12.10, 0.16, [[(takeaway, 9.8, C_WHITE, True)]], line_spacing=0.92, space_after=0)
+            txt(sl, 0.30, 7.18, 12.00, 0.08, [[("来源：锁定构建包与源材料分析。", 5.8, C_GREY, False)]], line_spacing=0.90, space_after=0)
+
+
+        {slide_def_text}
+
+
+        def build_deck(output_path: Path | None = None) -> Path:
+            manifest, orientations, packets = load_locked_context()
+            prs = new_deck()
+            set_ui_language("zh")
+        {slide_call_text}
+            out = output_path or (TASK_DIR / "pptx" / "deck.pptx")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            prs.save(str(out))
+            return out
+
+
+        if __name__ == "__main__":
+            build_deck()
+        """
+    normalized = "\n".join(
+        line[8:] if line.startswith("        ") else line
+        for line in raw.splitlines()
+    )
+    return normalized.lstrip() + "\n"
+
+
+def cmd_scaffold_direct_build_script(args: argparse.Namespace) -> int:
+    task_dir = Path(args.task_dir).resolve()
+    expected = expected_pages_from_task(task_dir)
+    if not expected:
+        raise SystemExit("缺少预期页数。请先初始化任务。")
+    manifest_path = direct_build_prompt_manifest_path(task_dir)
+    if not manifest_path.exists():
+        raise SystemExit("缺少 qa/direct_build_prompt_manifest.json。请先运行 prepare-direct-build-packets。")
+    build_script = task_dir / "build_deck.py"
+    if build_script.exists() and not getattr(args, "force", False):
+        raise SystemExit("build_deck.py 已存在；如需覆盖请传入 --force。")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if int(manifest.get("expected_pages", 0) or 0) != int(expected):
+        raise SystemExit("qa/direct_build_prompt_manifest.json 页数与当前任务不一致；请先刷新 direct build packets。")
+    script_text = render_direct_build_scaffold(task_dir, manifest)
+    build_script.write_text(script_text, encoding="utf-8")
+    print(json.dumps({
+        "ok": True,
+        "task_dir": str(task_dir),
+        "build_script": str(build_script),
+        "slides": expected,
+        "next_action": f"python3 {build_script}",
+    }, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_prepare_direct_build_packets(args: argparse.Namespace) -> int:
@@ -11779,6 +12123,14 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
     )
     direct_packets.add_argument("--task-dir", required=True)
     direct_packets.set_defaults(func=cmd_prepare_direct_build_packets)
+
+    scaffold_direct = sub.add_parser(
+        "scaffold-direct-build-script",
+        help="基于锁定的 direct build manifest 生成可复现的 build_deck.py 脚手架",
+    )
+    scaffold_direct.add_argument("--task-dir", required=True)
+    scaffold_direct.add_argument("--force", action="store_true")
+    scaffold_direct.set_defaults(func=cmd_scaffold_direct_build_script)
 
     pptx_previews = sub.add_parser(
         "render-pptx-previews",

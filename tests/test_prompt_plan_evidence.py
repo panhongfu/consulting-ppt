@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -21,6 +22,183 @@ spec.loader.exec_module(paopao_run)
 
 
 class PromptPlanEvidenceTests(unittest.TestCase):
+    def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
+        fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
+
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-scaffold-") as tmp:
+            task_dir = Path(tmp)
+            analysis_dir = task_dir / "analysis"
+            analysis_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(fixture, analysis_dir / "slide_story.json")
+
+            (task_dir / "paopao_task.json").write_text(
+                json.dumps(
+                    {
+                        "task_name": "medical-pump-longdeck-temp",
+                        "page_count": 13,
+                        "language": "zh",
+                        "pipeline_mode": "direct_pptx",
+                        "status": "initialized",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            (analysis_dir / "analysis_report.md").write_text(
+                textwrap.dedent(
+                    """
+                    ## 一、完整阅读
+                    - 已完整阅读并重构这份 13 页长 deck benchmark 的逐页故事，用于验证研究型咨询 deck 的页型选择与施工单锁定能力。
+                    - 本轮重点不是复写全部外部市场研究，而是验证本地产线对封面、目录、执行摘要、定义拆解、应用优先级、竞争/替代页、入口公司地图、专家画像与行动路线的处理能力。
+
+                    ## 二、证据地图
+                    - 封面和目录页要界定“扫盲 + 访谈准备”语境，避免误读成终局市场测算。
+                    - 中段要覆盖定义拆解、双线对比、三条应用线优先级、A 线框架、液冷格局与替代泵对照。
+                    - 后段要覆盖入口公司地图、专家画像、行动路线与总结建议。
+                    - 共享组件尤其关键：框架页需要判断栏与底部收束，公司/专家页需要可执行分组，路线页需要决策框。
+
+                    ## 三、核心判断
+                    - 这套 benchmark 的价值在于验证整套研究 deck 的节奏是否完整，而不是只验证单页分析是否能选中。
+                    - 如果没有封面、目录、应用优先级、公司地图和专家画像，长 deck 会像分析碎片，不像可交付咨询稿。
+                    - 因此 build packet 必须把页面骨架和共享组件一起锁定，不能只给一个模板名就结束。
+
+                    ## 四、逐页证据规划
+                    ### 第 1 页：封面
+                    应包含的证据：
+                    - 扫盲简报
+                    - 访谈准备
+                    - 内部使用
+                    ### 第 2 页：目录
+                    应包含的证据：
+                    - 范围界定
+                    - 技术拆解
+                    - 场景判断
+                    - 竞争替代
+                    - 访谈落地
+                    ### 第 3 页：执行摘要
+                    应包含的证据：
+                    - 影像液冷优先
+                    - 制药输送可跟踪
+                    - 患者液路暂缓
+                    ### 第 4 页：定义分类
+                    应包含的证据：
+                    - 三螺杆解决稳定输送
+                    - 屏蔽式解决无动密封
+                    - 二者叠加形成研究对象
+                    ### 第 5 页：方案对比
+                    应包含的证据：
+                    - 设备液冷
+                    - 制药输送
+                    - 采购方差异
+                    - 认证门槛差异
+                    ### 第 6 页：应用场景扫描
+                    应包含的证据：
+                    - A 线优先
+                    - B 线跟踪
+                    - C 线暂缓
+                    ### 第 7 页：机制框架
+                    应包含的证据：
+                    - 技术适配
+                    - 公开证据
+                    - 采购链角色
+                    - 验证路径
+                    ### 第 8 页：竞争格局
+                    应包含的证据：
+                    - 离心泵主流
+                    - 三螺杆边界
+                    - 进口品牌主导
+                    ### 第 9 页：替代方案对照
+                    应包含的证据：
+                    - 主流泵型地图
+                    - 卫生级泵竞争
+                    - 切换价值验证
+                    ### 第 10 页：公司地图
+                    应包含的证据：
+                    - 冷却系统商
+                    - 热管理方案商
+                    - 泵供应商
+                    ### 第 11 页：专家画像
+                    应包含的证据：
+                    - 热管理角色
+                    - 泵应用角色
+                    - 制药工艺角色
+                    - 怎么找人
+                    ### 第 12 页：行动路线
+                    应包含的证据：
+                    - 第一阶段验证 A 线
+                    - 第二阶段评估 B 线
+                    - 输出物和访谈路径
+                    ### 第 13 页：总结建议
+                    应包含的证据：
+                    - 先验证场景
+                    - 再做量化深挖
+                    - 统一研究口径
+
+                    ## 五、限制与边界
+                    - 这是 benchmark task，用来验证页型路由与 build packet 质量，不等于已经完成最终研究稿。
+                    - 当前不引入外部新增数据，因此不对市场规模和客户切换比例做定量承诺。
+                    - 本轮重点是长 deck 的结构完整性、共享组件穿透和施工单可执行性，而不是最终视觉润色。
+                    """
+                ).strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (analysis_dir / "prompt_selection_audit.md").write_text(
+                textwrap.dedent(
+                    """
+                    # 提示模板选择审计
+
+                    本轮针对 13 页研究型咨询稿做页型路由与施工单锁定验证。判断标准不是“哪一页最好看”，而是整套 deck 是否具备完整的咨询研究节奏，且每页是否把最关键的结构约束和共享组件一并锁定到后续施工单中。
+
+                    这套材料的第一页和第二页承担开场与导航职责，因此必须有清晰的封面和目录骨架；如果直接用分析页替代，整套 deck 的阅读门槛会显著升高。第三页执行摘要需要先给出优先级结论，第四页定义页用于统一术语，第五至第九页负责主体分析，包括两条主线对比、三条应用线优先级、A 线框架、液冷竞争格局和替代泵对照。第十至第十二页进一步转入执行落地，包括入口公司地图、专家画像和行动路线。最后一页再用总结建议收束统一口径。
+
+                    这意味着本轮的页型选择不能只看单页关键词匹配，还要看整套 deck 是否像一套完整研究稿。封面和目录解决进入问题，执行摘要解决结论先行，定义和对比页解决范围与结构问题，中段框架页和格局页解决论证密度，后段公司地图、专家画像和行动路线解决可执行性。如果这些角色错位，长 deck 虽然可能单页还能看，但整体上会失去咨询交付感。
+
+                    共享组件是本轮的第二个检查重点。框架页需要判断栏、逻辑带和底部收束；公司地图和专家画像页需要结构化分组而不是简单罗列；行动路线页需要决策框和底部结论带。如果这些组件只停留在 prompt catalog 元数据里，而没有进入 direct build packet，那么 build 阶段仍然可能把页面做成稀疏的普通信息卡，而不是紧凑的咨询页。
+
+                    因此，本轮审计结论是：页型选择必须同时服务于长 deck 节奏完整性和 build 约束可执行性。页面不是随机挑选，而是围绕阅读路径、论证骨架、共享组件和后续施工单的可复现性进行选择。只有这样，这个 benchmark 才能真正用来比较后续迭代是否让产线更像一个可交付的自动咨询 PPT 系统。
+                    """
+                ).strip()
+                + "\n",
+                encoding="utf-8",
+            )
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            (analysis_dir / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+
+            self.assertEqual(result, 0)
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+            script = (task_dir / "build_deck.py").read_text(encoding="utf-8")
+            self.assertIn("def slide_13(", script)
+            self.assertIn("direct_build_packet_13.md", script)
+            self.assertNotIn("analysis_report.md", script)
+
     def test_prepare_direct_build_packets_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
 
