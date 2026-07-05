@@ -84,6 +84,27 @@ class LocalPipelineTests(unittest.TestCase):
             for needle in forbidden:
                 self.assertNotIn(needle, text, msg=f"{label}: {needle}")
 
+    def test_core_docs_reduce_remaining_prose_english(self) -> None:
+        docs = {
+            "README": ROOT / "README.md",
+            "PROMPT_INDEX": ROOT / "prompts" / "INDEX.md",
+            "SYSTEM_PROMPT": ROOT / "prompts" / "SYSTEM_PROMPT.md",
+        }
+        forbidden = [
+            "本地 QA",
+            "Situation / Complication / Resolution",
+            "build 的不是",
+            "deck 的执行摘要",
+            "synthesis / footer 区",
+            "Arial fallback",
+            "Bullet 要写事实",
+            "font size / x,y 坐标 / px",
+        ]
+        for label, path in docs.items():
+            text = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                self.assertNotIn(needle, text, msg=f"{label}: {needle}")
+
     def test_key_docs_are_further_localized(self) -> None:
         docs = {
             "README": ROOT / "README.md",
