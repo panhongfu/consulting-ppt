@@ -440,6 +440,83 @@ class PromptPlanEvidenceTests(unittest.TestCase):
 
             self.assertGreaterEqual(priority_objects, 1, msg=f"slide6 native objects={priority_objects}")
 
+    def test_medical_longdeck_cover_agenda_and_priority_pages_use_source_driven_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-semantic-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide1_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[0].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+            slide2_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[1].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+            slide6_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[5].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+
+            self.assertIn("扫盲简报", slide1_text)
+            self.assertIn("访谈准备", slide1_text)
+            self.assertNotIn("Princeton dissertation", slide1_text)
+            self.assertNotIn("microeconomic", slide1_text.lower())
+
+            self.assertIn("范围界定", slide2_text)
+            self.assertIn("技术拆解", slide2_text)
+            self.assertIn("场景判断", slide2_text)
+            self.assertNotIn("中国血脂管理指南", slide2_text)
+
+            self.assertIn("影像/放疗液冷证据最强", slide6_text)
+            self.assertIn("A 线优先", slide6_text)
+            self.assertIn("B 线跟踪", slide6_text)
+            self.assertIn("C 线暂缓", slide6_text)
+            self.assertNotIn("238家马来西亚科技公司", slide6_text)
+
     def test_krohne_ten_page_build_keeps_native_exhibits_on_value_chain_and_framework_pages(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-exhibits-") as tmp:
             task_dir = Path(tmp)

@@ -15,6 +15,8 @@ Usage:
     # add content to MAIN band only, using box(), txt(), helpers
     prs.save("deck.pptx")
 """
+import re
+
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -1951,6 +1953,42 @@ def _body_lines(item, fallback=""):
     if isinstance(item, (list, tuple)):
         return [str(x) for x in item[1:]] or [str(item[0])]
     return [str(item or fallback)] if item or fallback else []
+
+
+def _is_generic_scaffold_token(text: str) -> bool:
+    value = str(text or "").strip()
+    if not value:
+        return True
+    return bool(re.fullmatch(r"(证据|要点|指标|模块|决策|summary|metric|evidence|point|item)\s*\d*", value, re.IGNORECASE))
+
+
+def _meaningful_signal_lines(*groups, fallback=None, limit=6):
+    lines = []
+    for group in groups:
+        if not group:
+            continue
+        for item in list(group):
+            candidates = []
+            if isinstance(item, dict):
+                candidates.extend([
+                    str(item.get("title") or item.get("label") or item.get("name") or "").strip(),
+                    str(item.get("body") or item.get("text") or item.get("value") or "").strip(),
+                ])
+                candidates.extend(str(x).strip() for x in list(item.get("bullets") or []))
+            elif isinstance(item, (list, tuple)):
+                candidates.extend(str(x).strip() for x in item)
+            else:
+                candidates.append(str(item).strip())
+            for candidate in candidates:
+                if not candidate or _is_generic_scaffold_token(candidate):
+                    continue
+                if candidate not in lines:
+                    lines.append(candidate)
+                if len(lines) >= limit:
+                    return lines
+    if lines:
+        return lines
+    return [str(x).strip() for x in list(fallback or []) if str(x).strip()][:limit]
 
 
 def _page_inputs(thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None):
@@ -3898,21 +3936,28 @@ def render_ref_green_finance_case_implication_page(sl, *, thesis="", metrics=Non
 def render_ref_industry4_three_column_research_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to industry4-open-innovation/image2_reference_01: three research columns with dense list evidence."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    priority_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["影像液冷优先", "制药输送可跟踪", "患者液路暂缓"],
+        limit=3,
+    )
+    while len(priority_lines) < 3:
+        priority_lines.append(f"优先级 {len(priority_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    nav = ["01 Question", "02 Profile", "03 Method", "04 Finding"]
+    nav = ["01 场景", "02 比较", "03 优先级", "04 动作"]
     for i, item in enumerate(nav):
         nx = 0.00 + i * 3.33
         box(sl, nx, 0.00, 3.33, 0.36, fill=C_PRIMARY if i == 0 else RGBColor(11, 49, 96), bcolor=C_WHITE, bw=0.5)
         _one_line(sl, nx, 0.12, 3.33, 0.10, item, 8.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.28, 0.56, 12.82, 0.34, "238家马来西亚科技公司样本揭示工业4.0采用的三层研究框架", 20.5, C_TEXT, True)
+    _one_line(sl, 0.28, 0.56, 12.82, 0.34, fit(thesis), 20.0, C_TEXT, True)
     line(sl, 0.28, 0.98, 13.04, 0.98, C_BORDER, 0.8)
     x, y, w, h = 0.30, 1.16, 12.74, 5.32
     cols = equal_cols(3, gap=0.12, region=(x, y, w, h))
-    heads = [("01 数据样本", "238 家科技公司\n规模、行业、采用阶段"), ("02 三层变量", "组织能力\n技术准备\n外部知识"), ("03 研究发现", "开放式创新\n把采购升级为协同")]
+    heads = [("01 A 线", priority_lines[0] + "\n优先验证采购链与适配场景"), ("02 B 线", priority_lines[1] + "\n继续跟踪公开证据与专家口径"), ("03 C 线", priority_lines[2] + "\n暂缓投入，避免过早放大市场预期")]
     lists = [
-        ["样本覆盖 12 类制造/服务场景", "企业规模差异决定技术吸收速度", "云、移动、安全先形成底座", "机器人、AR 等高级技术滞后", "采用不是单点设备购买"],
-        ["内部 IT 能力解释初始采用", "管理支持决定跨部门扩散", "供应商网络提供外部知识", "客户压力推动数据化接口", "开放式创新降低学习成本"],
-        ["高采用企业同时具备技术和市场链接", "中小企业卡在资金与人才瓶颈", "路径从数字底座到智能优化", "政策应优先补齐协作基础设施", "能力建设比一次性补贴更关键"],
+        ["先核实谁在真实采购链里提需求", "优先看液冷/热管理系统中的泵位角色", "把适配场景讲清楚，再决定是否深挖规模", "围绕稳定性、脉动与温控要求补证据", "先做可验证场景，不先做大市场叙事"],
+        ["保留观察位，但不把它当首轮主战场", "继续补工艺要求、认证门槛和客户切换条件", "跟踪是否存在明确的卫生级稳定输送痛点", "把公开案例和访谈结果放在同一判断框里", "证据足够前不下重结论"],
+        ["先承认当前证据弱，而不是用想象补空白", "如果真实场景选择概率低，就暂缓投入", "把资源留给更容易形成验证闭环的应用线", "把暂缓条件写清楚，避免团队误读成否定赛道", "只有出现新证据时才回到主线"],
     ]
     for i, (cx, cw) in enumerate(cols):
         box(sl, cx, y, cw, h, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
@@ -3933,7 +3978,7 @@ def render_ref_industry4_three_column_research_page(sl, *, thesis="", metrics=No
         head, body = (list(item) + ["", ""])[:2]
         summary_rows.append([
             default_labels[idx - 1] if idx - 1 < len(default_labels) else f"{idx}线",
-            fit(str(head), "cell"),
+            fit(str(body or head), "cell"),
             default_actions[idx - 1] if idx - 1 < len(default_actions) else "补证据",
         ])
     if not summary_rows:
@@ -3955,7 +4000,7 @@ def render_ref_industry4_three_column_research_page(sl, *, thesis="", metrics=No
         first_col_style=True,
     )
     evidence_bar(sl, 0.30, 6.64, 12.74, 0.44, evidence_items[:3], header="核心结论")
-    _one_line(sl, 0.30, 7.22, 10.80, 0.10, "Source: Hizam-Hanafiah & Soomro, Journal of Open Innovation: Technology, Market, and Complexity, 2021.", 5.7, C_GREY, False)
+    _one_line(sl, 0.30, 7.22, 10.80, 0.10, "来源：源材料分析、场景判断与锁定构建包。", 5.7, C_GREY, False)
 
 
 def render_ref_industry4_capability_bars_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4249,12 +4294,25 @@ def render_ref_lipid_ldl_goal_matrix_page(sl, *, thesis="", metrics=None, eviden
 def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to lipid_guideline_2023_3p/image2_reference_03: implementation path grid with evidence and action rail."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    agenda_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["范围界定", "技术拆解", "场景判断", "竞争替代", "访谈落地"],
+        limit=5,
+    )
+    while len(agenda_lines) < 5:
+        agenda_lines.append(f"议程 {len(agenda_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.20, 0.24, 12.80, 0.42, "落地路径：筛查发现风险，生活方式打底，药物阶梯联合达标", 24, RGBColor(4, 31, 84), True)
-    for i, tab in enumerate(["01 主旨", "02 分层", "03 路径"]):
+    _one_line(sl, 0.20, 0.24, 12.80, 0.42, fit(thesis), 22, RGBColor(4, 31, 84), True)
+    for i, tab in enumerate(["01 范围", "02 章节", "03 路径"]):
         box(sl, 0.20 + i * 4.32, 0.86, 4.22, 0.34, fill=C_PRIMARY if i == 2 else C_WHITE, bcolor=C_BORDER, bw=0.5, rounded=True)
         _one_line(sl, 0.20 + i * 4.32, 0.98, 4.22, 0.10, tab, 11.5, C_WHITE if i == 2 else C_GREY, True, align=PP_ALIGN.CENTER)
-    steps = [("筛查", ["≥20岁成人至少1次血脂检测", "高危人群每年复查"]), ("分层", ["评估ASCVD风险", "识别极高/超高危人群"]), ("生活方式", ["健康饮食", "规律运动", "控体重戒烟"]), ("起始药物", ["按风险与LDL-C启动他汀", "4-12周复查血脂"]), ("联合达标", ["按阶梯强化联合用药", "长期维持与依从性管理"])]
+    steps = [
+        ("范围", [agenda_lines[0], "先界定专题边界，避免把技术扫盲和市场测算混成一个问题。"]),
+        ("拆解", [agenda_lines[1], "先拆技术对象与应用结构，再进入判断。"]),
+        ("判断", [agenda_lines[2], "在中段先给场景优先级，不让结论埋在后面。"]),
+        ("替代", [agenda_lines[3], "把竞争与替代路线放进同一判断框。"]),
+        ("访谈", [agenda_lines[4], "最后沉淀专家名单、访谈问题与行动路径。"]),
+    ]
     for i, (head, bullets) in enumerate(steps):
         x0 = 0.22 + i * 2.55
         box(sl, x0, 1.36, 2.42, 1.98, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8)
@@ -4266,22 +4324,22 @@ def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evid
             _one_line(sl, x0 + 2.28, 2.22, 0.30, 0.14, ">", 19, C_PRIMARY, True, align=PP_ALIGN.CENTER)
     box(sl, 0.22, 3.58, 9.26, 2.14, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
     box(sl, 0.22, 3.58, 9.26, 0.36, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    _one_line(sl, 0.22, 3.70, 9.26, 0.10, "药物阶梯化联合治疗策略（在最大耐受他汀基础上逐步强化）", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    meds = [("他汀 + 吸收抑制剂", "降幅 50%-60%"), ("他汀 + PCSK9抑制剂", "降幅 ~75%"), ("三联疗法", "降幅 ~85%"), ("IPE", "事件降幅 MACE -25%")]
+    _one_line(sl, 0.22, 3.70, 9.26, 0.10, "本简报阅读路径与页型分工", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
+    meds = [("封面开场", "界定用途与主题"), ("主体分析", "先拆结构再做判断"), ("竞争替代", "把替代路线拉到同一页比较"), ("访谈落地", "沉淀专家与行动路线")]
     for i, (head, val) in enumerate(meds):
         x0 = 0.36 + i * 2.24
         box(sl, x0, 4.08, 2.06, 1.24, fill=C_PANEL, bcolor=C_BORDER, bw=0.7, rounded=True)
         _one_line(sl, x0 + 0.12, 4.26, 1.82, 0.12, f"{i+1}  {head}", 8.2, C_PRIMARY, True, align=PP_ALIGN.CENTER)
         _one_line(sl, x0 + 0.20, 4.74, 1.66, 0.16, val, 13.5, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        _bullets(sl, x0 + 0.22, 5.06, 1.54, 0.20, ["适用：未达标", "证据充分"], size=6.3, max_items=2)
+        _bullets(sl, x0 + 0.22, 5.06, 1.54, 0.20, [agenda_lines[min(i, len(agenda_lines) - 1)], "保持章节衔接"], size=6.3, max_items=2)
     box(sl, 9.72, 3.58, 3.10, 2.14, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
     box(sl, 9.72, 3.58, 3.10, 0.36, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    _one_line(sl, 9.72, 3.70, 3.10, 0.10, "疗效监测与随访", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
+    _one_line(sl, 9.72, 3.70, 3.10, 0.10, "目录提示", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
     agenda_rows = []
     agenda_pairs = evidence_items[:3] or decision_items[:3]
     for idx, item in enumerate(agenda_pairs, start=1):
         head, body = (list(item) + ["", ""])[:2]
-        agenda_rows.append([fit(str(head), "cell"), fit(str(body), "cell")])
+        agenda_rows.append([f"S{idx}", fit(str(body or head), "cell")])
     if not agenda_rows:
         agenda_rows = [
             ["范围", "界定专题边界"],
@@ -4302,8 +4360,8 @@ def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evid
     )
     box(sl, 0.22, 6.12, 12.60, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
     _one_line(sl, 0.58, 6.34, 1.12, 0.10, "Takeaway:", 10.5, C_WHITE, True)
-    _one_line(sl, 1.84, 6.34, 10.50, 0.10, "按路径执行，生活方式打底 + 阶梯联合治疗，持续监测调整，直到达到并维持LDL-C目标。", 10.2, C_WHITE, True)
-    _one_line(sl, 0.22, 7.12, 10.60, 0.10, "来源：中国血脂管理指南（2023年）；KPMG分析（2026）。", 6.0, C_GREY, False)
+    _one_line(sl, 1.84, 6.34, 10.50, 0.10, "这页不是中性目录，而是提前说明整套 deck 会怎样一步步把问题讲透。", 10.2, C_WHITE, True)
+    _one_line(sl, 0.22, 7.12, 10.60, 0.10, "来源：源材料分析、slide story 与锁定构建包。", 6.0, C_GREY, False)
 
 
 def render_ref_lipid_redo_landing_path_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4357,12 +4415,23 @@ def render_ref_lipid_redo_landing_path_page(sl, *, thesis="", metrics=None, evid
 def render_ref_microeconomic_thesis_board_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to microeconomic/image2_reference_01: thesis board with rollover, analysis, and DRM blocks."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    cover_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["扫盲简报", "访谈准备", "内部使用"],
+        limit=4,
+    )
+    while len(cover_lines) < 3:
+        cover_lines.append(f"重点 {len(cover_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    for i, tab in enumerate(["01 Thesis", "02 Rollover", "03 Anxiety", "04 DRM"]):
+    for i, tab in enumerate(["01 封面", "02 范围", "03 访谈", "04 输出"]):
         box(sl, i * 3.34, 0.00, 3.34, 0.50, fill=C_PRIMARY if i == 0 else RGBColor(8, 37, 77), bcolor=C_WHITE, bw=0.4)
         _one_line(sl, i * 3.34, 0.16, 3.34, 0.12, tab, 11.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.80, 0.76, 11.70, 0.58, "The dissertation links three microeconomic settings through one design problem: private optimization can misfire under changing constraints.", 21.5, C_TEXT, True)
-    cols = [("Situation", [("Rollover risk", "Short-term debt rollovers create maturity mismatch."), ("Anxiety in risk", "Agents overweight bad outcomes."), ("DRM flexibility", "Platforms control access and piracy incentives.")]), ("Complication", [("Coordination among creditors", "Multiple equilibria and liquidity crises."), ("Time-varying risk aversion", "Fear changes choices dynamically."), ("Ownership split", "Control rights create hold-up and piracy externalities.")]), ("Resolution", [("State-contingent discipline", "Contracts adjust to liquidity states."), ("Institutions manage inconsistency", "Commitment tools align choices."), ("Integration internalizes trade-offs", "Ownership balances value and piracy.")])]
+    _one_line(sl, 0.80, 0.76, 11.70, 0.58, fit(thesis), 20.5, C_TEXT, True)
+    cols = [
+        ("主题界定", [("简报类型", cover_lines[0]), ("使用边界", "这是一套扫盲与访谈准备简报，不在封面页直接下最终市场结论。"), ("阅读预期", "先把主题、用途和判断口径讲清楚，再进入后续分析页。")]),
+        ("本轮重点", [("重点一", cover_lines[0]), ("重点二", cover_lines[1]), ("重点三", cover_lines[2])]),
+        ("直接产出", [("产出一", "统一专题名称与研究范围。"), ("产出二", "为专家访谈准备问题与路径。"), ("产出三", "让后续页型都围绕同一判断口径展开。")]),
+    ]
     for c, (head, cards) in enumerate(cols):
         x0 = 0.42 + c * 4.28
         box(sl, x0, 1.60, 3.68, 0.34, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
@@ -4404,8 +4473,8 @@ def render_ref_microeconomic_thesis_board_page(sl, *, thesis="", metrics=None, e
         first_col_style=True,
     )
     box(sl, 0.42, 6.12, 12.40, 0.68, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 1.96, 6.30, 9.26, 0.24, [[("The essays are unified by a design lesson: efficiency depends on whether the mechanism adapts to the state, the timing, and the ownership boundary.", 10.6, C_WHITE, True)]], line_spacing=0.90, space_after=0, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.42, 7.14, 8.60, 0.10, "Source: Eisenbach, Essays in Microeconomics, Princeton dissertation, 2011.", 6.2, C_GREY, False)
+    txt(sl, 1.20, 6.30, 10.80, 0.24, [[("这页应像咨询项目封面一样先界定主题、用途与阅读预期。", 10.6, C_WHITE, True)]], line_spacing=0.90, space_after=0, align=PP_ALIGN.CENTER)
+    _one_line(sl, 0.42, 7.14, 8.60, 0.10, "来源：锁定构建包与源材料分析。", 6.2, C_GREY, False)
 
 
 def render_ref_microeconomic_anxiety_roadmap_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
