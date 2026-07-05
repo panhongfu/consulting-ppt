@@ -6235,6 +6235,63 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
 
+        def overlay_operating_status(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            def operating_signal(item: str) -> tuple[str, str, str]:
+                if "140-150" in item or "销售队伍" in item:
+                    return ("队伍规模", "仍保留覆盖能力", "说明基础盘仍在，但扩张弹性不强。")
+                if "20%" in item or "费用" in item:
+                    return ("费用动作", "主动压缩投入", "销售费用被削减，经营重心更偏防守。")
+                if "离职" in item or "裁员" in item:
+                    return ("组织状态", "收缩仍在延续", "持续离职与裁员意味着新增突破资源更有限。")
+                return ("经营信号", "需要跟踪", "补充更多经营和组织证据。")
+
+            metric_items = []
+            table_rows = []
+            for item in evidence[:3] or ["140-150 人销售队伍", "20% 销售费用削减", "持续离职 / 裁员"]:
+                label, value, note = operating_signal(item)
+                metric_items.append((label, fit_text(item, 16), fit_text(note, 22)))
+                table_rows.append([label, fit_text(item, 24), fit_text(note, 34)])
+
+            metric_strip(sl, x, y, w, 0.82, metric_items[:3], fill=C_WHITE)
+            add_table(
+                sl,
+                x,
+                y + 1.00,
+                w,
+                1.28,
+                ["经营信号", "当前表现", "经营含义"],
+                table_rows,
+                col_widths=[max(1.40, w * 0.16), max(2.20, w * 0.24), max(3.60, w * 0.46)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.62, gap=0.16, region=(x, y + 2.48, w, h - 2.94))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "收缩表现",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("销售队伍仍有体量，但费用先被压缩，说明管理层在主动收紧投入边界。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("持续离职与裁员意味着资源更可能围绕存量客户、成熟行业与少数重点项目配置。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("这类组织信号通常对应的是守盘优先、利润优先，而不是为新行业大规模追加前端投入。", 74), 8.8, C_TEXT, False)],
+                ],
+            )
+            decision_rows = equal_rows(3, gap=0.08, region=(rx, ry, rw, rh))
+            decision_texts = [
+                "判断1：保留 140-150 人销售队伍，说明科隆没有退出市场，但组织姿态已从进攻转向守盘，优先级是维护现有客户覆盖而不是扩大新投入。",
+                "判断2：20% 销售费用削减不是一次性优化动作，而是增长预算让位于利润与现金流稳定，管理层正在主动降低前端试错成本。",
+                "判断3：离职和裁员叠加后，新行业拓展能力会变弱，资源更可能集中在已验证客户、高配置场景与更容易形成成交的重点项目。",
+            ]
+            for idx, (row_y, row_h) in enumerate(decision_rows, start=1):
+                panel(sl, rx, row_y, rw, row_h, f"判断{{idx}}", [[(fit_text(decision_texts[idx - 1], 62), 8.6, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
         def overlay_application_focus(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
             def application_status(item: str) -> tuple[str, str]:
                 if "长期重点" in item or "船舶" in item:
@@ -6292,6 +6349,59 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
 
+        def overlay_competition_landscape(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            rows = [
+                ["进口品牌", "主导白名单", "已稳定进入", "短期仍是主导供给"],
+                ["国产品牌", "开始进入", "早期导入", "替代空间存在但位置未稳"],
+                ["通用玩家", "门槛不高", "观察阶段", "若无案例背书，难进核心清单"],
+            ]
+            add_table(
+                sl,
+                x,
+                y,
+                w,
+                1.54,
+                ["品牌层级", "当前位置", "进入阶段", "替代判断"],
+                rows,
+                col_widths=[max(1.60, w * 0.16), max(1.90, w * 0.18), max(1.70, w * 0.18), max(3.40, w * 0.34)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.72, gap=0.16, region=(x, y + 1.74, w, h - 2.20))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            cells = grid(2, 2, gap=0.12, region=(lx, ly, lw, lh))
+            zone_titles = ["进口主导区", "国产进入区", "低门槛区", "补充判断区"]
+            zone_texts = [
+                "进口品牌主导白名单，当前仍掌握核心客户信任和项目优先权。",
+                "国产品牌开始进入，但更多处于试点或局部导入阶段。",
+                "技术门槛不高意味着替代逻辑成立，但不代表能立即拿下关键项目。",
+                "真正的竞争焦点不是能不能做，而是谁先进入清单、谁先拿到案例。",
+            ]
+            for idx, cell in enumerate([cells[0][0], cells[0][1], cells[1][0], cells[1][1]]):
+                cx, cy, cw, ch = cell
+                panel(sl, cx, cy, cw, ch, zone_titles[idx], [[(fit_text(zone_texts[idx], 70), 8.8, C_TEXT, False)]])
+            decision_rows = equal_rows(3, gap=0.08, region=(rx, ry, rw, rh))
+            decision_texts = [
+                "进入阶段：进口品牌仍在稳定主导位，国产处于导入早期。",
+                "替代判断：国产替代不是0到1问题，而是从清单进入到案例放量的问题。",
+                "资源动作：优先跟踪谁进入白名单、谁已有项目案例，而不只看技术参数。",
+            ]
+            for idx, (row_y, row_h) in enumerate(decision_rows, start=1):
+                panel(sl, rx, row_y, rw, row_h, f"判断{{idx}}", [[(fit_text(decision_texts[idx - 1], 62), 8.6, C_TEXT, False)]])
+            add_table(
+                sl,
+                x,
+                y + h - 0.84,
+                w,
+                0.50,
+                ["证据1", "证据2", "证据3"],
+                [[fit_text(item, 22) for item in (evidence[:3] or ["进口品牌主导白名单", "国产品牌开始进入", "技术门槛不高"])]],
+                col_widths=[w / 3, w / 3, w / 3],
+                first_col_style=False,
+            )
+            evidence_bar(sl, x, y + h - 0.40, w, 0.40, evidence_pairs(evidence, limit=3), header="结论")
+
+
         def overlay_structured_exhibit(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
             headers = ["议题", "关键信息", "含义"]
             seeds = evidence[:3] or ["补充核心定义、结构或框架", "补充关键证据", "补充判断含义"]
@@ -6341,10 +6451,14 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             archetype = str(orientation.get("visual_archetype") or "")
             template = str(orientation.get("selected_template") or "")
             role = str(orientation.get("role") or "")
-            if "定价机制" in role:
+            if "组织经营" in role:
+                overlay_operating_status(sl, x, y, w, h, claim, evidence)
+            elif "定价机制" in role:
                 overlay_pricing_mechanism(sl, x, y, w, h, claim, evidence)
             elif "应用结构" in role:
                 overlay_application_focus(sl, x, y, w, h, claim, evidence)
+            elif "竞争格局" in role:
+                overlay_competition_landscape(sl, x, y, w, h, claim, evidence)
             elif archetype in {{"dashboard", "bridge_economics"}}:
                 overlay_dashboard(sl, x, y, w, h, evidence)
             elif template == "05A_pain_point_cards.md" or (archetype == "scr_thesis" and (len(evidence) <= 2 or "总结" in role)):

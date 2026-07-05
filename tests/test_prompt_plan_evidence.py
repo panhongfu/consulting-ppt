@@ -244,7 +244,7 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertGreaterEqual(table_counts[7], 1, msg=f"slide8 tables={table_counts}")
             self.assertGreaterEqual(table_counts[9], 1, msg=f"slide10 tables={table_counts}")
 
-    def test_krohne_ten_page_build_increases_text_density_on_mechanism_and_application_pages(self) -> None:
+    def test_krohne_ten_page_build_increases_text_density_on_operating_mechanism_and_application_pages(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-density-") as tmp:
             task_dir = Path(tmp)
             self._materialize_krohne_ten_page_fixture(task_dir)
@@ -286,13 +286,74 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             per_slide_chars = []
             for slide in prs.slides:
                 slide_chars = 0
+                slide_text = []
                 for shape in slide.shapes:
                     if getattr(shape, "has_text_frame", False) and shape.text.strip():
-                        slide_chars += len(" ".join(shape.text.split()))
+                        normalized = " ".join(shape.text.split())
+                        slide_chars += len(normalized)
+                        slide_text.append(normalized)
                 per_slide_chars.append(slide_chars)
+                if len(per_slide_chars) == 2:
+                    second_slide_text = "\n".join(slide_text)
 
+            self.assertGreaterEqual(per_slide_chars[1], 620, msg=f"slide2 chars={per_slide_chars}")
+            self.assertNotIn("补充矩阵区域说明", second_slide_text, msg=second_slide_text)
             self.assertGreaterEqual(per_slide_chars[3], 340, msg=f"slide4 chars={per_slide_chars}")
             self.assertGreaterEqual(per_slide_chars[6], 500, msg=f"slide7 chars={per_slide_chars}")
+
+    def test_krohne_ten_page_build_turns_competition_page_into_brand_stage_landscape(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-competition-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide = prs.slides[8]
+            text_chunks = []
+            table_count = 0
+            for shape in slide.shapes:
+                if getattr(shape, "has_text_frame", False) and shape.text.strip():
+                    text_chunks.append(" ".join(shape.text.split()))
+                if getattr(shape, "has_table", False):
+                    table_count += 1
+            all_text = "\n".join(text_chunks)
+
+            self.assertIn("进入阶段", all_text)
+            self.assertIn("替代判断", all_text)
+            self.assertGreaterEqual(table_count, 2, msg=all_text)
+            self.assertGreaterEqual(len(all_text), 850, msg=all_text)
 
     def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
