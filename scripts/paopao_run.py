@@ -10394,25 +10394,25 @@ def check_fidelity_review(
     review = task_dir / "qa" / "fidelity_review.json"
     if not review.exists():
         issues.append(
-            f"qa/fidelity_review.json missing; compare final PPTX against {_reference_path_label(task_dir)} "
-            "slide by slide before delivery"
+            f"qa/fidelity_review.json 缺失；交付前请把最终 PPTX 与 {_reference_path_label(task_dir)} "
+            "逐页对照检查"
         )
         return None
     try:
         data = json.loads(review.read_text(encoding="utf-8"))
     except Exception as exc:
-        issues.append(f"qa/fidelity_review.json cannot be parsed: {exc}")
+        issues.append(f"qa/fidelity_review.json 无法解析：{exc}")
         return None
     if pptx is not None and pptx.exists() and not file_is_after_path(review, pptx):
         issues.append(
-            "qa/fidelity_review.json is older than the checked PPTX; "
-            "redo slide-by-slide fidelity review after generating the current PowerPoint file"
+            "qa/fidelity_review.json 早于当前检查的 PPTX；"
+            "请在生成最新演示文稿后重新逐页做一致性复核"
         )
     commercial_contract = commercial_render_contract_path(task_dir)
     if commercial_contract.exists() and not file_is_after_path(review, commercial_contract):
         issues.append(
-            "qa/fidelity_review.json is older than qa/commercial_render_contract.json; "
-            "review must happen after binding the current commercial PPTX"
+            "qa/fidelity_review.json 早于 qa/commercial_render_contract.json；"
+            "请在绑定当前商业交付 PPTX 之后再做复核"
         )
 
     summary = validate_slide_review(data, expected, issues, "fidelity review")
@@ -10604,43 +10604,43 @@ def check_powerpoint_review(
     preview_summary = check_pptx_actual_previews(task_dir, expected, issues, pptx)
     review = task_dir / "qa" / "powerpoint_review.json"
     if not review.exists():
-        issues.append("qa/powerpoint_review.json missing; open the actual PPTX in PowerPoint and inspect it slide by slide")
+        issues.append("qa/powerpoint_review.json 缺失；请在演示软件中真正打开当前 PPTX，并逐页检查")
         return None
     try:
         data = json.loads(review.read_text(encoding="utf-8"))
     except Exception as exc:
-        issues.append(f"qa/powerpoint_review.json cannot be parsed: {exc}")
+        issues.append(f"qa/powerpoint_review.json 无法解析：{exc}")
         return None
     if pptx is not None and pptx.exists() and not file_is_after_path(review, pptx):
         issues.append(
-            "qa/powerpoint_review.json is older than the checked PPTX; "
-            "open and inspect the current PowerPoint file before passing review"
+            "qa/powerpoint_review.json 早于当前检查的 PPTX；"
+            "通过复核前请先重新打开并检查当前演示文稿"
         )
     commercial_contract = commercial_render_contract_path(task_dir)
     if commercial_contract.exists() and not file_is_after_path(review, commercial_contract):
         issues.append(
-            "qa/powerpoint_review.json is older than qa/commercial_render_contract.json; "
-            "PowerPoint review must happen after binding the current commercial PPTX"
+            "qa/powerpoint_review.json 早于 qa/commercial_render_contract.json；"
+            "演示文稿复核必须在绑定当前商业交付 PPTX 之后进行"
         )
 
     if data.get("actual_pptx_opened") is not True:
-        issues.append("qa/powerpoint_review.json actual_pptx_opened must be true")
+        issues.append("qa/powerpoint_review.json 的 actual_pptx_opened 必须为 true")
     if data.get("pixel_review_completed") is not True:
-        issues.append("qa/powerpoint_review.json pixel_review_completed must be true after reading qa/pptx_actual slide images")
+        issues.append("qa/powerpoint_review.json 的 pixel_review_completed 必须为 true，且前提是已阅读 qa/pptx_actual 页面图片")
     if data.get("reviewed_all_slides") is not True:
-        issues.append("qa/powerpoint_review.json reviewed_all_slides must be true after reading every qa/pptx_actual slide image")
+        issues.append("qa/powerpoint_review.json 的 reviewed_all_slides 必须为 true，且前提是已逐页读完 qa/pptx_actual 页面图片")
     try:
         rounds = int(data.get("revision_rounds_completed", 0))
     except Exception:
         rounds = 0
     if rounds < 1:
-        issues.append("qa/powerpoint_review.json revision_rounds_completed must be >= 1 for the Co work pixel loop")
+        issues.append("qa/powerpoint_review.json 的 revision_rounds_completed 在 Co work 像素循环里必须 >= 1")
     if not str(data.get("pptx_path", "")).endswith(".pptx"):
-        issues.append("qa/powerpoint_review.json must include pptx_path")
+        issues.append("qa/powerpoint_review.json 必须包含 pptx_path")
     elif pptx is not None:
         recorded_pptx = _resolve_task_path(task_dir, data.get("pptx_path"))
         if recorded_pptx is None or recorded_pptx.resolve() != pptx.resolve():
-            issues.append("qa/powerpoint_review.json pptx_path must match the checked PPTX")
+            issues.append("qa/powerpoint_review.json 的 pptx_path 必须与当前检查的 PPTX 一致")
 
     summary = validate_slide_review(
         data,
@@ -10655,7 +10655,7 @@ def check_powerpoint_review(
     slides = data.get("slides", [])
     all_evidences = []
     if isinstance(preview_summary, dict) and int(preview_summary.get("slide_count") or 0) != expected:
-        issues.append("qa/pptx_actual previews must include every slide before review can pass")
+        issues.append("通过复核前，qa/pptx_actual 预览必须覆盖所有页面")
     for idx in range(1, expected + 1):
         entry = slides[idx - 1] if idx - 1 < len(slides) else {}
         if isinstance(entry, dict):
@@ -10663,19 +10663,19 @@ def check_powerpoint_review(
             all_evidences.append(ev)
             if len(ev) < 80:
                 issues.append(
-                    f"PowerPoint review slide {idx}: evidence must be at least 80 characters of specific inspection findings"
+                    f"演示文稿复核第 {idx} 页：evidence 至少要有 80 个字符，并写明具体检查发现"
                 )
     if len(all_evidences) > 1 and len(set(all_evidences)) < len(all_evidences):
         issues.append(
-            "PowerPoint review: multiple slides share identical evidence text. "
-            "Each slide must be inspected individually with unique findings."
+            "演示文稿复核中有多页共用了完全相同的 evidence 文本。"
+            "每一页都必须单独检查，并写出独立发现。"
         )
     near_duplicates = near_duplicate_evidence_pairs(all_evidences)
     if near_duplicates:
         pair_text = ", ".join(f"{a}/{b}" for a, b in near_duplicates[:5])
         issues.append(
-            "PowerPoint review: slide evidence is near-duplicate after normalizing page numbers "
-            f"({pair_text}). Each slide must include distinct PowerPoint inspection findings."
+            "演示文稿复核中，多页 evidence 在归一化页码后仍接近重复 "
+            f"({pair_text})。每页都必须写出不同的检查发现。"
         )
 
     return {"path": str(review.resolve()), "pptx_actual_previews": preview_summary, **summary}
@@ -10692,11 +10692,11 @@ def check_delivery_files(
     temp_files = delivery_temp_files(task_dir)
     if prompt_files:
         issues.append(
-            "delivery contains internal prompt/Markdown artifacts; run cleanup-delivery before publishing"
+            "delivery 中含有内部提示词或 Markdown 产物；发布前请先运行 cleanup-delivery"
         )
     if temp_files:
         issues.append(
-            "temporary Office/cache files still present in delivery tree: "
+            "delivery 目录里仍残留临时 Office / 缓存文件："
             + ", ".join(str(p.relative_to(task_dir)) for p in temp_files)
         )
     pptx_dir = task_dir / "pptx"
@@ -10706,7 +10706,7 @@ def check_delivery_files(
     ]
     if len(exposed_pptx) > 1:
         issues.append(
-            "multiple top-level PPTX files exposed; move drafts to pptx/_drafts and leave only the final delivery file: "
+            "pptx 顶层暴露了多个 PPTX；请把草稿移到 pptx/_drafts，只保留最终交付文件："
             + ", ".join(p.name for p in exposed_pptx)
         )
     final_pptx = exposed_pptx[0].resolve() if len(exposed_pptx) == 1 else None

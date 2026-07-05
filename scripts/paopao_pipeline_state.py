@@ -438,15 +438,15 @@ def _cmd_next_impl(ctx: object, args: object) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = args.pages or expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+        raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
 
     state = _pipeline_step_state_impl(ctx, task_dir, expected)
     notices = _fetch_server_notices()
     if notices.get("update_notice"):
         state["update_notice"] = notices["update_notice"]
         state["update_notice_instruction"] = (
-            "STOP: show the update_notice message to the user verbatim before continuing. "
-            "Do not start generating until the user has updated or explicitly chosen to skip."
+            "暂停继续：请先把 update_notice 原文展示给用户。"
+            "在用户完成更新，或明确表示这次先跳过之前，不要开始生成。"
         )
 
     state_path = task_dir / "qa" / "pipeline_state.json"
