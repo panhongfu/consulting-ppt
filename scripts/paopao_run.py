@@ -6286,6 +6286,91 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
 
 
+        def overlay_channel_governance(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            metric_items = [
+                ("销售结构", "内外销售五五开", "渠道并不是边缘补充，而是销售体系的一半。"),
+                ("授权逻辑", "项目授权 + 地区授权", "治理重点是控制项目边界与区域秩序。"),
+                ("维护机制", "片区销售维护", "渠道关系主要靠一线销售持续维护与协调。"),
+            ]
+            metric_strip(sl, x, y, w, 0.80, metric_items, fill=C_WHITE)
+            add_table(
+                sl,
+                x,
+                y + 0.98,
+                w,
+                1.30,
+                ["治理维度", "当前表现", "经营含义"],
+                [
+                    ["销售结构", "内外销售五五开", "渠道承担了相当比例销售，但并非用来无边界放量。"],
+                    ["授权方式", "项目授权和地区授权并存", "授权逻辑本质是在管风险、价格和客户边界。"],
+                    ["日常维护", "片区销售主导维护", "渠道治理更依赖一线销售，而非完全靠制度自动运转。"],
+                ],
+                col_widths=[max(1.22, w * 0.14), max(2.10, w * 0.22), max(4.10, w * 0.46)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.58, gap=0.16, region=(x, y + 2.46, w, h - 3.02))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "治理目标",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("渠道体系存在的核心意义不是帮助公司积极冲新行业，而是把项目执行、价格体系和风险边界管住。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("内外销售五五开意味着渠道足够重要，但也要求公司持续用授权和销售维护来防止秩序失控。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("因此这页的重点不是渠道规模，而是渠道治理如何服务毛利和项目风险控制。", 74), 8.8, C_TEXT, False)],
+                ],
+            )
+            add_table(
+                sl,
+                rx,
+                ry,
+                rw,
+                min(1.42, rh),
+                ["治理抓手", "当前动作", "为什么重要"],
+                [
+                    ["项目授权", "围绕具体项目放权", "避免代理无边界扩张客户与价格口径"],
+                    ["地区授权", "按区域划定边界", "减少渠道冲突，稳住覆盖秩序"],
+                    ["片区维护", "销售持续协调维护", "真正把治理要求落到日常项目执行中"],
+                ],
+                col_widths=[max(1.16, rw * 0.20), max(1.90, rw * 0.28), max(2.40, rw * 0.34)],
+                first_col_style=False,
+            )
+            lower_y = ry + 1.58
+            lower_h = max(0.86, rh - 1.58)
+            panel(
+                sl,
+                rx,
+                lower_y,
+                rw,
+                lower_h,
+                "经营结果",
+                [
+                    [(fit_text("渠道治理最终服务的是风险转移、价格稳定与毛利控制，而不是单纯追求渠道数量扩张。", 68), 8.8, C_TEXT, False)],
+                    [(fit_text("如果缺少片区销售持续维护，项目授权和地区授权就容易在执行中失效。", 68), 8.8, C_TEXT, False)],
+                    [(fit_text("所以当前渠道体系更像一套守盘机制，而不是一台高速扩张机器。", 68), 8.8, C_TEXT, False)],
+                ],
+            )
+            add_table(
+                sl,
+                x,
+                y + h - 1.08,
+                w,
+                0.54,
+                ["治理目标", "主要抓手", "当前动作"],
+                [
+                    ["控风险和毛利", "项目授权 / 地区授权 / 片区维护", "先稳住项目秩序、价格边界和渠道执行"],
+                ],
+                col_widths=[max(1.70, w * 0.18), max(3.00, w * 0.34), max(3.20, w * 0.34)],
+                first_col_style=False,
+            )
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
+
+
         def overlay_summary_action(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
             stage_titles = [fit_text(item, 18) for item in evidence[:2]] or ["重点方向", "突破口"]
             stages = [(f"S{{idx}}", title, "") for idx, title in enumerate(stage_titles, start=1)]
@@ -6664,6 +6749,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 overlay_executive_overview(sl, x, y, w, h, claim, evidence)
             elif "组织经营" in role:
                 overlay_operating_status(sl, x, y, w, h, claim, evidence)
+            elif "渠道治理" in role:
+                overlay_channel_governance(sl, x, y, w, h, claim, evidence)
             elif "产品结构" in role:
                 overlay_product_mix(sl, x, y, w, h, claim, evidence)
             elif "定价机制" in role:
