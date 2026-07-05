@@ -2086,7 +2086,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     effective_pages, page_notice = cap_pages_for_free_preview(args.pages)
     pipeline_mode = str(getattr(args, "pipeline_mode", PIPELINE_MODE_DIRECT_PPTX) or PIPELINE_MODE_DIRECT_PPTX).strip()
     if pipeline_mode not in PIPELINE_MODE_VALUES:
-        raise SystemExit(f"--pipeline-mode must be one of: {', '.join(sorted(PIPELINE_MODE_VALUES))}")
+        raise SystemExit(f"--pipeline-mode 必须是以下值之一：{', '.join(sorted(PIPELINE_MODE_VALUES))}")
     for child in [
         "analysis",
         "image2",
@@ -2139,23 +2139,23 @@ def cmd_make_deck(args: argparse.Namespace) -> int:
         effective_pages, page_notice = cap_pages_for_free_preview(args.pages)
         expected = effective_pages or expected_pages_from_task(task_dir)
         if not expected:
-            raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+            raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
         _maybe_extend_task_pages(task_dir, int(expected), requested_pages=args.pages)
         payload = _write_public_runtime_state(task_dir, expected)
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
     if not args.name:
-        raise SystemExit("make-deck requires --name for a new task or --task-dir to continue.")
+        raise SystemExit("make-deck 新建任务时必须提供 --name；若要续跑已有任务，请提供 --task-dir。")
     if not args.pages:
-        raise SystemExit("make-deck requires --pages for a new task.")
+        raise SystemExit("make-deck 新建任务时必须提供 --pages。")
 
     effective_pages, page_notice = cap_pages_for_free_preview(args.pages)
     task_name = slugify(args.name)
     task_dir = Path(args.output_root).resolve() / task_name
     pipeline_mode = str(getattr(args, "pipeline_mode", PIPELINE_MODE_DIRECT_PPTX) or PIPELINE_MODE_DIRECT_PPTX).strip()
     if pipeline_mode not in PIPELINE_MODE_VALUES:
-        raise SystemExit(f"--pipeline-mode must be one of: {', '.join(sorted(PIPELINE_MODE_VALUES))}")
+        raise SystemExit(f"--pipeline-mode 必须是以下值之一：{', '.join(sorted(PIPELINE_MODE_VALUES))}")
     for child in [
         "source",
         "analysis",
@@ -11398,14 +11398,17 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         for name in optional_modules
     }
     checks = {
-        "plugin_root": str(PLUGIN_ROOT),
-        "prompts_exists": (PLUGIN_ROOT / "prompts").exists(),
-        "required_modules": required_checks,
-        "optional_modules": optional_checks,
-        "powerpoint_qa": "Open the generated PPTX in PowerPoint for final visual QA.",
+        "技能根目录": str(PLUGIN_ROOT),
+        "提示模板目录存在": (PLUGIN_ROOT / "prompts").exists(),
+        "必需模块": required_checks,
+        "可选模块": optional_checks,
+        "PowerPoint 终检提醒": "请在 PowerPoint 中打开生成的 PPTX，完成最终视觉 QA。",
     }
     print(json.dumps(checks, indent=2, ensure_ascii=False))
-    required_files_ok = all(v for k, v in checks.items() if k.endswith("_exists"))
+    required_files_ok = all(
+        v for k, v in checks.items()
+        if k.endswith("存在")
+    )
     modules_ok = all(required_checks.values())
     return 0 if required_files_ok and modules_ok else 1
 

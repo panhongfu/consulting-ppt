@@ -10,6 +10,36 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_doctor_and_make_deck_errors_are_localized(self) -> None:
+        doctor = subprocess.run(
+            ["python3", str(RUNNER), "doctor"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(doctor.returncode, 0, msg=doctor.stderr)
+        payload = json.loads(doctor.stdout)
+        self.assertIn("技能根目录", payload)
+        self.assertIn("提示模板目录存在", payload)
+        self.assertNotIn("plugin_root", payload)
+
+        missing_name = subprocess.run(
+            [
+                "python3",
+                str(RUNNER),
+                "make-deck",
+                "--pages",
+                "3",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(missing_name.returncode, 0)
+        combined = f"{missing_name.stdout}\n{missing_name.stderr}"
+        self.assertIn("make-deck 新建任务时必须提供 --name", combined)
+        self.assertNotIn("make-deck requires --name", combined)
+
     def test_cli_help_is_localized_for_primary_commands(self) -> None:
         top = subprocess.run(
             ["python3", str(RUNNER), "--help"],
