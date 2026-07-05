@@ -13,12 +13,12 @@ final_prompt = SYSTEM_PROMPT（本文件）
 1. 每页只选 1 个模板
 2. 从 `analysis_report` 中提取具体事实、数字、点名实体和必要引文
 3. 拼成：SYSTEM_PROMPT + 选中模板 + 填充后的事实
-4. 传给后续构建流程；不要把整份 report 原文整段塞进 prompt
+4. 传给后续构建流程；不要把整份分析报告原文整段塞进提示词
 
 流水线契约：
 
-- 源报告 / PDF -> analysis_report -> prompt 选择 / final prompt -> 视觉参考与构建包 -> 可编辑 PPTX -> PowerPoint 真实复核 -> 交付
-- 视觉参考和最终 PPTX 都要服从同一套 house style
+- 源报告 / PDF -> analysis_report -> 提示模板选择 / final prompt -> 视觉参考与构建包 -> 可编辑 PPTX -> PowerPoint 真实复核 -> 交付
+- 视觉参考和最终 PPTX 都要服从同一套版式风格
 - 最终验收以真正打开的 PPTX 为准，而不是浏览器、HTML、PDF 或 PNG 的替代预览
 
 ## 每页最终提示词的包装结构
@@ -29,7 +29,7 @@ final_prompt = SYSTEM_PROMPT（本文件）
 ```
 以锁定后的系统风格，生成一页 Paopao 紧凑型咨询风页面。
 
-PROMPT_TEMPLATE: "[选中的 prompt 文件名，例如 14D_headline_metrics_with_charts.md]"
+PROMPT_TEMPLATE: "[选中的提示模板文件名，例如 14D_headline_metrics_with_charts.md]"
 LAYOUT_NAME: "[模板中的精确 LAYOUT_NAME]"
 CANVAS: "16:9 landscape widescreen, target 1920x1080"
 
@@ -42,14 +42,14 @@ LAYOUT: [复制模板中的版式家族说明]
 - [事实 2：带点名实体或定量锚点]
 - [事实 3：带点名实体或定量锚点]
 - [事实 4：带点名实体或定量锚点]
-Chart: [Think-cell chart type] showing [specific X variable] segmented by [specific groupings or axes]
+Chart: [Think-cell 图表类型] showing [具体 X 变量] segmented by [具体分组或坐标轴]
 
 [ZONE 2 LABEL]: "[区块标题]"
 - [事实 1]
 - [事实 2]
 - [事实 3]
 - [事实 4]
-Chart: [Think-cell chart type] showing [...]
+Chart: [Think-cell 图表类型] showing [...]
 
 [... 更多区块按模板需要展开 ...]
 
@@ -65,18 +65,18 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 每页最终提示词都要保持所选模板的版式骨架，同时统一服从下面这套视觉语言：
 
 1. **16:9 宽屏**：必须是横向 16:9
-2. **版式多样性保留**：不要把所有页面硬压成同一类 SCR、矩阵或 sidebar
+2. **版式多样性保留**：不要把所有页面硬压成同一类 SCR、矩阵或侧边栏
 3. **高密度但有秩序**：信息密、层次清、对齐稳
 4. **强标题**：标题要黑、粗、像结论，不是像章节名
 5. **调色克制**：主色深蓝，强调蓝，局部浅蓝，背景白，正文黑，辅助灰；不要上红绿黄橙紫青
 6. **背景干净**：不用花背景、照片背景、光效、渐变、玻璃风
 7. **材料感强**：卡片、表格、图表都要像可编辑的 PowerPoint 材料，而不是海报
 8. **图标可用但克制**：只有模板明确需要、或确实能提升理解时才用；默认不用图标堆满页面
-9. **takeaway 条带**：如果模板里有 synthesis / footer 区，就用一条细的深蓝 takeaway 条带
+9. **takeaway 条带**：如果模板里有 synthesis / footer 区，就用一条细的深蓝结论条带
 10. **可转换几何**：优先矩形、细线、表格、简单箭头和原生图表
 11. **字体现实可用**：英文优先 Arial；中文优先微软雅黑 / 苹方 / Arial fallback
 12. **可编辑优先**：标题、正文、标签、图例、来源、坐标轴、takeaway 都应是可编辑文字，而不是烤进图片
-13. **Deck chrome 一致**：多页 deck 顶部导航条保持同一套顺序与标签，只切换 active tab
+13. **整套页面 chrome 一致**：多页演示稿顶部导航条保持同一套顺序与标签，只切换 active tab
 
 ## 元规则
 
@@ -88,7 +88,7 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 6. **来源严谨**：至少 2 个来源并带年份；视觉参考或风格参考不是证据来源
 7. **避免空泛口号**：把“提升”“加强”“赋能”改成可执行动作和明确目标
 8. **禁止暖色强调**：任何暖色强调都替换为蓝色体系
-9. **不允许占位 prompt**：不能出现“add bullets here”“use relevant data”这类占位语
+9. **不允许占位提示词**：不能出现“add bullets here”“use relevant data”这类占位语
 10. **图标计划**：如果用了图标，要说明语义，不要做装饰性图标墙
 11. **参考图适配 PPT**：视觉参考必须可重建，不要复杂摄影感或不可编辑图形
 12. **出错就停**：任何关键输入、参考图、构建包、PPTX QA 失败，都要先修复再往后走
@@ -103,7 +103,7 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 3. 顶部必须写 `PROMPT_TEMPLATE:` 和 `LAYOUT_NAME:`
 4. Bullet 要写事实，不要写泛泛说明
 5. 引用只允许出现在底部 `Source:` 行，不要把引用塞进 bullet
-6. 模板里如果出现不合 house style 的强调方式，要改写成蓝白灰体系
+6. 模板里如果出现不合统一风格的强调方式，要改写成蓝白灰体系
 7. 最后补一条简短风格句，强调：保留模板骨架、白底为主、蓝色克制、线条精确、材料感强、避免装饰背景
 
 ## 明确不要写进最终提示词的东西
@@ -124,17 +124,17 @@ CANVAS: "16:9 landscape widescreen, target 1920x1080"
 
 TITLE: "中国智能家居套系化升级正在把客单价提升从单品竞争转向场景竞争"
 
-TOP KPI:
+顶部指标:
 - 套系化产品成交占比提升至 34%
 - 高端体验店转化率较线上高 1.8 倍
 
 MIDDLE LEFT:
 - 2023-2025 年头部品牌份额继续集中
-Chart: Think-cell line chart showing top-brand share trend
+Chart: Think-cell 折线图，展示头部品牌份额趋势
 
 MIDDLE RIGHT:
 - 用户购买决策越来越受节能、联动和售后时效影响
-Chart: Think-cell stacked column chart showing purchase driver mix
+Chart: Think-cell 堆叠柱图，展示购买驱动因素构成
 
 BOTTOM: "核心结论：头部品牌正通过套系化与场景联动把竞争焦点从单品价格战转向高价值场景经营。"
 

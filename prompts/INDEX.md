@@ -1,8 +1,8 @@
-# 本地 Prompt 库索引
+# 本地提示模板索引
 
-这是 `paopao-ppt-local-zh` 当前副本里真正可用、且已经保留在本地的 prompt 模板索引。
+这是 `paopao-ppt-local-zh` 当前副本里真正可用、且已经保留在本地的提示模板索引。
 
-这不是原版完整的远端 prompt 库清单，而是当前副本实际随仓库携带的本地模板集合。
+这不是原版完整的远端提示模板库清单，而是当前副本实际随仓库携带的本地模板集合。
 
 ## 当前可用模板
 
@@ -12,7 +12,7 @@
 | `04C_comparison_table_with_summary.md` | `comparison_table_with_summary` | 多个竞争者 / 方案做宽表对比，并在下方提炼战略分组结论 |
 | `05A_pain_point_cards.md` | `pain_point_cards` | 并列展示 3 个结构性痛点 / 风险，并为后续方案页铺垫 |
 | `07A_executive_summary_scr.md` | `executive_summary_scr` | 用 Situation / Complication / Resolution 做整份 deck 的执行摘要 |
-| `14D_headline_metrics_with_charts.md` | `headline_metrics_with_charts` | 用 headline KPI + 趋势图做高管 dashboard 页面 |
+| `14D_headline_metrics_with_charts.md` | `headline_metrics_with_charts` | 用头部 KPI + 趋势图做高管仪表盘页面 |
 
 ## 使用提醒
 

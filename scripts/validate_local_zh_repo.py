@@ -50,7 +50,7 @@ DIRECT_GUIDE_REQUIRED = [
 ]
 
 PROMPT_INDEX_REQUIRED = [
-    "# 本地 Prompt 库索引",
+    "# 本地提示模板索引",
     "## 当前可用模板",
     "02D_flow_diagram_with_detail_panels.md",
 ]
