@@ -6156,6 +6156,75 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "variant": variant,
                 }}
             if component == "evaluation_matrix_summary":
+                if "替代方案对照" in role_hint:
+                    matrix_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                    fallback_matrix = ["主流泵型地图", "卫生级泵竞争", "切换价值验证", "采购链与决策人"]
+                    while len(matrix_items) < 4:
+                        matrix_items.append(fallback_matrix[len(matrix_items)])
+                    columns = ["方案类型", "当前占位", "适配场景", "核心约束", "验证重点"]
+                    rows = [
+                        {{
+                            "label": "成熟卫生级主流泵",
+                            "cells": [
+                                {{"status": "strong", "value": "已验证", "note": fit_text(matrix_items[0], 30)}},
+                                {{"status": "strong", "value": "广覆盖", "note": "常规卫生 / 制药输送"}},
+                                {{"status": "strong", "value": "稳定", "note": "切换门槛低，已有长期占位"}},
+                                {{"status": "strong", "value": "基线组", "note": "先看谁在主导，再判断是否存在真实替代窗口"}},
+                            ],
+                        }},
+                        {{
+                            "label": "卫生级三螺杆",
+                            "cells": [
+                                {{"status": "medium", "value": "新进入", "note": fit_text(matrix_items[1], 30)}},
+                                {{"status": "medium", "value": "窄场景", "note": "高稳定 / 低脉动 / 特定黏度约束"}},
+                                {{"status": "weak", "value": "待验证", "note": "不是现成标准答案，仍要看工艺适配"}},
+                                {{"status": "strong", "value": "关键项", "note": fit_text(matrix_items[2], 32)}},
+                            ],
+                        }},
+                        {{
+                            "label": "替代观察组",
+                            "cells": [
+                                {{"status": "medium", "value": "对照组", "note": "用来映射切换边界，而不是直接当目标市场"}},
+                                {{"status": "medium", "value": "分工明确", "note": "按工艺、卫生级别和场景逐步拆开"}},
+                                {{"status": "medium", "value": "可替代", "note": "取决于卫生、稳定和验证要求"}},
+                                {{"status": "medium", "value": "补证据", "note": fit_text(matrix_items[3], 32)}},
+                            ],
+                        }},
+                        {{
+                            "label": "优先验证线索",
+                            "cells": [
+                                {{"status": "strong", "value": "先找链路", "note": "工艺 / 设备 / 质量谁真正触发选型"}},
+                                {{"status": "strong", "value": "先看案例", "note": "先找真实切换原因与成功场景"}},
+                                {{"status": "medium", "value": "再判空间", "note": "不要先把新进入写成通用主流"}},
+                                {{"status": "strong", "value": "先验证", "note": "采购链、切换原因与场景约束优先于市场想象"}},
+                            ],
+                        }},
+                    ]
+                    summaries = [
+                        {{
+                            "title": "主流基线",
+                            "metric": "成熟",
+                            "body": fit_text("成熟卫生级主流泵已形成稳定占位，应先作为对照基线，而不是跳过基线直接讨论替代。", 84),
+                        }},
+                        {{
+                            "title": "新进入判断",
+                            "metric": "挑战者",
+                            "body": fit_text(claim or "卫生级三螺杆更像新进入者，不是现成主流答案。", 84),
+                        }},
+                        {{
+                            "title": "验证优先级",
+                            "metric": "先验证",
+                            "body": fit_text("先核实采购链、切换原因和场景约束，再决定是否值得继续深挖卫生级替代空间。", 84),
+                        }},
+                    ]
+                    return {{
+                        "columns": columns,
+                        "rows": rows,
+                        "summaries": summaries,
+                        "legend": [("强", "filled"), ("中", "half"), ("弱", "empty")],
+                        "region": main_region(),
+                        "variant": "native_benchmark_matrix_readout",
+                    }}
                 matrix_items = evidence[:3] or ["主流泵型地图", "卫生级泵竞争", "切换价值验证"]
                 columns = ["方案类型", "当前占位", "适配场景", "核心约束", "验证重点"]
                 rows = [

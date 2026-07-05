@@ -999,7 +999,9 @@ def evaluation_matrix_summary(
         "image2_benchmark_matrix_readout",
         "image2_risk_register_table",
         "image2_capability_comparison_matrix",
+        "native_benchmark_matrix_readout",
     }
+    native_table_variant = variant in {"", "native_benchmark_matrix_readout"}
     summary_h = 0.0 if rail_variant else (0.88 if summaries else 0.0)
     legend_h = 0.34
     gap = 0.12
@@ -1029,7 +1031,7 @@ def evaluation_matrix_summary(
     col_w = (table_w - first_w) / (ncols - 1)
     row_h = table_h / nrows
 
-    if variant == "":
+    if native_table_variant:
         native_rows = []
         for row in rows:
             rendered = [str(row.get("label", ""))]
@@ -1052,6 +1054,21 @@ def evaluation_matrix_summary(
             _status_marker(sl, lx, legend_y + 0.08, 0.16, "strong" if marker == "filled" else ("medium" if marker == "half" else "weak"))
             _one_line(sl, lx + 0.24, legend_y + 0.04, item_w - 0.30, legend_h - 0.08,
                       label, F_LABEL, C_TEXT, False)
+        if rail_w and summaries:
+            box(sl, rail_x, y, rail_w, h, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.1, rounded=False)
+            box(sl, rail_x, y, rail_w, 0.42, fill=C_PRIMARY)
+            _one_line(sl, rail_x, y, rail_w, 0.42, _ui("Readout", "判断"),
+                      F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
+            rail_rows = equal_rows(len(summaries), gap=0.08, region=(rail_x + 0.14, y + 0.58, rail_w - 0.28, h - 0.74))
+            for i, summary in enumerate(summaries):
+                ry, rh = rail_rows[i]
+                metric = summary.get("metric", str(i + 1))
+                _mini_icon(sl, rail_x + 0.16, ry + 0.04, 0.28, metric)
+                _one_line(sl, rail_x + 0.50, ry + 0.04, rail_w - 0.64, 0.22,
+                          summary.get("title", f"Summary {i + 1}"), F_LABEL, C_PRIMARY, True)
+                txt(sl, rail_x + 0.16, ry + 0.34, rail_w - 0.32, max(0.18, rh - 0.40),
+                    [[(fit(summary.get("body", "")), F_LABEL, C_TEXT, False)]],
+                    line_spacing=1.03, space_after=1)
         if summaries and summary_h > 0:
             sy = legend_y + legend_h + gap
             cols = equal_cols(len(summaries), gap=0.12, region=(table_x, sy, table_w, summary_h))
