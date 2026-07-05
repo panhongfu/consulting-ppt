@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""验证本地中文化精简版仓库的关键状态。"""
+"""验证咨询风 PPT 仓库的关键状态。"""
 
 from __future__ import annotations
 
@@ -24,22 +24,18 @@ UNWANTED_FILES = [
     ROOT / "scripts" / "paopao_file_manifest.py",
 ]
 
-README_REQUIRED = [
-    "# 本地咨询风 PPT 工具",
-    "## 能力范围",
-    "## 快速开始",
-]
+README_REQUIRED = ["# 咨询风 PPT 工具", "## 能力范围", "## 快速开始"]
 
 SKILL_REQUIRED = [
-    "# 本地咨询风 PPT",
-    "只使用本地文件与本地脚本",
-    "不要调用远端授权、更新或配额流程",
+    "# 咨询风 PPT",
+    "只使用当前目录脚本与用户提供的材料",
+    "## 使用原则",
 ]
 
 INNER_SKILL_REQUIRED = [
-    "# 本地咨询风 PPT 产线",
+    "# 咨询风 PPT 产线",
     "默认路径：源材料 -> 分析 -> 选页型",
-    "不要调用远端更新、授权或配额流程",
+    "只使用当前目录脚本与用户提供的材料",
 ]
 
 DIRECT_GUIDE_REQUIRED = [
@@ -62,7 +58,7 @@ SYSTEM_PROMPT_REQUIRED = [
 ]
 
 PLUGIN_JSON_REQUIRED = [
-    "本地中文化咨询风 PPT 产线",
+    "咨询风 PPT 产线",
     "把源材料转成可编辑的咨询风 PPTX",
 ]
 
@@ -168,7 +164,7 @@ def main() -> int:
             print(f"- {issue}")
         return 1
 
-    print("ok: 本地中文化精简版仓库通过关键验证")
+    print("ok: 咨询风 PPT 仓库通过关键验证")
     return 0
 
 

@@ -10,13 +10,38 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_docs_focus_on_skill_itself_not_repo_history(self) -> None:
+        docs = {
+            "README": ROOT / "README.md",
+            "TOP_SKILL": ROOT / "SKILL.md",
+            "INNER_SKILL": ROOT / "skills" / "paopao-ppt" / "SKILL.md",
+            "PLUGIN_JSON": ROOT / ".codex-plugin" / "plugin.json",
+        }
+        forbidden = [
+            "原版",
+            "副本",
+            "远端",
+            "本地中文化",
+            "壳子",
+            "改造原则",
+            "当前副本",
+            "原版副本",
+            "去掉远端",
+            "商业外壳",
+        ]
+        for label, path in docs.items():
+            text = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                self.assertNotIn(needle, text, msg=f"{label}: {needle}")
+
+        self.assertFalse((ROOT / "架构拆解-Codex.md").exists())
+        self.assertFalse((ROOT / "研究备注-Codex.md").exists())
+
     def test_prompt_and_reference_docs_are_more_localized(self) -> None:
         docs = {
             "PROMPT_INDEX": ROOT / "prompts" / "INDEX.md",
             "SYSTEM_PROMPT": ROOT / "prompts" / "SYSTEM_PROMPT.md",
             "DIRECT_GUIDE": ROOT / "reference" / "direct_pptx_guide.md",
-            "ARCH_NOTE": ROOT / "架构拆解-Codex.md",
-            "RESEARCH_NOTE": ROOT / "研究备注-Codex.md",
         }
         forbidden = [
             "landscape widescreen",
@@ -36,10 +61,7 @@ class LocalPipelineTests(unittest.TestCase):
                 self.assertNotIn(needle, text, msg=f"{label}: {needle}")
 
     def test_research_notes_reduce_explanatory_english_terms(self) -> None:
-        docs = {
-            "ARCH_NOTE": ROOT / "架构拆解-Codex.md",
-            "RESEARCH_NOTE": ROOT / "研究备注-Codex.md",
-        }
+        docs: dict[str, Path] = {}
         forbidden = [
             "access code",
             "license/usage",
@@ -107,8 +129,6 @@ class LocalPipelineTests(unittest.TestCase):
 
     def test_notes_and_system_prompt_reduce_last_prose_english(self) -> None:
         docs = {
-            "ARCH_NOTE": ROOT / "架构拆解-Codex.md",
-            "RESEARCH_NOTE": ROOT / "研究备注-Codex.md",
             "SYSTEM_PROMPT": ROOT / "prompts" / "SYSTEM_PROMPT.md",
             "FLOW_DETAIL": ROOT / "prompts" / "02D_flow_diagram_with_detail_panels.md",
         }

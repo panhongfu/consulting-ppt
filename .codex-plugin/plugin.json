@@ -1,16 +1,16 @@
 {
   "name": "paopao",
   "version": "0.3.1+codex.20260630090000",
-  "description": "本地中文化咨询风 PPT 产线：把 PDF、报告、论文和参考材料转成可编辑的咨询风 PPTX。",
+  "description": "咨询风 PPT 产线：把 PDF、报告、论文和参考材料转成可编辑的咨询风 PPTX。",
   "author": {
     "name": "Paopao"
   },
   "skills": "./skills/",
   "interface": {
-    "displayName": "本地咨询风 PPT",
+    "displayName": "咨询风 PPT",
     "shortDescription": "把源材料转成可编辑的咨询风 PPTX。",
-    "longDescription": "这个本地中文化副本会把源材料整理成可编辑的演示文稿成稿，适用于报告、论文、市场研究、学术展示和咨询风交付物。",
-    "developerName": "Paopao 本地中文化副本",
+    "longDescription": "这个 skill 会把源材料整理成可编辑的演示文稿成稿，适用于报告、论文、市场研究、学术展示和咨询风交付物。",
+    "developerName": "Paopao",
     "category": "效率工具",
     "capabilities": [
       "local-files",
