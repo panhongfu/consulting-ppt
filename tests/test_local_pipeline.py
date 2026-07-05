@@ -59,6 +59,31 @@ class LocalPipelineTests(unittest.TestCase):
             for needle in forbidden:
                 self.assertNotIn(needle, text, msg=f"{label}: {needle}")
 
+    def test_prompt_body_terms_are_more_localized(self) -> None:
+        docs = {
+            "PAIN_POINTS": ROOT / "prompts" / "05A_pain_point_cards.md",
+            "EXEC_SUMMARY": ROOT / "prompts" / "07A_executive_summary_scr.md",
+            "KPI_DASH": ROOT / "prompts" / "14D_headline_metrics_with_charts.md",
+        }
+        forbidden = [
+            "bullet 卡片布局",
+            "bar 行",
+            "bullet。",
+            "footer。",
+            "Situation-Complication-Resolution",
+            "resolution",
+            "tension",
+            "owner / timeframe / expected result",
+            "situation 的背景",
+            "complication 的紧迫性",
+            "bar / area / stacked column",
+            "headline 指标",
+        ]
+        for label, path in docs.items():
+            text = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                self.assertNotIn(needle, text, msg=f"{label}: {needle}")
+
     def test_key_docs_are_further_localized(self) -> None:
         docs = {
             "README": ROOT / "README.md",
