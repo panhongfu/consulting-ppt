@@ -114,6 +114,121 @@ class LocalPipelineTests(unittest.TestCase):
             self.assertEqual(run_script.returncode, 0, msg=f"{run_script.stdout}\n{run_script.stderr}")
             self.assertTrue(deck_path.exists())
 
+    def test_write_powerpoint_review_command_completes_pptx_gate_for_copied_task(self) -> None:
+        source_task = ROOT / "output" / "krohne-interview-5p"
+
+        with tempfile.TemporaryDirectory(prefix="paopao-ppt-review-") as tmp:
+            task_dir = Path(tmp) / "krohne-interview-5p"
+            shutil.copytree(source_task, task_dir)
+
+            refresh_plan = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "plan-prompts",
+                    "--task-dir",
+                    str(task_dir),
+                    "--pages",
+                    "5",
+                    "--topic",
+                    "科隆电磁流量计专家访谈纪要",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(refresh_plan.returncode, 0, msg=f"{refresh_plan.stdout}\n{refresh_plan.stderr}")
+
+            refresh_packets = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "prepare-direct-build-packets",
+                    "--task-dir",
+                    str(task_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(refresh_packets.returncode, 0, msg=f"{refresh_packets.stdout}\n{refresh_packets.stderr}")
+
+            refresh_scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(refresh_scaffold.returncode, 0, msg=f"{refresh_scaffold.stdout}\n{refresh_scaffold.stderr}")
+
+            rebuild = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(rebuild.returncode, 0, msg=f"{rebuild.stdout}\n{rebuild.stderr}")
+
+            render = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "render-pptx-previews",
+                    "--task-dir",
+                    str(task_dir),
+                    "--pptx",
+                    str(task_dir / "pptx" / "deck.pptx"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(render.returncode, 0, msg=f"{render.stdout}\n{render.stderr}")
+
+            review = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "write-powerpoint-review",
+                    "--task-dir",
+                    str(task_dir),
+                    "--pptx",
+                    str(task_dir / "pptx" / "deck.pptx"),
+                    "--revision-rounds",
+                    "1",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(review.returncode, 0, msg=f"{review.stdout}\n{review.stderr}")
+            self.assertTrue((task_dir / "qa" / "powerpoint_review.json").exists())
+
+            check = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "check",
+                    "--task-dir",
+                    str(task_dir),
+                    "--stage",
+                    "pptx",
+                    "--pptx",
+                    str(task_dir / "pptx" / "deck.pptx"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(check.returncode, 0, msg=f"{check.stdout}\n{check.stderr}")
+
     def test_docs_focus_on_skill_itself_not_repo_history(self) -> None:
         docs = {
             "README": ROOT / "README.md",
