@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "本地咨询风 PPT",
     "shortDescription": "把源材料转成可编辑的咨询风 PPTX。",
-    "longDescription": "这个本地中文化副本会把源材料整理成可编辑的 PowerPoint 成稿，适用于报告、论文、市场研究、学术展示和咨询风交付物。",
+    "longDescription": "这个本地中文化副本会把源材料整理成可编辑的演示文稿成稿，适用于报告、论文、市场研究、学术展示和咨询风交付物。",
     "developerName": "Paopao 本地中文化副本",
     "category": "效率工具",
     "capabilities": [

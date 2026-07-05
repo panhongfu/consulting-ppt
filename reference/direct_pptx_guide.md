@@ -16,7 +16,7 @@ python3 <plugin-root>/scripts/paopao_run.py prepare-direct-build-packets --task-
 不要在 build 阶段读取：
 
 - `SYSTEM_PROMPT.md`
-- 原始 prompt 模板
+- 原始提示模板
 - 源材料
 - 分析文件
 - 旧版 build 草稿
@@ -33,7 +33,7 @@ python3 <plugin-root>/scripts/paopao_run.py prepare-direct-build-packets --task-
 - 默认咨询风：直角、细线、深蓝标题栏、边框清晰、少阴影、不用糖果卡片
 - 白底只是承载层，白框里必须有结构和信息，不能是空盒子
 
-## 工作流
+## 产线步骤
 
 1. 读源材料，形成编辑判断，而不是机械摘要
 2. 跑 `plan-prompts`，给每页选页面骨架
@@ -218,6 +218,7 @@ python3 <plugin-root>/scripts/paopao_run.py render-pptx-previews \
   --task-dir output/<task-name> \
   --pptx output/<task-name>/pptx/deck.pptx
 
+# macOS 可直接用 open 打开，或手动在演示软件中打开最终 PPTX
 open output/<task-name>/pptx/deck.pptx
 ```
 

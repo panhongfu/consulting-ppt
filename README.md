@@ -24,8 +24,8 @@
 
 - 远端授权
 - 配额控制
-- 更新与远端 runtime 拉取
-- 私有 prompt 分发依赖
+- 更新与远端运行时资源拉取
+- 私有提示模板分发依赖
 
 ## 快速开始
 
@@ -48,7 +48,7 @@ python3 scripts/validate_local_zh_repo.py
 ## 目录说明
 
 - `SKILL.md`：顶层使用说明
-- `skills/paopao-ppt/SKILL.md`：本地中文化后的实际工作流说明
+- `skills/paopao-ppt/SKILL.md`：本地中文化后的实际产线说明
 - `scripts/`：本地产线脚本
 - `prompts/`：当前公开提示模板与索引
 - `reference/`：构建与排版参考

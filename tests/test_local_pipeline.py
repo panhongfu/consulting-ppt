@@ -10,6 +10,23 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_key_docs_are_further_localized(self) -> None:
+        docs = {
+            "README": ROOT / "README.md",
+            "TOP_SKILL": ROOT / "SKILL.md",
+            "LOCAL_SKILL": ROOT / "skills" / "paopao-ppt" / "SKILL.md",
+            "GUIDE": ROOT / "reference" / "direct_pptx_guide.md",
+        }
+        for label, path in docs.items():
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("runtime 拉取", text, msg=label)
+            self.assertNotIn("workflow 拉取", text, msg=label)
+            self.assertNotIn("prompt 下发", text, msg=label)
+
+        visibility_text = (ROOT / "scripts" / "paopao_visibility.py").read_text(encoding="utf-8")
+        self.assertNotIn("only when explicitly requested", visibility_text)
+        self.assertNotIn("short user-facing completion summary", visibility_text)
+
     def test_doctor_and_make_deck_errors_are_localized(self) -> None:
         doctor = subprocess.run(
             ["python3", str(RUNNER), "doctor"],
@@ -57,6 +74,17 @@ class LocalPipelineTests(unittest.TestCase):
         finalize_combined = f"{finalize.stdout}\n{finalize.stderr}"
         self.assertIn("缺少预期页数", finalize_combined)
         self.assertNotIn("Missing expected page count", finalize_combined)
+
+    def test_public_release_guard_no_longer_crashes_on_removed_manifest(self) -> None:
+        guard = subprocess.run(
+            ["python3", str(ROOT / "scripts" / "check_public_release.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        combined = f"{guard.stdout}\n{guard.stderr}"
+        self.assertNotIn("ModuleNotFoundError", combined)
+        self.assertNotIn("No module named 'paopao_file_manifest'", combined)
 
     def test_cli_help_is_localized_for_primary_commands(self) -> None:
         top = subprocess.run(

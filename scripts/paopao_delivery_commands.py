@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delivery cleanup, publish, and finalize commands for Paopao."""
+"""Paopao 的交付清理、发布与最终校验命令。"""
 
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ def _cmd_cleanup_impl(ctx: object, args: object) -> int:
         os.getenv("PAOPAO_LOCAL_DEV") == "1" and os.getenv(PROMPT_ARCHIVE_DEV_ENV) == "1"
     ):
         raise SystemExit(
-            "Refusing to keep private prompt artifacts outside local development. "
-            "Unset --keep-private-prompts/PAOPAO_KEEP_PRIVATE_PROMPTS."
+            "拒绝在本地开发环境之外保留私有提示词产物。"
+            "请取消 --keep-private-prompts 或 PAOPAO_KEEP_PRIVATE_PROMPTS。"
         )
     moved_count = 0
     deleted_prompts: list[str] = []
@@ -57,13 +57,13 @@ def _cmd_cleanup_impl(ctx: object, args: object) -> int:
         path.unlink()
 
     manifest = {
-        "policy": "internal prompt and Markdown artifacts are never included in user delivery",
+        "policy": "内部提示词与 Markdown 产物绝不能出现在用户交付物中",
         "kept_private_prompts": keep_private,
         "deleted_prompt_markdown_file_count": len(deleted_prompts),
         "moved_prompt_markdown_file_count": moved_count,
         "removed_temporary_file_count": removed_temp_count,
         "note": (
-            "User-facing output must not reveal prompt, Markdown, analysis, QA, or debug artifacts."
+            "面向用户的输出不得暴露提示词、Markdown、analysis、QA 或调试产物。"
         ),
     }
     out = task_dir / "qa" / "delivery_cleanup.json"
@@ -84,7 +84,7 @@ def _write_combined_html(task_dir: Path, delivery_dir: Path, expected: int) -> s
     for idx in range(1, expected + 1):
         html_src = task_dir / "html" / f"slide{idx:02d}.html"
         if not html_src.exists():
-            raise SystemExit(f"HTML slide missing: {html_src}")
+            raise SystemExit(f"HTML 页面缺失：{html_src}")
         slides.append(_strip_delivery_html_internals(html_src.read_text(encoding="utf-8")))
 
     pages = []

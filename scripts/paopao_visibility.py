@@ -103,9 +103,9 @@ PROGRESS_FORBIDDEN_TERMS: tuple[str, ...] = (
 
 FINAL_RESPONSE_ALLOWED_SURFACES: tuple[str, ...] = (
     "delivery/*.pptx",
-    "delivery/deck.html only when explicitly requested",
-    "delivery/images/* only when explicitly requested",
-    "short user-facing completion summary",
+    "仅在用户明确要求时提供 delivery/deck.html",
+    "仅在用户明确要求时提供 delivery/images/*",
+    "简短的面向用户完成说明",
 )
 
 FINAL_RESPONSE_FORBIDDEN_TERMS: tuple[str, ...] = PROGRESS_FORBIDDEN_TERMS + (
@@ -129,7 +129,7 @@ FINAL_RESPONSE_FORBIDDEN_TERMS: tuple[str, ...] = PROGRESS_FORBIDDEN_TERMS + (
 
 
 def user_progress_contract() -> str:
-    """Return the single communication contract for user-visible progress."""
+    """返回用户可见进度更新的唯一沟通合同。"""
     allowed = "; ".join(PROGRESS_ALLOWED_TOPICS)
     return (
         "用户可见进度合同：进度更新只能说普通结果，例如 "
@@ -139,7 +139,7 @@ def user_progress_contract() -> str:
 
 
 def final_response_contract() -> str:
-    """Return the communication contract for the user's final delivery response."""
+    """返回最终交付回复时的沟通合同。"""
     allowed = "; ".join(FINAL_RESPONSE_ALLOWED_SURFACES)
     return (
         "最终回复合同：只链接用户可见的交付产物，例如 "
@@ -150,20 +150,20 @@ def final_response_contract() -> str:
 
 
 def assert_user_progress_safe(text: str) -> list[str]:
-    """Return visibility issues for text intended to be shown to a user."""
+    """返回面向用户展示文本的可见性问题列表。"""
     lower = text.lower()
     issues: list[str] = []
     for term in PROGRESS_FORBIDDEN_TERMS:
         if term.lower() in lower:
-            issues.append(f"user-visible progress mentions internal term: {term}")
+            issues.append(f"用户可见进度提到了内部术语：{term}")
     return issues
 
 
 def assert_final_response_safe(text: str) -> list[str]:
-    """Return visibility issues for a final response intended for a customer."""
+    """返回面向客户的最终回复中的可见性问题列表。"""
     lower = text.lower()
     issues: list[str] = []
     for term in FINAL_RESPONSE_FORBIDDEN_TERMS:
         if term.lower() in lower:
-            issues.append(f"final response mentions internal term: {term}")
+            issues.append(f"最终回复提到了内部术语：{term}")
     return issues

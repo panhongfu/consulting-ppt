@@ -45,7 +45,7 @@ INNER_SKILL_REQUIRED = [
 DIRECT_GUIDE_REQUIRED = [
     "# 直接构建 PPTX 指南",
     "## 目标函数",
-    "## 工作流",
+    "## 产线步骤",
     "## 区域计算器",
 ]
 

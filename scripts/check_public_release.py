@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if private Paopao assets are present in the public plugin shell."""
+"""检查公开插件壳中是否混入了私有 Paopao 资产。"""
 
 from __future__ import annotations
 
@@ -8,7 +8,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from paopao_file_manifest import PUBLIC_SHELL_FILES
+try:
+    from paopao_file_manifest import PUBLIC_SHELL_FILES
+except ModuleNotFoundError:
+    # 本地中文化副本已经去掉远端壳文件清单；这里退化为只校验显式允许的公开壳文件。
+    PUBLIC_SHELL_FILES: tuple[str, ...] = ()
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -144,11 +148,11 @@ def main() -> int:
             issues.append(f"worktree forbidden file {path} matched {pattern}")
 
     if issues:
-        print("Public Paopao release guard failed:", file=sys.stderr)
+        print("Paopao 公开发布检查未通过：", file=sys.stderr)
         for issue in issues:
             print(f"- {issue}", file=sys.stderr)
         return 1
-    print("Public Paopao release guard passed.")
+    print("Paopao 公开发布检查通过。")
     return 0
 
 

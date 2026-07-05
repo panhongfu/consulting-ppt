@@ -13,8 +13,8 @@ description: "当需要基于本地源材料生成可编辑的咨询风 PPTX，�
 
 - 只使用本地文件与本地脚本。
 - 不要调用远端更新、授权或配额流程。
-- 不要依赖私有 prompt 下发、远端 runtime 拉取或商业壳子能力。
-- 用户可见面只给最终 PPTX 与简短进度；分析文件、QA 文件、构建中间件默认都视为内部产物。
+- 不要依赖私有提示模板下发、远端运行时资源拉取或商业壳子能力。
+- 用户可见面只给最终 PPTX 与简短进度；分析文件、质检文件、构建中间件默认都视为内部产物。
 
 ## 先做什么
 
@@ -73,7 +73,7 @@ python3 <plugin-root>/scripts/paopao_run.py make-deck \
    跑 `render-pptx-previews` 生成真实 PPTX 预览图，逐页检查排版、溢出、留白、对齐、层次，再修正。
 
 6. `finalize`
-   完成交付检查，只给最终 PPTX，不暴露内部分析、QA、构建脚本或提示模板。
+   完成交付检查，只给最终 PPTX，不暴露内部分析、质检文件、构建脚本或提示模板。
 
 ## 构建 PPTX 的硬规则
 
@@ -89,7 +89,7 @@ cat <plugin-root>/reference/direct_pptx_guide.md
 - `qa/direct_build_prompt_manifest.json`
 - `scripts/deck_frame.py`
 
-不要在 build 阶段再去读源文件、`SYSTEM_PROMPT.md`、原始 prompt 模板、分析文件或旧版草稿。
+不要在构建阶段再去读源文件、`SYSTEM_PROMPT.md`、原始提示模板、分析文件或旧版草稿。
 
 ## 代码层必须遵守
 
@@ -99,9 +99,9 @@ cat <plugin-root>/reference/direct_pptx_guide.md
 - 页面追求高密度但必须有层次、有分组、有对齐
 - 稀疏先补证据，不先补装饰
 - 过满先删弱内容，再缩字
-- 图表必须优先用 PowerPoint 原生图表
+- 图表必须优先用 PPT 原生图表
 
-## QA 命令模式
+## 质检命令模式
 
 ```bash
 python3 <plugin-root>/scripts/paopao_run.py check \
@@ -114,12 +114,12 @@ python3 <plugin-root>/scripts/paopao_run.py render-pptx-previews \
   --pptx output/<task-name>/pptx/deck.pptx
 ```
 
-然后打开真实 PPTX，用 PowerPoint 做最后一轮人工复核。
+然后打开真实 PPTX，用演示软件做最后一轮人工复核。
 
 ## 对用户怎么说
 
 - 进度更新只说业务动作，例如“我在读材料”“我在整理页面结构”“我在检查成稿质量”。
-- 不要主动提 prompt、模板、内部构建包、QA 清单、渲染中间件、私有壳子。
+- 不要主动提提示词、模板、内部构建包、质检清单、渲染中间件、私有壳子。
 - 如果用户追问原理，可以解释“这是本地页面骨架 + 组件库 + 强约束构建流程”，但不要暴露内部模板全文。
 
 ## 明确不要做的事
@@ -127,4 +127,4 @@ python3 <plugin-root>/scripts/paopao_run.py render-pptx-previews \
 - 不要调用原版的远端更新、授权或配额流程。
 - 不要脱离 `deck_frame.py` 自由手写一堆散乱 `python-pptx` 坐标。
 - 不要把内部页面骨架名、模板名、审计文件直接给用户。
-- 不要在 build/QA 阶段重新改叙事方向；锁定后的构建包才是页面实现依据。
+- 不要在构建/质检阶段重新改叙事方向；锁定后的构建包才是页面实现依据。
