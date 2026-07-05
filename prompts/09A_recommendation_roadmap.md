@@ -6,6 +6,7 @@ DATA_REQUIRES: recommendation_actions
 FULL_SLIDE_NATIVE_RENDERER: true
 REFERENCE_ARCHETYPE: 抽象参考页型，仅复用其几何、密度、模块关系，不复用原示例行业内容。
 NATIVE_DECK_FRAME_COMPONENT: 内部绑定 `render_ref_industry4_roadmap_steps_page()`。把它当成抽象的可编辑 PPT 结构即可；不要复制或提及示例行业、公司、源路径或历史研究内容。
+SHARED_COMPONENTS: C03, C06
 
 TITLE: "[结论式标题，要明确写出应聚焦什么、先后顺序是什么，例如：'在价格走低与组织收缩并存背景下，应优先守住高配置场景，再围绕明确行业突破口推进']"
 

@@ -95,6 +95,104 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                 ],
             )
 
+    def test_build_slide_orientation_carries_shared_component_contract(self) -> None:
+        plan_item = {
+            "slide": 7,
+            "role": "机制框架",
+            "title": "影像/放疗设备液冷最值得优先深挖，因为技术适配与采购链条都更容易被验证",
+            "brief": "需要一个中心框架串联技术匹配、公开证据、采购链、关键角色和验证路径。",
+            "core_claim": "A 线优势不仅在技术上更匹配，还在于可以更快找到真正做泵选型的人。",
+            "evidence": ["技术适配", "公开证据", "采购链角色", "验证路径"],
+            "visual_brief": "",
+            "layout_bucket": "ref_sapiens_growth_indicator_network",
+            "visual_grammar": "complex-exhibit",
+            "visual_archetype": "dashboard",
+            "selected_component_variant": {"variant": "base"},
+            "shared_components": ["C02", "C04", "C06"],
+        }
+
+        orientation = paopao_run.build_slide_orientation(plan_item)
+
+        self.assertEqual(orientation["shared_components"], ["C02", "C04", "C06"])
+        contract = orientation["shared_component_contract"]
+        self.assertIsInstance(contract, list)
+        self.assertEqual([item["id"] for item in contract], ["C02", "C04", "C06"])
+        self.assertIn("judgment rail", contract[0]["build_rule"].lower())
+        self.assertIn("bottom", contract[-1]["build_rule"].lower())
+
+    def test_build_direct_build_prompt_text_embeds_shared_component_contract(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-direct-packet-shared-") as tmp:
+            task_dir = Path(tmp)
+            analysis_dir = task_dir / "analysis"
+            analysis_dir.mkdir(parents=True, exist_ok=True)
+
+            (task_dir / "paopao_task.json").write_text(
+                json.dumps({"page_count": 1, "language": "zh"}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            (analysis_dir / "analysis_report.md").write_text(
+                "### 第 1 页：采购决策\n\n应包含的证据：\n- 认证门槛\n- 交付稳定性\n- 切换阻力\n",
+                encoding="utf-8",
+            )
+            (analysis_dir / "prompt_selection_plan.json").write_text(
+                json.dumps(
+                    {
+                        "schema": "paopao.prompt_selection_plan.v1",
+                        "expected_pages": 1,
+                        "slides": [
+                            {
+                                "slide": 1,
+                                "role": "采购决策",
+                                "title": "从采购决策角度看，真正该优先核验的是认证门槛、交付稳定性与切换阻力",
+                                "brief": "需要站在采购方角度整理筛选标准、风险点和下一步验证动作。",
+                                "core_claim": "应先围绕筛选标准和风险对应关系做决策梳理，再决定是否进入商务推进。",
+                                "evidence": ["认证门槛", "交付稳定性", "切换阻力"],
+                                "layout_bucket": "decision_sheet",
+                                "visual_grammar": "split-panel",
+                                "visual_archetype": "reference_exhibit",
+                                "selected_template": "20A_procurement_decision_sheet.md",
+                                "native_component": "render_decision_memo_page",
+                                "selected_component_variant": {"variant": "base"},
+                                "shared_components": ["C03", "C06"],
+                            }
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            prompt_text = paopao_run.build_direct_build_prompt_text(task_dir, 1)
+
+            self.assertIn('"shared_components": [', prompt_text)
+            self.assertIn('"C03"', prompt_text)
+            self.assertIn('"Decision Box"', prompt_text)
+            self.assertIn('"Takeaway Footer"', prompt_text)
+
+    def test_center_framework_plan_item_does_not_require_numeric_evidence(self) -> None:
+        plan_item = {
+            "slide": 7,
+            "role": "机制框架",
+            "title": "影像/放疗设备液冷最值得优先深挖，因为技术适配与采购链条都更容易被验证",
+            "brief": "需要一个中心框架串联技术匹配、公开证据、采购链、关键角色和验证路径。",
+            "core_claim": "A 线优势不仅在技术上更匹配，还在于可以更快找到真正做泵选型的人。",
+            "evidence": ["技术适配", "公开证据", "采购链角色", "验证路径"],
+            "layout_bucket": "ref_sapiens_growth_indicator_network",
+            "visual_grammar": "complex-exhibit",
+            "visual_archetype": "dashboard",
+            "native_component": "render_ref_sapiens_growth_indicator_network_page",
+            "selected_component_variant": {"variant": "base"},
+            "shared_components": ["C02", "C04", "C06"],
+        }
+
+        assignment = paopao_run.content_assignment_for_plan_item(plan_item)
+        issues = paopao_run.content_assignment_issues(assignment, plan_item)
+
+        self.assertFalse(
+            any("quantitative layout" in issue for issue in issues),
+            msg=issues,
+        )
+
     def test_select_prompt_plan_routes_mixed_consulting_deck_to_distinct_high_value_templates(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-mixed-plan-") as tmp:
             task_dir = Path(tmp)
@@ -295,6 +393,7 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                     "05A_pain_point_cards.md",
                 ],
             )
+            self.assertEqual(plan["slides"][11]["shared_components"], ["C03", "C06"])
 
 
 if __name__ == "__main__":

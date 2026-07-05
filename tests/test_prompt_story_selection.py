@@ -238,6 +238,29 @@ class PromptStorySelectionTests(unittest.TestCase):
                 self.assertEqual(hinted, expected)
                 self.assertIn(hinted, templates)
 
+    def test_center_framework_template_is_not_classified_as_quant_dashboard(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+
+        archetype = paopao_run.prompt_visual_archetype(
+            by_template["19A_center_framework_satellite.md"]
+        )
+
+        self.assertNotEqual(archetype, "dashboard")
+
+    def test_center_framework_template_selects_base_variant(self) -> None:
+        variant = paopao_run.selected_component_variant(
+            "render_ref_sapiens_growth_indicator_network_page",
+            "19A_center_framework_satellite.md",
+            7,
+            set(),
+            set(),
+            "",
+            True,
+        )
+
+        self.assertEqual(variant.get("variant"), "base")
+
     def test_prompt_catalog_expands_to_twenty_three_core_templates(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
 

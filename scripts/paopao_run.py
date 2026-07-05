@@ -545,6 +545,7 @@ PROMPT_VISUAL_GRAMMAR_BY_FAMILY = {
     "two-column": "split-panel",
     "t-shape": "split-panel",
     "inverted-t": "split-panel",
+    "decision-sheet": "split-panel",
     "two-row": "stacked-bands",
     "three-column": "column-cards",
     "four-quadrant": "quadrant",
@@ -940,6 +941,7 @@ PAGE_RENDERER_ARCHETYPES = {
     "render_ref_rice_cooker_research_layer_grid_page": "reference:output/rice-cooker-market/image2/image2_reference_02.png",
     "render_ref_sapiens_history_chain_page": "reference:output/sapiens-business-insight-5p/image2/image2_reference_01.png",
     "render_ref_sapiens_org_growth_dashboard_page": "reference:output/sapiens-business-insight-5p/image2/image2_reference_02.png",
+    "render_ref_sapiens_growth_indicator_network_page": "reference:output/sapiens-business-insight-5p/image2/image2_reference_03.png",
     "render_ref_sapiens_future_dashboard_page": "reference:output/sapiens-business-insight-5p/image2/image2_reference_04.png",
     "render_ref_real_estate_demand_shift_page": "reference:output/real_estate_market_status_4p/image2/image2_reference_02.png",
     "render_ref_real_estate_power_table_page": "reference:output/real_estate_market_status_4p/image2/image2_reference_03.png",
@@ -1567,6 +1569,65 @@ def parse_shared_components(text: str) -> list[str]:
     return values
 
 
+SHARED_COMPONENT_SPECS = {
+    "C01": {
+        "name": "Top KPI Ribbon",
+        "purpose": "在页头或正文上沿快速并列展示关键指标、标签或优先级，让读者先抓到定量锚点。",
+        "required_region": "top metric strip or compact headline ribbon",
+        "build_rule": "Include a compact top KPI ribbon with 2-4 source-backed metrics or priority labels; do not replace it with decorative pills.",
+    },
+    "C02": {
+        "name": "Right Thesis Rail",
+        "purpose": "在右侧判断栏集中承载管理判断、so-what 解释或风险提醒，增强高管阅读效率。",
+        "required_region": "right-side judgment rail or equivalent side module",
+        "build_rule": "Include a right-side judgment rail with 2-4 management judgments, implications, or caveats; do not omit it when C02 is required.",
+    },
+    "C03": {
+        "name": "Decision Box",
+        "purpose": "把优先级、推进条件、回避条件或验证动作压缩成一个明确决策框，避免页面只陈述事实不站队。",
+        "required_region": "decision box near the lower rail, side rail, or bottom-right corner",
+        "build_rule": "Include a compact decision box that states priority, go/no-go conditions, or next-step actions; it must be visibly distinct from neutral evidence blocks.",
+    },
+    "C04": {
+        "name": "Logic Bands",
+        "purpose": "用横向逻辑带把模块之间的论证顺序串起来，避免多块内容彼此孤立。",
+        "required_region": "horizontal logic bands or connective labels across core modules",
+        "build_rule": "Use horizontal logic bands or connective labels to show the proof flow across modules; do not leave the page as unrelated cards.",
+    },
+    "C05": {
+        "name": "Legend Row",
+        "purpose": "用一条紧凑图例或分组说明统一颜色、角色、阶段或场景映射。",
+        "required_region": "legend row near chart/table/map header or footer",
+        "build_rule": "Include a compact legend row clarifying colors, roles, groups, or stages whenever the page uses grouped comparison or mapped categories.",
+    },
+    "C06": {
+        "name": "Takeaway Footer",
+        "purpose": "用底部收束带把页面核心判断、例外条件和下一步动作压成一句综合结论。",
+        "required_region": "bottom takeaway band or bottom synthesis footer",
+        "build_rule": "Include a bottom takeaway footer that synthesizes the page's main conclusion; do not leave the bottom band empty or purely decorative.",
+    },
+}
+
+
+def shared_component_contract(shared_components: object) -> list[dict[str, str]]:
+    if not isinstance(shared_components, list):
+        return []
+    contract: list[dict[str, str]] = []
+    for raw in shared_components:
+        key = str(raw or "").strip().upper()
+        spec = SHARED_COMPONENT_SPECS.get(key)
+        if not spec:
+            continue
+        contract.append({
+            "id": key,
+            "name": spec["name"],
+            "purpose": spec["purpose"],
+            "required_region": spec["required_region"],
+            "build_rule": spec["build_rule"],
+        })
+    return contract
+
+
 def native_component_for_prompt(text: str) -> str:
     components = prompt_native_components(text)
     return components[0] if components else "dense_exhibit_mosaic"
@@ -1995,7 +2056,7 @@ PROMPT_TEMPLATE_KEYWORD_BONUSES = [
     (re.compile(r"目录|议程|阅读路径|本简报按|章节路径|agenda|contents|pathway", re.IGNORECASE), "17B_agenda_pathway_overview.md", 200),
     (re.compile(r"左右对比|双栏|对照|前后|a/b|vs\\.?|versus|mirror|比较两种|路径对比", re.IGNORECASE), "01F_dual_column_comparison.md", 120),
     (re.compile(r"执行摘要|总判断|总论|优先级结论|executive summary|summary", re.IGNORECASE), "07A_executive_summary_scr.md", 150),
-    (re.compile(r"中心框架|卫星|主框架|框架图|framework|satellite|hub and spoke|network", re.IGNORECASE), "19A_center_framework_satellite.md", 150),
+    (re.compile(r"中心框架|卫星|主框架|框架图|framework|satellite|hub and spoke|network", re.IGNORECASE), "19A_center_framework_satellite.md", 260),
     (re.compile(r"应用场景|应用线|场景优先级|优先级|三条应用|application priority|triage", re.IGNORECASE), "05D_application_priority_cards.md", 160),
     (re.compile(r"竞争格局|替代边界|主流方案|进口品牌|白名单|品牌主导|landscape|battlefield|zone", re.IGNORECASE), "05B_landscape_zone_grid.md", 120),
     (re.compile(r"替代方案|主流泵型|竞争泵型|对照|占位|alternative|competing pump", re.IGNORECASE), "04C_comparison_table_with_summary.md", 120),
@@ -2943,7 +3004,7 @@ def selected_prompt_template(text: str) -> str | None:
 
 def prompt_scaffold_family(template_name: str) -> str:
     if template_name == "20A_procurement_decision_sheet.md":
-        return "two-column"
+        return "decision-sheet"
     prefix = template_name[:2]
     return PROMPT_SCAFFOLD_FAMILY_BY_PREFIX.get(prefix, "unknown")
 
@@ -2957,6 +3018,10 @@ def prompt_visual_archetype(entry: dict[str, object]) -> str:
     template = str(entry.get("template", "") or "").lower()
     when = str(entry.get("when_to_use", "") or "").lower()
     text = " ".join([component, template, when])
+    if re.search(r"procurement|decision sheet|selection criteria|vendor|supplier|采购|筛选|决策要点|选型", text):
+        return "decision_exhibit"
+    if re.search(r"framework|satellite|hub and spoke|hub-spoke|network|中心框架|主框架|卫星|机制框架", text):
+        return "reference_exhibit"
     if re.search(r"\bscr\b|thesis|resolution|situation|complication|board", text):
         return "scr_thesis"
     if re.search(r"waterfall|bridge|ebitda|profitability|price|pricing|revenue|cost", text):
@@ -3073,7 +3138,7 @@ PROMPT_ROLE_ARCHETYPE_PREFERENCES = [
     ),
     (
         re.compile(r"框架|主框架|中心框架|卫星|framework|satellite|hub and spoke|hub-spoke|network", re.IGNORECASE),
-        {"dashboard": 280, "reference_exhibit": 120, "flow_path": -120, "matrix_grid": -60},
+        {"dashboard": 280, "reference_exhibit": 280, "flow_path": -120, "matrix_grid": -60},
     ),
     (
         re.compile(r"拆解|测算|桥接|瀑布|sizing|bridge|waterfall|decomposition|ebitda", re.IGNORECASE),
@@ -3081,7 +3146,7 @@ PROMPT_ROLE_ARCHETYPE_PREFERENCES = [
     ),
     (
         re.compile(r"采购|筛选|供应商|决策|选型|procurement|vendor|supplier|selection criteria|decision", re.IGNORECASE),
-        {"reference_exhibit": 280, "scr_thesis": 140, "matrix_grid": 120, "dashboard": 40},
+        {"decision_exhibit": 320, "reference_exhibit": 280, "scr_thesis": 140, "matrix_grid": 120, "dashboard": 40},
     ),
     (
         re.compile(r"user|customer|need|problem|market and user|purchase|segment|用户|客户|需求|问题|细分", re.IGNORECASE),
@@ -4872,7 +4937,7 @@ def _plan_content_text(plan_item: dict[str, object]) -> str:
 
 
 def _assignment_evidence_target(plan_item: dict[str, object]) -> str:
-    archetype = str(plan_item.get("visual_archetype", "") or "")
+    archetype = str(prompt_visual_archetype(plan_item) or plan_item.get("visual_archetype", "") or "")
     component = str(plan_item.get("native_component", "") or "")
     layout_bucket = str(plan_item.get("layout_bucket", "") or "")
     haystack = f"{archetype} {component} {layout_bucket}".lower()
@@ -4944,6 +5009,7 @@ def content_assignment_for_plan_item(plan_item: dict[str, object]) -> dict[str, 
     selected_variant = ""
     if isinstance(component_variant, dict):
         selected_variant = str(component_variant.get("variant", "") or "")
+    required_shared_components = shared_component_contract(plan_item.get("shared_components"))
     return {
         "schema": "paopao.slide_content_assignment.v1",
         "slide": plan_item.get("slide"),
@@ -4970,6 +5036,7 @@ def content_assignment_for_plan_item(plan_item: dict[str, object]) -> dict[str, 
             "native_component": str(plan_item.get("native_component", "") or ""),
             "selected_variant": selected_variant,
         },
+        "required_shared_components": required_shared_components,
         "placement_rules": [
             "P0 primary_message gets the most visible claim or primary exhibit region.",
             "Evidence supports the P0 message; do not let a short evidence item occupy the largest region unless it is the central metric/chart.",
@@ -5012,7 +5079,17 @@ def content_assignment_issues(assignment: object, plan_item: dict[str, object]) 
         evidence = []
     if not isinstance(secondary_roles, list) or not secondary_roles:
         issues.append(f"prompt selection plan slide {slide}: content_assignment secondary_roles missing")
-    archetype = str(plan_item.get("visual_archetype", "") or "")
+    required_shared_components = assignment.get("required_shared_components")
+    planned_shared_components = shared_component_contract(plan_item.get("shared_components"))
+    if planned_shared_components:
+        if not isinstance(required_shared_components, list) or not required_shared_components:
+            issues.append(f"prompt selection plan slide {slide}: required_shared_components missing")
+        else:
+            actual_ids = [str(item.get("id") or "").strip().upper() for item in required_shared_components if isinstance(item, dict)]
+            expected_ids = [item["id"] for item in planned_shared_components]
+            if actual_ids != expected_ids:
+                issues.append(f"prompt selection plan slide {slide}: required_shared_components mismatch")
+    archetype = str(prompt_visual_archetype(plan_item) or plan_item.get("visual_archetype", "") or "")
     content_text = _plan_content_text(plan_item)
     has_numeric = bool(NUMERIC_EVIDENCE_RE.search(content_text))
     if archetype in QUANTITATIVE_VISUAL_ARCHETYPES and not has_numeric:
@@ -5575,6 +5652,11 @@ def build_slide_orientation(plan_item: dict[str, object]) -> dict[str, object]:
     assignment = plan_item.get("content_assignment")
     if not isinstance(assignment, dict):
         assignment = content_assignment_for_plan_item(plan_item)
+    shared_components = [
+        str(item).strip().upper()
+        for item in (plan_item.get("shared_components") if isinstance(plan_item.get("shared_components"), list) else [])
+        if str(item).strip().upper() in SHARED_COMPONENT_SPECS
+    ]
     return {
         "slide": plan_item.get("slide"),
         "section_name": plan_item.get("section_name", ""),
@@ -5588,6 +5670,8 @@ def build_slide_orientation(plan_item: dict[str, object]) -> dict[str, object]:
         "visual_grammar": plan_item.get("visual_grammar", ""),
         "visual_archetype": plan_item.get("visual_archetype", ""),
         "selected_variant": variant,
+        "shared_components": shared_components,
+        "shared_component_contract": shared_component_contract(shared_components),
         "content_assignment": assignment,
         "content_policy": (
             "Use this only to orient the page. Fill every module by selecting the best relevant "
@@ -5673,6 +5757,11 @@ def cmd_prepare_direct_build_packets(args: argparse.Namespace) -> int:
             "selected_template": template_name,
             "selected_native_component": native_component,
             "selected_component_variant": variant,
+            "shared_components": [
+                str(item).strip().upper()
+                for item in (plan_item.get("shared_components") if isinstance(plan_item.get("shared_components"), list) else [])
+                if str(item).strip().upper() in SHARED_COMPONENT_SPECS
+            ],
             "system_prompt_path": str(SYSTEM_PROMPT),
             "system_prompt_sha256": system_sha,
             "prompt_selection_plan_path": str(prompt_selection_plan_path(task_dir).relative_to(task_dir)),
