@@ -244,6 +244,56 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertGreaterEqual(table_counts[7], 1, msg=f"slide8 tables={table_counts}")
             self.assertGreaterEqual(table_counts[9], 1, msg=f"slide10 tables={table_counts}")
 
+    def test_krohne_ten_page_build_increases_text_density_on_mechanism_and_application_pages(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-density-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            per_slide_chars = []
+            for slide in prs.slides:
+                slide_chars = 0
+                for shape in slide.shapes:
+                    if getattr(shape, "has_text_frame", False) and shape.text.strip():
+                        slide_chars += len(" ".join(shape.text.split()))
+                per_slide_chars.append(slide_chars)
+
+            self.assertGreaterEqual(per_slide_chars[3], 340, msg=f"slide4 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_chars[6], 500, msg=f"slide7 chars={per_slide_chars}")
+
     def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
 

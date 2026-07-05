@@ -6176,6 +6176,122 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
 
 
+        def overlay_pricing_mechanism(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            def pricing_reason(item: str) -> tuple[str, str]:
+                if "电极" in item:
+                    return ("价格影响", "材质升级通常直接推高成本与耐腐蚀等级。")
+                if "衬里" in item:
+                    return ("工况影响", "衬里适配决定寿命和适用介质，终端更愿为适配买单。")
+                if "防爆" in item or "协议" in item:
+                    return ("功能附加值", "认证与通信选项会把项目型附加值直接体现在成交价里。")
+                if "分体" in item:
+                    return ("安装加价", "安装复杂度、布线和现场条件都会拉开分体式价差。")
+                return ("配置溢价", "不同配置组合通常比标准口径更能解释终端价差。")
+
+            rows = []
+            for item in evidence[:4] or ["配置差异"]:
+                head, detail = pricing_reason(item)
+                rows.append([fit_text(item, 20), head, fit_text(detail, 28)])
+            add_table(
+                sl,
+                x,
+                y,
+                w,
+                1.62,
+                ["配置项", "价格影响", "原因"],
+                rows,
+                col_widths=[max(2.10, w * 0.22), max(1.60, w * 0.18), max(3.20, w * 0.50)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.5, gap=0.14, region=(x, y + 1.82, w, h - 2.28))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "机制归纳",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("同一型号下，配置升级比口径变化更容易直接形成价差。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("因此不能只看 DN 口径，而要看材质、认证、协议和安装方案。", 72), 8.8, C_TEXT, False)],
+                ],
+            )
+            panel(
+                sl,
+                rx,
+                ry,
+                rw,
+                rh,
+                "执行含义",
+                [
+                    [(fit_text("报价拆解要先锁配置组合，再讨论标准型号。", 70), 8.8, C_TEXT, False)],
+                    [(fit_text("高附加值订单应优先围绕认证、材质和安装复杂度做解释。", 70), 8.8, C_TEXT, False)],
+                    [(fit_text("若只按表价或口径比较，容易误判真实价格带。", 70), 8.8, C_TEXT, False)],
+                ],
+            )
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
+        def overlay_application_focus(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            def application_status(item: str) -> tuple[str, str]:
+                if "长期重点" in item or "船舶" in item:
+                    return ("优先投入", "继续做深")
+                if "探索" in item or "数据中心" in item:
+                    return ("跟踪验证", "审慎试点")
+                if "覆盖不足" in item or "石化" in item:
+                    return ("信息不足", "暂不放大")
+                return ("持续跟踪", "补充证据")
+
+            rows = []
+            for item in evidence[:3] or ["补充应用方向"]:
+                status, action = application_status(item)
+                rows.append([fit_text(item, 20), status, action])
+            add_table(
+                sl,
+                x,
+                y,
+                w,
+                1.46,
+                ["方向", "当前状态", "资源动作"],
+                rows,
+                col_widths=[max(2.40, w * 0.30), max(1.80, w * 0.22), max(2.20, w * 0.26)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.54, gap=0.16, region=(x, y + 1.66, w, h - 2.12))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "资源排序",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("船舶线已有长期重点信号，应继续作为主抓方向。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("数据中心值得跟踪，但还不能替代已验证方向的资源优先级。", 72), 8.8, C_TEXT, False)],
+                ],
+            )
+            panel(
+                sl,
+                rx,
+                ry,
+                rw,
+                rh,
+                "判断边界",
+                [
+                    [(fit_text("石化等大行业体量不小，但当前证据覆盖不足，不宜过早扩大投入。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("真正的分配原则应是先抓已验证方向，再对新机会做小步验证。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("如果没有更多访谈或项目证据，其他行业只能维持观察位。", 72), 8.8, C_TEXT, False)],
+                ],
+            )
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
         def overlay_structured_exhibit(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
             headers = ["议题", "关键信息", "含义"]
             seeds = evidence[:3] or ["补充核心定义、结构或框架", "补充关键证据", "补充判断含义"]
@@ -6225,7 +6341,11 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             archetype = str(orientation.get("visual_archetype") or "")
             template = str(orientation.get("selected_template") or "")
             role = str(orientation.get("role") or "")
-            if archetype in {{"dashboard", "bridge_economics"}}:
+            if "定价机制" in role:
+                overlay_pricing_mechanism(sl, x, y, w, h, claim, evidence)
+            elif "应用结构" in role:
+                overlay_application_focus(sl, x, y, w, h, claim, evidence)
+            elif archetype in {{"dashboard", "bridge_economics"}}:
                 overlay_dashboard(sl, x, y, w, h, evidence)
             elif template == "05A_pain_point_cards.md" or (archetype == "scr_thesis" and (len(evidence) <= 2 or "总结" in role)):
                 overlay_summary_action(sl, x, y, w, h, claim, evidence)
