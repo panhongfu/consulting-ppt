@@ -19,6 +19,7 @@ except Exception:
         )
 
 DIRECT_PPTX_MODE = "direct_pptx"
+paopao_auth = None
 
 _CTX_NAMES = [
     "check_delivery_files",
@@ -28,7 +29,6 @@ _CTX_NAMES = [
     "DIRECT_BUILD_OUTPUT_CONTRACT",
     "expected_pages_from_task",
     "final_delivery_pass_path",
-    "paopao_auth",
     "sha256_text",
     "task_pipeline_mode",
 ]
@@ -36,7 +36,8 @@ _CTX_NAMES = [
 
 def _bind(ctx: object) -> None:
     for name in _CTX_NAMES:
-        globals()[name] = getattr(ctx, name)
+        if hasattr(ctx, name):
+            globals()[name] = getattr(ctx, name)
 
 
 def _task_language(task_dir: Path) -> str:
@@ -414,6 +415,8 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
 
 def _fetch_server_notices() -> dict[str, str]:
     result: dict[str, str] = {}
+    if paopao_auth is None:
+        return result
     try:
         data = paopao_auth.request_json("GET", f"{paopao_auth.server_url()}/health")
         min_version = str(data.get("min_plugin_version", "")).strip()

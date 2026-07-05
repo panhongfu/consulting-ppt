@@ -10,7 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 SKILL = ROOT / "SKILL.md"
+INNER_SKILL = ROOT / "skills" / "paopao-ppt" / "SKILL.md"
+DIRECT_GUIDE = ROOT / "reference" / "direct_pptx_guide.md"
 RUNNER = ROOT / "scripts" / "paopao_run.py"
+INSTALLED_SKILL_DIR = Path.home() / ".agents" / "skills" / "paopao-ppt-local-zh"
 
 UNWANTED_FILES = [
     ROOT / "scripts" / "paopao_auth.py",
@@ -28,6 +31,19 @@ SKILL_REQUIRED = [
     "# 本地咨询风 PPT",
     "只使用本地文件与本地脚本",
     "不要调用远端授权、更新或配额流程",
+]
+
+INNER_SKILL_REQUIRED = [
+    "# 本地咨询风 PPT 产线",
+    "默认路径：源材料 -> 分析 -> 选页型",
+    "不要调用远端更新、授权或配额流程",
+]
+
+DIRECT_GUIDE_REQUIRED = [
+    "# 直接构建 PPTX 指南",
+    "## 目标函数",
+    "## 工作流",
+    "## 区域计算器",
 ]
 
 RUNNER_REQUIRED = [
@@ -74,6 +90,29 @@ def main() -> int:
         for pattern in RUNNER_FORBIDDEN_PATTERNS:
             if re.search(pattern, text):
                 issues.append(f"paopao_run.py 仍包含不应保留的内容：{pattern}")
+
+    if not INNER_SKILL.exists():
+        issues.append("skills/paopao-ppt/SKILL.md 缺失")
+    else:
+        text = INNER_SKILL.read_text(encoding="utf-8")
+        for snippet in INNER_SKILL_REQUIRED:
+            if snippet not in text:
+                issues.append(f"skills/paopao-ppt/SKILL.md 缺少：{snippet}")
+
+    if not DIRECT_GUIDE.exists():
+        issues.append("reference/direct_pptx_guide.md 缺失")
+    else:
+        text = DIRECT_GUIDE.read_text(encoding="utf-8")
+        for snippet in DIRECT_GUIDE_REQUIRED:
+            if snippet not in text:
+                issues.append(f"reference/direct_pptx_guide.md 缺少：{snippet}")
+
+    if not INSTALLED_SKILL_DIR.exists():
+        issues.append(f"未安装到 ~/.agents/skills：{INSTALLED_SKILL_DIR}")
+    else:
+        installed_skill = INSTALLED_SKILL_DIR / "SKILL.md"
+        if not installed_skill.exists():
+            issues.append(f"技能安装目录缺少 SKILL.md：{INSTALLED_SKILL_DIR}")
 
     for path in UNWANTED_FILES:
         if path.exists():

@@ -1,0 +1,84 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = ROOT / "scripts" / "paopao_run.py"
+
+
+class LocalPipelineTests(unittest.TestCase):
+    def test_make_deck_and_next_work_without_remote_shell(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-local-pipeline-") as tmp:
+            tmp_path = Path(tmp)
+            source = tmp_path / "source.txt"
+            source.write_text(
+                "\n".join(
+                    [
+                        "中国智能家居市场在 2025 年保持增长，头部品牌份额提升。",
+                        "线上占比提升，但高端产品在线下体验店成交转化更高。",
+                        "用户最关注一体化场景、节能能力和售后服务响应速度。",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            output_root = tmp_path / "out"
+
+            make = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "make-deck",
+                    "--name",
+                    "demo-smart-home",
+                    "--source",
+                    str(source),
+                    "--pages",
+                    "3",
+                    "--language",
+                    "zh",
+                    "--focus",
+                    "市场机会、竞争格局、建议动作",
+                    "--output-root",
+                    str(output_root),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(
+                make.returncode,
+                0,
+                msg=f"make-deck failed:\nSTDOUT:\n{make.stdout}\nSTDERR:\n{make.stderr}",
+            )
+
+            task_dir = output_root / "demo-smart-home"
+            nxt = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "next",
+                    "--task-dir",
+                    str(task_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(
+                nxt.returncode,
+                0,
+                msg=f"next failed:\nSTDOUT:\n{nxt.stdout}\nSTDERR:\n{nxt.stderr}",
+            )
+            payload = json.loads(nxt.stdout)
+            self.assertEqual(payload.get("step"), "analysis")
+            instruction = str(payload.get("instruction", ""))
+            self.assertIn("我正在读材料", instruction)
+            self.assertNotIn("I am reading the materials.", instruction)
+
+
+if __name__ == "__main__":
+    unittest.main()

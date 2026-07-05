@@ -1,6 +1,6 @@
 ---
 name: "paopao-ppt-local-zh"
-description: "Use when generating editable consulting-style PPTX decks locally from source materials without relying on Paopao's remote authorization or update workflow."
+description: "当需要基于本地源材料生成可编辑的咨询风 PPTX，并且希望使用去掉远端授权与更新壳子的中文本地产线时使用。"
 ---
 
 # 本地咨询风 PPT
@@ -37,6 +37,12 @@ description: "Use when generating editable consulting-style PPTX decks locally f
 
 ```bash
 python3 scripts/validate_local_zh_repo.py
+```
+
+当前技能已优先安装到：
+
+```bash
+~/.agents/skills/paopao-ppt-local-zh
 ```
 
 ## 改造原则

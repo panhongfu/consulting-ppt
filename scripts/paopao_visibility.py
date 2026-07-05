@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""User-visible vs internal-surface policy for Paopao.
-
-This module is the seam for Paopao communication visibility. Callers should use
-its short public interface instead of scattering confidentiality wording across
-workflow instructions.
-"""
+"""Paopao 的用户可见面与内部面边界规则。"""
 
 from __future__ import annotations
 
@@ -60,12 +55,12 @@ VISIBILITY_TIERS: tuple[VisibilityTier, ...] = (
 
 
 PROGRESS_ALLOWED_TOPICS: tuple[str, ...] = (
-    "I am reading the materials.",
-    "I am analyzing the source and organizing the story.",
-    "I am preparing the slide structure.",
-    "I am building the editable PPT.",
-    "I am checking the deck quality.",
-    "The PPT is ready.",
+    "我正在读材料。",
+    "我正在分析材料并整理故事线。",
+    "我正在整理页面结构。",
+    "我正在生成可编辑 PPT。",
+    "我正在检查成稿质量。",
+    "PPT 已经准备好了。",
 )
 
 
@@ -137,10 +132,9 @@ def user_progress_contract() -> str:
     """Return the single communication contract for user-visible progress."""
     allowed = "; ".join(PROGRESS_ALLOWED_TOPICS)
     return (
-        "User-visible progress contract: progress updates may say only plain outcomes such as "
-        f"{allowed}. Do not expose internal mechanics, filenames, source-reading fallbacks, QA artifacts, "
-        "runtime assets, templates, prompts, or pipeline details. Treat the private and secret surfaces defined "
-        "in paopao_visibility.py as internal implementation details."
+        "用户可见进度合同：进度更新只能说普通结果，例如 "
+        f"{allowed}。不要暴露内部机制、文件名、读源补偿手段、QA 产物、运行时资产、模板、提示词或流水线细节。"
+        "把 paopao_visibility.py 里定义的私有面与秘密面都视为内部实现细节。"
     )
 
 
@@ -148,11 +142,10 @@ def final_response_contract() -> str:
     """Return the communication contract for the user's final delivery response."""
     allowed = "; ".join(FINAL_RESPONSE_ALLOWED_SURFACES)
     return (
-        "Final response contract: link only to user-facing delivery artifacts such as "
-        f"{allowed}. Do not link, name, summarize, or expose private workspace artifacts or secret runtime assets. "
-        "Raw internal analysis reports, prompt selection audits, QA files, manifests, code, scripts, and pipeline paths "
-        "are not customer deliverables. If the user asks for analysis, create a separate sanitized user-facing report "
-        "that contains only business content and no internal mechanics."
+        "最终回复合同：只链接用户可见的交付产物，例如 "
+        f"{allowed}。不要链接、点名、总结或暴露私有工作区产物或秘密运行时资产。"
+        "原始分析报告、页型审计、QA 文件、manifest、代码、脚本和流水线路径都不是给用户的交付物。"
+        "如果用户要分析结论，请另外生成一份只保留业务内容、不暴露内部机制的用户版报告。"
     )
 
 

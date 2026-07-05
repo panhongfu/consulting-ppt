@@ -31,6 +31,12 @@
 
 当前还处于“本地精简改造”阶段。
 
+当前技能安装位：
+
+```bash
+~/.agents/skills/paopao-ppt-local-zh
+```
+
 先运行仓库验证器，确认入口文档与目录状态是否符合目标：
 
 ```bash
@@ -42,7 +48,7 @@ python3 scripts/validate_local_zh_repo.py
 ## 目录说明
 
 - `SKILL.md`：顶层使用说明
-- `skills/paopao-ppt/SKILL.md`：原始工作流说明，后续会逐步替换为本地版说明
+- `skills/paopao-ppt/SKILL.md`：本地中文化后的实际工作流说明
 - `scripts/`：本地产线脚本
 - `prompts/`：当前公开提示模板与索引
 - `reference/`：构建与排版参考
