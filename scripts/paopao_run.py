@@ -2931,6 +2931,8 @@ def selected_prompt_template(text: str) -> str | None:
 
 
 def prompt_scaffold_family(template_name: str) -> str:
+    if template_name == "20A_procurement_decision_sheet.md":
+        return "two-column"
     prefix = template_name[:2]
     return PROMPT_SCAFFOLD_FAMILY_BY_PREFIX.get(prefix, "unknown")
 
@@ -3041,6 +3043,18 @@ PROMPT_ROLE_ARCHETYPE_PREFERENCES = [
     (
         re.compile(r"executive|thesis|summary|overview|opening|核心|总览|结论", re.IGNORECASE),
         {"scr_thesis": 260, "dashboard": 180, "bridge_economics": 100, "reference_exhibit": -120},
+    ),
+    (
+        re.compile(r"框架|主框架|中心框架|卫星|framework|satellite|hub and spoke|hub-spoke|network", re.IGNORECASE),
+        {"dashboard": 280, "reference_exhibit": 120, "flow_path": -120, "matrix_grid": -60},
+    ),
+    (
+        re.compile(r"拆解|测算|桥接|瀑布|sizing|bridge|waterfall|decomposition|ebitda", re.IGNORECASE),
+        {"bridge_economics": 300, "dashboard": 80, "flow_path": -80, "matrix_grid": 40},
+    ),
+    (
+        re.compile(r"采购|筛选|供应商|决策|选型|procurement|vendor|supplier|selection criteria|decision", re.IGNORECASE),
+        {"reference_exhibit": 280, "scr_thesis": 140, "matrix_grid": 120, "dashboard": 40},
     ),
     (
         re.compile(r"user|customer|need|problem|market and user|purchase|segment|用户|客户|需求|问题|细分", re.IGNORECASE),
