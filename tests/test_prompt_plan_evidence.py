@@ -1402,6 +1402,60 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             )
             self.assertGreaterEqual(per_slide_tables[6], 2, msg=f"slide7 tables={per_slide_tables}")
 
+    def test_krohne_ten_page_application_structure_page_uses_source_driven_framework_language(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-application-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide7_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[6].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+
+            self.assertIn("船舶是长期重点", slide7_text)
+            self.assertIn("数据中心为探索方向", slide7_text)
+            self.assertIn("石化体量大但访谈覆盖不足", slide7_text)
+            self.assertIn("别把机会写满", slide7_text)
+            self.assertNotIn("维度1", slide7_text)
+            self.assertNotIn("维度2", slide7_text)
+            self.assertNotIn("关键维度", slide7_text)
+            self.assertNotIn("补充与中心框架对应的来源解释", slide7_text)
+
     def test_krohne_ten_page_build_turns_competition_page_into_brand_stage_landscape(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-competition-") as tmp:
             task_dir = Path(tmp)

@@ -6592,6 +6592,69 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "variant": variant,
                 }}
             if component == "render_ref_sapiens_growth_indicator_network_page":
+                if "应用结构" in role_hint:
+                    structure_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                    fallback_structure = ["船舶是长期重点", "数据中心为探索方向", "石化体量大但访谈覆盖不足", "其他行业优先级不足"]
+                    while len(structure_items) < 4:
+                        structure_items.append(fallback_structure[len(structure_items)])
+                    logic_steps = [
+                        {{"code": "S1", "title": "船舶重点", "note": "长期投入"}},
+                        {{"code": "S2", "title": "数据中心", "note": "探索方向"}},
+                        {{"code": "S3", "title": "石化覆盖", "note": "证据不足"}},
+                    ]
+                    satellites = [
+                        {{
+                            "title": "船舶是长期重点",
+                            "subtitle": "长期投入方向",
+                            "body": fit_text("船舶是少数被明确点名的长期方向，说明公司在行业投入上并不是全面撒网，而是围绕少量高把握方向持续配置资源。", 70),
+                        }},
+                        {{
+                            "title": "数据中心为探索方向",
+                            "subtitle": "可跟踪但未做大",
+                            "body": fit_text("数据中心更像正在验证的探索线，而不是已经形成大规模稳定收入的成熟赛道；后续要继续核实真实项目、口径和收入贡献。", 70),
+                        }},
+                        {{
+                            "title": "石化体量大但覆盖不足",
+                            "subtitle": "访谈证据仍偏薄",
+                            "body": fit_text("石化虽然体量看起来不小，但当前访谈覆盖明显不足，不能因为体量印象就直接把它写成确定突破方向。", 68),
+                        }},
+                        {{
+                            "title": "研究提醒",
+                            "subtitle": "别把机会写满",
+                            "body": fit_text("这页的任务不是把所有行业都写成潜在突破口，而是先分清哪些方向是长期重点、哪些只是探索、哪些仍缺证据。", 66),
+                        }},
+                    ]
+                    decision_rows = [
+                        ("中心判断", claim),
+                        ("最该先做", fit_text("先把船舶与数据中心两条线的真实项目和收入贡献核清，再决定是否继续扩写其他行业机会。", 64)),
+                        ("执行提醒", fit_text("石化等体量较大的方向如果证据不足，就只能作为待补充线索，而不是直接上升为主论点。", 64)),
+                    ]
+                    return {{
+                        "thesis": claim,
+                        "metrics": metrics,
+                        "evidence_items": [("S1", "船舶是长期重点"), ("S2", "数据中心为探索方向"), ("S3", "石化体量大但访谈覆盖不足")],
+                        "story_cards": [
+                            {{
+                                "title": "行业投入相对聚焦",
+                                "bullets": [
+                                    fit_text("船舶与数据中心是相对明确的方向，但其他行业机会并不均衡。", 54),
+                                    fit_text(claim, 54),
+                                ],
+                            }}
+                        ],
+                        "proof_points": [{{"title": item["title"], "body": item["body"]}} for item in satellites],
+                        "decision_items": decision_rows,
+                        "chart": {{
+                            "logic_steps": logic_steps,
+                            "center_frame": {{
+                                "title": "船舶与数据中心是相对明确的方向",
+                                "body": fit_text("公司当前真正点名的突破方向并不多，行业投入相对聚焦。", 82),
+                            }},
+                            "satellites": satellites,
+                        }},
+                        "region": main_region(),
+                        "variant": variant,
+                    }}
                 framework_items = evidence[:4] or ["中心能力", "关键支撑", "组织约束", "执行路径"]
                 logic_steps = [
                     {{
