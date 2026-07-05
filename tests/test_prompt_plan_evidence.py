@@ -835,10 +835,13 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("场景判断", slide2_text)
             self.assertNotIn("中国血脂管理指南", slide2_text)
 
-            self.assertIn("影像/放疗液冷证据最强", slide6_text)
             self.assertIn("A 线优先", slide6_text)
             self.assertIn("B 线跟踪", slide6_text)
             self.assertIn("C 线暂缓", slide6_text)
+            self.assertIn("液冷/热管理场景", slide6_text)
+            self.assertIn("先做可验证场景，不先做大市场叙事", slide6_text)
+            self.assertNotIn("模块1", slide6_text)
+            self.assertNotIn("来源材料", slide6_text)
             self.assertNotIn("238家马来西亚科技公司", slide6_text)
 
     def test_medical_longdeck_company_expert_and_roadmap_pages_use_source_driven_text(self) -> None:
@@ -928,6 +931,8 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("第一阶段验证 A 线", slide12_text)
             self.assertIn("第二阶段评估 B 线", slide12_text)
             self.assertIn("输出物和访谈路径", slide12_text)
+            self.assertNotIn("模块1", slide12_text)
+            self.assertNotIn("行动\n证据1", slide12_text)
             self.assertNotIn("工业4.0", slide12_text)
             self.assertNotIn("Open Innovation", slide12_text)
 

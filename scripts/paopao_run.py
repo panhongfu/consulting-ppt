@@ -6301,6 +6301,79 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "region": main_region(),
                     "variant": variant,
                 }}
+            if component == "render_ref_industry4_three_column_research_page":
+                priority_groups = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=3)
+                while len(priority_groups) < 3:
+                    priority_groups.append(["A 线优先", "B 线跟踪", "C 线暂缓"][len(priority_groups)])
+                metric_items = [
+                    ("A 线", "优先", "先验证采购链与液冷/热管理场景"),
+                    ("B 线", "跟踪", "继续补公开证据与专家口径"),
+                    ("C 线", "暂缓", "避免在证据薄弱时先放大市场预期"),
+                ]
+                decision_rows = [
+                    ("A 线", "先核实谁提需求、谁选型、什么场景下真的会选这种泵。"),
+                    ("B 线", "保留观察位，重点补工艺、认证和客户切换条件。"),
+                    ("C 线", "在出现新证据前不投入主资源，避免研究节奏被稀释。"),
+                ]
+                return {{
+                    "thesis": claim,
+                    "metrics": metric_items,
+                    "evidence_items": priority_groups,
+                    "story_cards": [
+                        {{
+                            "title": "优先级规则",
+                            "bullets": [
+                                fit_text("先做可验证场景，不先做大市场叙事。", 40),
+                                fit_text("A 线优先、B 线跟踪、C 线暂缓。", 40),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [
+                        {{"title": priority_groups[0], "body": "先验证采购链、泵位角色、液冷/热管理场景。"}},
+                        {{"title": priority_groups[1], "body": "继续补公开案例、客户切换条件与专家交叉验证。"}},
+                        {{"title": priority_groups[2], "body": "证据不足前先暂缓，不把弱信号扩写成大结论。"}},
+                    ],
+                    "decision_items": decision_rows,
+                    "chart": {{"title": "优先级", "categories": ["A 线", "B 线", "C 线"], "series": [("优先级", [3, 2, 1])], "chart_type": "bar"}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_ref_industry4_roadmap_steps_page":
+                roadmap_steps = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=3)
+                while len(roadmap_steps) < 3:
+                    roadmap_steps.append(["第一阶段验证 A 线", "第二阶段评估 B 线", "输出物和访谈路径"][len(roadmap_steps)])
+                decision_rows = [
+                    ("第一阶段", "先完成 A 线采购链、选型原因与角色访谈，再决定是否扩张。"),
+                    ("第二阶段", "只有在 A 线证据收敛后，才把 B 线纳入下一轮重点研究。"),
+                    ("输出物", "专家名单、问题清单、场景判断和 go/no-go 口径要同步沉淀。"),
+                ]
+                return {{
+                    "thesis": title_hint,
+                    "metrics": [
+                        ("阶段 1", "先验证", "A 线采购链与选型逻辑"),
+                        ("阶段 2", "再评估", "B 线是否值得扩张"),
+                        ("阶段 3", "沉淀输出", "名单、问题、go/no-go"),
+                    ],
+                    "evidence_items": roadmap_steps,
+                    "story_cards": [
+                        {{
+                            "title": "推进原则",
+                            "bullets": [
+                                fit_text("先证实采购链和选型原因，比先估总市场更重要。", 48),
+                                fit_text("没有访谈证据前，不轻易把研究推向下一阶段。", 48),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [
+                        {{"title": roadmap_steps[0], "body": "先锁真实采购链、项目案例和场景边界。"}},
+                        {{"title": roadmap_steps[1], "body": "在 A 线收敛后再看 B 线是否值得继续扩页。"}},
+                        {{"title": roadmap_steps[2], "body": "输出物必须能支撑下一轮研究决策，而不是只停留在摘要。"}},
+                    ],
+                    "decision_items": decision_rows,
+                    "chart": {{"title": "推进节奏", "categories": ["阶段1", "阶段2", "阶段3"], "series": [("顺序", [1, 2, 3])], "chart_type": "bar"}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
             if component == "render_ref_rice_cooker_research_layer_grid_page":
                 role_groups = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
                 while len(role_groups) < 4:
@@ -7051,6 +7124,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             if selected_component in {{
                 "render_ref_sapiens_growth_indicator_network_page",
                 "render_ref_green_finance_hotspot_grid_page",
+                "render_ref_industry4_three_column_research_page",
+                "render_ref_industry4_roadmap_steps_page",
                 "render_ref_rice_cooker_research_layer_grid_page",
             }}:
                 draw_nav(sl, active_index)
