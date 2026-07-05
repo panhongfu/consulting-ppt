@@ -7597,6 +7597,11 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 apply_lightweight_chrome(sl, title, takeaway, active_index=active_index)
                 return
             if selected_component in {{
+                "render_market_status_page",
+            }}:
+                draw_nav(sl, active_index)
+                return
+            if selected_component in {{
                 "evaluation_matrix_summary",
                 "render_pyramid_layer_model_page",
                 "render_user_reference_04_landscape_zones_page",

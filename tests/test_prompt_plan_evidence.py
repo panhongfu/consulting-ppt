@@ -355,6 +355,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("2000 系列", slide8_text)
             self.assertIn("两三千万级收入", slide8_text)
             self.assertIn("两亿元级市场讨论", slide8_text)
+            self.assertIn("为什么克制", slide8_text)
+            self.assertIn("真实项目案例", slide8_text)
+            self.assertNotIn("判断1", slide8_text)
+            self.assertNotIn("关键判断", slide8_text)
+            self.assertNotIn("来源：锁定构建包与源材料分析。", slide8_text)
             self.assertNotIn("real estate", slide8_text.lower())
 
     def test_krohne_ten_page_required_shared_components_are_detectable(self) -> None:
