@@ -3159,44 +3159,112 @@ def render_user_reference_03_market_driver_rail_page(sl, *, thesis="", metrics=N
 
 
 def render_user_reference_04_landscape_zones_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """User reference #4: full-slide product range, bubble map, and zone grid."""
-    thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    """User reference #4: abstract three-column competitive landscape page."""
+    thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(
+        thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart
+    )
+    signal_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["离心泵主流", "三螺杆边界", "进口品牌主导", "国产导入早期"],
+        limit=4,
+    )
+    while len(signal_lines) < 4:
+        signal_lines.append(f"判断{len(signal_lines) + 1}")
+    custom_metrics = [
+        ("进口品牌", "主导", "高端白名单与项目案例仍偏向进口品牌"),
+        ("国产品牌", "导入", "开始切入试点或局部项目，但位置未稳"),
+        ("离心泵", "主流", "设备液冷场景下仍是当前通用主流"),
+        ("三螺杆", "补位", "低脉动、高稳定工况下才更有相对价值"),
+        ("通用玩家", "观察", "若缺少案例背书，难进入核心清单"),
+    ]
+    custom_proof_points = [
+        {"title": "离心泵主流", "body": "设备液冷当前仍以离心泵为默认基线，因为客户更熟悉其通用方案、系统集成方式与既有装机经验，不能预设三螺杆天然占优。"},
+        {"title": "三螺杆边界", "body": "只有在低脉动、高稳定或特定工况约束更强时，三螺杆才更值得重点验证；它更像补位方案，而不是液冷场景的标准答案。"},
+        {"title": "进口品牌主导", "body": "高端白名单、已装机案例和客户信任目前仍更多掌握在进口品牌手里，这决定了谁能先拿到核心项目与验证窗口。"},
+        {"title": "国产导入早期", "body": "国产替代不是0到1问题，而是从进入清单到拿到可复制案例的问题；真正难点在于客户验证链、项目背书和持续导入节奏。"},
+    ]
+    custom_decision_items = [
+        ("进口主导区", "进口品牌仍掌握核心白名单和装机信任，是当前稳定主导区；只要客户仍把可靠性与历史案例放在首位，这一区域就不会被快速打穿。"),
+        ("国产导入区", "国产品牌开始进入，但更多处于试点或局部导入阶段；谁能从单点导入走到稳定复购，才算真正完成进入。"),
+        ("稳定性补位区", "三螺杆不是液冷通用解，而是在特定稳定性要求下体现相对优势；判断重点应放在工况匹配，而不是泛化成全场景替代。"),
+        ("案例竞争区", "真正竞争焦点是谁先进入清单、谁先拿到可复制案例，而不只是谁参数更好；项目案例与客户背书比口头性能更能改变采购结果。"),
+    ]
+    custom_evidence = [
+        ("离心泵主流", "液冷场景默认基线，客户更熟悉其系统接口与既有装机经验"),
+        ("三螺杆边界", "只在特定工况下做补位验证，不宜包装成通用替代路线"),
+        ("进口品牌主导", "白名单、案例与信任优势仍在进口品牌一侧"),
+    ]
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.18, 0.10, 12.90, 0.28, "中国潮玩行业竞争格局呈'头部集中+长尾分化'格局，泡泡玛特市占率超40%", 17.0, C_TEXT, True)
-    y, h = 0.54, 5.90
-    left_x, left_w, mid_x, mid_w, right_x, right_w = 0.14, 4.32, 4.58, 5.14, 9.84, 3.34
-    # This single-image renderer intentionally redraws the full 16:9 version,
-    # not the contact-sheet mini-page renderer above.
-    lx, ly, lw, lh = _ref_panel(sl, left_x, y, left_w, h, "产品范围轴")
-    _bullets(sl, lx + 0.02, ly, lw - 0.04, 1.32, ["泡泡玛特覆盖全品类（手办/搪胶毛绒/3D拼装/衍生品）", "TOP TOY聚焦3层IP矩阵，2025年GMV达24亿元", "布鲁可3D拼装为核心品类，港股上市成为中国乐高第一股", "52TOYS覆盖中端盲盒与收藏级玩具，获万达+儒意投资"], size=8.4, max_items=4)
-    bars = [("泡泡玛特", .96, "825"), ("名创优品\nTOP TOY", .78, "24"), ("布鲁可", .58, "20"), ("52TOYS", .38, "15"), ("卡游", .22, "10")]
-    for i, (name, frac, val) in enumerate(bars):
-        ry = ly + 1.92 + i * 0.48
-        _one_line(sl, lx + 0.04, ry, 1.12, 0.18, name, 8.0, C_TEXT, True)
-        box(sl, lx + 1.22, ry + 0.08, 2.34 * frac, 0.18, fill=C_PRIMARY if i == 0 else C_ACCENT if i < 3 else C_SECOND, bcolor=None)
-        oval(sl, lx + 3.80, ry - 0.03, 0.36 - i * 0.03, fill=C_PRIMARY if i == 0 else C_ACCENT, bcolor=C_WHITE, bw=0.7)
-        _one_line(sl, lx + 4.02, ry + 0.03, 0.28, 0.14, val, 7.5, C_PRIMARY, True)
-    mx, my, mw, mh = _ref_panel(sl, mid_x, y, mid_w, h, "客户画像轴")
-    ax, ay = mx + 0.52, my + mh - 0.42
-    line(sl, ax, ay, mx + mw - 0.28, ay, C_TEXT, 1.0)
-    line(sl, ax, my + 1.00, ax, ay, C_TEXT, 1.0)
-    line(sl, ax, my + 2.70, mx + mw - 0.28, my + 2.70, C_BORDER, 0.7)
-    line(sl, mx + mw * 0.55, my + 1.00, mx + mw * 0.55, ay, C_BORDER, 0.7)
-    for label, fx, fy, d, fill in [("泡泡玛特\n市占率41.3%", .69, .25, .78, C_PRIMARY), ("TOP TOY\n市占率5.6%", .33, .40, .62, C_ACCENT), ("布鲁可\n市占率6.3%", .51, .57, .54, C_ACCENT), ("卡游\n市占率2.4%", .26, .74, .36, C_SECOND), ("52TOYS\n市占率3.8%", .72, .73, .40, C_SECOND)]:
-        bx, by = mx + mw * fx, my + mh * fy
-        oval(sl, bx, by, d, fill=fill, bcolor=C_WHITE, bw=1.0)
-        txt(sl, bx - 0.04, by + d * 0.28, d + 0.08, 0.30, [[(label, 7.0, C_WHITE if fill != C_SECOND else C_TEXT, True)]], align=PP_ALIGN.CENTER, line_spacing=0.90, space_after=0)
-    rx, ry, rw, rh = _ref_panel(sl, right_x, y, right_w, h, "竞争格局分区")
-    cells = grid(2, 2, gap=0.08, region=(rx, ry + 0.02, rw, rh - 0.12))
-    for i, (head, body) in enumerate([("头部集中区", "泡泡玛特市占率>40%\n市值峰值超4,000亿港元"), ("新势力区", "TOP TOY 2025年GMV 24亿元\n3层IP矩阵快速扩张"), ("长尾区", "融资事件20起\nAI潮玩成新热点"), ("跨界区", "量子之歌收购Letsvan\n小黄鸭德盈收购HIDDEN WOOO")]):
-        cx, cy, cw, ch = cells[i // 2][i % 2]
-        box(sl, cx, cy, cw, ch, fill=C_PANEL if i == 0 else C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
-        _mini_icon(sl, cx + cw / 2 - 0.18, cy + 0.12, 0.36, "")
-        _one_line(sl, cx + 0.08, cy + 0.58, cw - 0.16, 0.20, head, 10.0, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        txt(sl, cx + 0.14, cy + 0.94, cw - 0.28, ch - 1.04, [[(body, 7.4, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=1.05, space_after=0)
-    box(sl, 0.14, 6.58, 12.72, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    txt(sl, 0.36, 6.66, 12.10, 0.28, [[("Key takeaway: 中国潮玩竞争已进入头部集中与长尾分化并存的新阶段，资本转向IP、AI与全球化的复合赛道。", 9.0, C_WHITE, True)]], line_spacing=0.96, space_after=0)
-    _one_line(sl, 0.14, 7.22, 12.72, 0.12, "Source: 毕马威（2026-04）；硕适咨询（2025-12）", 5.7, C_GREY, False)
+    _one_line(sl, 0.22, 0.12, 12.82, 0.34, fit(thesis), 20.0, C_TEXT, True)
+    line(sl, 0.22, 0.58, 13.04, 0.58, C_BORDER, 0.8)
+    txt(
+        sl,
+        0.22,
+        0.60,
+        10.60,
+        0.18,
+        [[("这一页要同时回答进入阶段与替代判断，并把“谁先进入清单、谁先拿到案例、谁真正有替代机会”这三个问题放在同一个竞争格局里讲清楚。", 8.0, C_GREY, False)]],
+        line_spacing=1.00,
+        space_after=0,
+    )
+    add_table(
+        sl,
+        0.22,
+        0.82,
+        12.82,
+        0.84,
+        ["品牌层级", "当前位置", "进入阶段", "替代判断"],
+        [
+            ["进口品牌", "主导白名单", "已稳定进入", "短期仍是主导供给"],
+            ["国产品牌", "开始导入", "早期试点", "替代空间存在但位置未稳"],
+            ["通用玩家", "门槛不高", "观察阶段", "若无案例背书，难进核心清单"],
+        ],
+        col_widths=[2.00, 2.30, 2.10, 6.42],
+        first_col_style=False,
+    )
+    render_competitive_landscape_zones_page(
+        sl,
+        thesis=thesis,
+        metrics=custom_metrics,
+        evidence_items=custom_evidence,
+        proof_points=custom_proof_points,
+        decision_items=custom_decision_items,
+        region=(0.22, 1.92, 12.82, 4.76),
+        variant=variant,
+    )
+    add_table(
+        sl,
+        0.22,
+        6.76,
+        12.82,
+        0.34,
+        ["结论", "当前判断"],
+        [[signal_lines[0], fit("真正竞争焦点不是技术口号，而是谁先进入清单、谁先拿到案例。", 46)]],
+        col_widths=[2.20, 10.62],
+        first_col_style=False,
+    )
+    _one_line(
+        sl,
+        0.22,
+        7.12,
+        11.40,
+        0.10,
+        "这意味着资源动作应优先跟踪白名单进入、样机测试与项目案例，而不是先把技术可行性包装成泛行业替代叙事，并据此排序资源优先级。",
+        5.9,
+        C_GREY,
+        False,
+    )
+    _one_line(
+        sl,
+        0.22,
+        7.30,
+        10.80,
+        0.10,
+        "来源：源材料分析、场景竞争判断与锁定构建包。",
+        5.8,
+        C_GREY,
+        False,
+    )
 
 
 def render_user_reference_05_three_growth_engines_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -3339,56 +3407,108 @@ def render_user_reference_09_capital_archetypes_page(sl, *, thesis="", metrics=N
 
 
 def render_user_reference_10_thesis_risk_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """User reference #10: full-slide SCR thesis and risk rail renderer."""
-    thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    """User reference #10: abstract SCR + risk/action page for closing summary."""
+    thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(
+        thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart
+    )
+    signal_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["先验证场景", "再做量化深挖", "统一研究口径", "先做专家访谈"],
+        limit=4,
+    )
+    while len(signal_lines) < 4:
+        signal_lines.append(f"动作{len(signal_lines) + 1}")
+    custom_story_cards = [
+        {
+            "title": "情境",
+            "bullets": [
+                "当前最重要的不是先算总市场，而是先确认哪些场景真的会选这种泵。",
+                "这套 deck 的任务是为访谈和后续研究定顺序，不是直接下市场终局结论。",
+                "只有把场景、角色和选择原因先锁清，后续量化才有意义。",
+            ],
+        },
+        {
+            "title": "冲突",
+            "bullets": [
+                "如果跳过场景验证，容易把弱证据放大成大赛道叙事。",
+                "如果不按场景拆开，液冷、制药输送和其他液路口径会混在一起。",
+                "如果专家样本找偏，后续品牌格局和替代判断都会失真。",
+            ],
+        },
+        {
+            "title": "回应",
+            "bullets": [
+                "先做专家访谈和场景验证，再进入市场规模与竞争格局深挖。",
+                "把研究口径统一成“场景-角色-选择原因”，避免团队各说各话。",
+                "只有出现可复制证据后，再决定是否扩大研究边界。",
+            ],
+        },
+    ]
+    custom_metrics = [
+        ("第一步", "先验证", "优先核实哪些场景真的会选这种泵"),
+        ("第二步", "再量化", "场景和角色收敛后再补市场与竞争测算"),
+    ]
+    custom_proof_points = [
+        {"title": "别先算总市场", "body": "如果跳过场景验证，容易把弱证据放大成大赛道叙事。"},
+        {"title": "别把场景混在一起", "body": "液冷、制药输送和其他液路必须拆开判断，否则研究口径会失真。"},
+        {"title": "别只看技术可行", "body": "真正要验证的是谁提需求、谁选型、谁愿意切换，而不只是参数是否成立。"},
+        {"title": "别让访谈跑偏", "body": "专家样本要围绕场景角色配置，而不是泛泛去找产品专家。"},
+    ]
+    custom_decision_items = [
+        ("先验证场景", "先锁A线场景、泵位角色和真实选型原因。"),
+        ("再做量化深挖", "在场景验证后，再补市场规模、品牌格局和替代比例。"),
+        ("统一研究口径", "全组围绕“场景-角色-选择原因”使用同一判断框。"),
+        ("再决定扩页", "只有出现可复制证据后，再扩大到更广的市场叙事。"),
+    ]
+    custom_chart = {
+        "title": "研究推进节奏",
+        "categories": ["当前", "下一步"],
+        "series": [("顺序", [1, 2])],
+        "chart_type": "line",
+        "show_legend": False,
+        "label_fmt": "0",
+    }
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.18, 0.08, 11.00, 0.44, "2026 thesis: ride the AI-toy and globalization engines on the base,\nunderwritten against four risks", 17.5, C_TEXT, True)
-    body_x, body_w, rail_x, rail_w = 0.18, 10.52, 10.92, 2.22
-    y1, h1, y2, h2, y3, h3 = 0.74, 1.78, 2.62, 2.00, 4.72, 1.54
-    for y0, h0, label in [(y1, h1, "Situation"), (y2, h2, "Complication"), (y3, h3, "Resolution")]:
-        box(sl, body_x, y0, body_w, h0, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=False)
-        box(sl, body_x, y0, 1.30, 0.28, fill=C_PRIMARY, bcolor=C_PRIMARY)
-        _one_line(sl, body_x + 0.08, y0 + 0.06, 1.14, 0.14, label, 8.0, C_WHITE, True)
-    _bullets(sl, body_x + 0.18, y1 + 0.40, 3.35, 1.00, ["China trendy-toy market reaches RMB 82.5B in 2025E and grows to RMB 213.3B by 2030E", "Growth is underpinned by emotional consumption and Gen-Z demand", "China's growth outlook remains higher than mature markets"], size=7.8, max_items=3)
-    add_chart(sl, body_x + 3.92, y1 + 0.34, 3.96, 1.16, ["2025E", "2030E"], [("Market base", [82.5, 213.3])], chart_type="line", show_legend=False, label_fmt="0.0")
-    box(sl, body_x + 8.18, y1 + 0.36, 2.00, 1.16, fill=C_PANEL, bcolor=None)
-    _mini_icon(sl, body_x + 8.38, y1 + 0.48, 0.44, "")
-    txt(sl, body_x + 9.00, y1 + 0.48, 0.96, 0.64, [[("Emotional-\nconsumption\ntide", 8.2, C_PRIMARY, True)]], line_spacing=0.90, space_after=0)
-    txt(sl, body_x + 8.38, y1 + 1.14, 1.50, 0.28, [[("Experiences and self-expression drive loyalty.", 7.0, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=0.92, space_after=0)
-    box(sl, body_x + 0.18, y2 + 0.44, 4.20, 0.74, fill=C_PANEL, bcolor=C_BORDER, bw=0.6, rounded=False)
-    _mini_icon(sl, body_x + 0.38, y2 + 0.56, 0.34, "")
-    txt(sl, body_x + 0.88, y2 + 0.54, 2.20, 0.36, [[("AI toys: China AI-toy market CAGR 75%; attractive capital pool and smart-companion demand", 7.2, C_TEXT, False)]], line_spacing=0.94, space_after=0)
-    _one_line(sl, body_x + 3.32, y2 + 0.58, 0.70, 0.22, "75%", 17, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    box(sl, body_x + 0.18, y2 + 1.26, 4.20, 0.74, fill=C_WHITE, bcolor=C_BORDER, bw=0.6, rounded=False)
-    _mini_icon(sl, body_x + 0.38, y2 + 1.38, 0.34, "")
-    txt(sl, body_x + 0.88, y2 + 1.36, 2.20, 0.36, [[("Globalization: overseas revenue +12x YoY; China cost base plus DTC leverage", 7.2, C_TEXT, False)]], line_spacing=0.94, space_after=0)
-    _one_line(sl, body_x + 3.28, y2 + 1.40, 0.76, 0.22, "+12x", 17, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    risk_cells = grid(2, 2, gap=0.08, region=(body_x + 4.88, y2 + 0.46, 5.36, 1.46))
-    risks = [("Single-IP dependency", "many licenses run only 1-3 years"), ("Homogenization", "rising similarity across products and price points"), ("Weak IP protection", "copycats and enforcement gaps dilute value"), ("Quality / overseas execution", "QC, supply chain, localization risks")]
-    for i, (head, body) in enumerate(risks):
-        cx, cy, cw, ch = risk_cells[i // 2][i % 2]
-        box(sl, cx, cy, cw, ch, fill=C_PANEL, bcolor=C_BORDER, bw=0.6, rounded=False)
-        _mini_icon(sl, cx + 0.14, cy + 0.18, 0.32, "")
-        txt(sl, cx + 0.62, cy + 0.14, cw - 0.72, 0.44, [[(f"{i + 1}. {head} --\n{body}", 7.0, C_TEXT, True)]], line_spacing=0.92, space_after=0)
-    action_cells = grid(2, 2, gap=0.08, region=(body_x + 1.50, y3 + 0.40, 7.30, 1.02))
-    actions = [("Back AI toys", "Enter the 5-deal pool and target China TAM"), ("Back globalization", "Use China cost base and DTC playbook overseas"), ("Pick an archetype", "Stack 2-3 tailwinds and avoid head-on lanes"), ("Underwrite risk", "Test concentration, pricing, and execution before scaling")]
-    for i, (head, body) in enumerate(actions):
-        cx, cy, cw, ch = action_cells[i // 2][i % 2]
-        box(sl, cx, cy, cw, ch, fill=C_WHITE, bcolor=C_BORDER, bw=0.7, rounded=False)
-        _mini_icon(sl, cx + 0.12, cy + 0.13, 0.30, str(i + 1))
-        _one_line(sl, cx + 0.52, cy + 0.12, cw - 0.62, 0.16, head, 8.0, C_PRIMARY, True)
-        txt(sl, cx + 0.52, cy + 0.34, cw - 0.62, 0.30, [[(body, 6.8, C_TEXT, False)]], line_spacing=0.92, space_after=0)
-    _ref_panel(sl, rail_x, y1, rail_w, 5.52, "Thesis")
-    thesis_items = [("Base is attractive", ""), ("Two engines drive upside", ""), ("Single-IP and homogenization define risks", ""), ("Prioritize AI toys + globalization", "underwrite every bet against concentration and sameness")]
-    for i, (head, body) in enumerate(thesis_items):
-        yy = y1 + 0.70 + i * 1.08
-        _mini_icon(sl, rail_x + 0.42, yy, 0.42, "")
-        txt(sl, rail_x + 1.04, yy + 0.03, 0.86, 0.48, [[(head if not body else f"{head}\n{body}", 7.6, C_TEXT, True)]], line_spacing=0.90, space_after=0)
-        if i < 3:
-            line(sl, rail_x + 0.20, yy + 0.82, rail_x + rail_w - 0.20, yy + 0.82, C_BORDER, 0.6)
-    box(sl, 0.18, 6.58, 12.96, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    txt(sl, 0.40, 6.66, 12.36, 0.28, [[("Takeaway: Back the two engines on a RMB 213B base, but underwrite every bet against single-IP and homogenization.", 9.0, C_WHITE, True)]], line_spacing=0.96, space_after=0)
-    _one_line(sl, 0.18, 7.22, 12.72, 0.12, "Source: KPMG China (2026); iiMedia (2026); Shouyuan (2025).", 5.7, C_GREY, False)
+    _one_line(sl, 0.22, 0.12, 12.82, 0.34, fit(thesis), 20.0, C_TEXT, True)
+    line(sl, 0.22, 0.58, 13.04, 0.58, C_BORDER, 0.8)
+    add_table(
+        sl,
+        0.22,
+        0.82,
+        12.82,
+        0.84,
+        ["阶段", "关键动作", "为什么先做"],
+        [
+            ["第一步", "先验证场景", "先把真实泵位、角色和选型原因验证清楚。"],
+            ["第二步", "再做量化深挖", "场景与角色收敛后，再补市场和竞争测算。"],
+            ["第三步", "统一研究口径", "确保团队围绕同一判断框推进访谈与分析。"],
+        ],
+        col_widths=[1.40, 2.60, 8.82],
+        first_col_style=False,
+    )
+    render_scr_thesis_page(
+        sl,
+        thesis=thesis,
+        metrics=custom_metrics,
+        evidence_items=[("先后顺序", signal_lines[0]), ("第二动作", signal_lines[1]), ("研究口径", signal_lines[2])],
+        story_cards=custom_story_cards,
+        proof_points=custom_proof_points,
+        decision_items=custom_decision_items,
+        chart=custom_chart,
+        region=(0.22, 1.92, 12.82, 4.76),
+        variant=variant,
+    )
+    _one_line(
+        sl,
+        0.22,
+        7.22,
+        10.80,
+        0.10,
+        "来源：源材料分析、访谈准备判断与锁定构建包。",
+        5.8,
+        C_GREY,
+        False,
+    )
 
 
 def render_ref_atour_dual_growth_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

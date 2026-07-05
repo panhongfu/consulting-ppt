@@ -7122,6 +7122,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             takeaway = claim
             selected_component = str(orientation.get("selected_native_component") or "").strip()
             if selected_component in {{
+                "render_user_reference_04_landscape_zones_page",
+                "render_user_reference_10_thesis_risk_page",
                 "render_ref_sapiens_growth_indicator_network_page",
                 "render_ref_green_finance_hotspot_grid_page",
                 "render_ref_industry4_three_column_research_page",

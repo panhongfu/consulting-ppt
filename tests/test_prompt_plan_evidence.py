@@ -936,6 +936,78 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertNotIn("工业4.0", slide12_text)
             self.assertNotIn("Open Innovation", slide12_text)
 
+    def test_medical_longdeck_competition_and_summary_pages_do_not_leak_reference_benchmark_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-benchmark-leak-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide8_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[7].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+            slide13_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[12].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+
+            self.assertIn("离心泵主流", slide8_text)
+            self.assertIn("三螺杆边界", slide8_text)
+            self.assertIn("进口品牌主导", slide8_text)
+            self.assertNotIn("潮玩", slide8_text)
+            self.assertNotIn("泡泡玛特", slide8_text)
+            self.assertNotIn("TOP TOY", slide8_text)
+            self.assertNotIn("毕马威", slide8_text)
+
+            self.assertIn("先验证场景", slide13_text)
+            self.assertIn("再做量化深挖", slide13_text)
+            self.assertIn("统一研究口径", slide13_text)
+            self.assertNotIn("AI toys", slide13_text)
+            self.assertNotIn("globalization", slide13_text)
+            self.assertNotIn("trendy-toy", slide13_text)
+            self.assertNotIn("KPMG China", slide13_text)
+
     def test_medical_longdeck_pptx_check_reports_required_shared_components(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-shared-") as tmp:
             task_dir = Path(tmp)
