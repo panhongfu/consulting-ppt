@@ -5993,8 +5993,9 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
 
 
         def overlay_flow(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
-            stages = [fit_text(item, 18) for item in evidence[:4]] or ["阶段一", "阶段二", "阶段三"]
-            add_flow(sl, x, y, w, 1.18, stages[:4], fill=C_WHITE, accent=C_PRIMARY)
+            stage_titles = [fit_text(item, 18) for item in evidence[:4]] or ["阶段一", "阶段二", "阶段三"]
+            stages = [(f"S{{idx}}", title, "") for idx, title in enumerate(stage_titles[:4], start=1)]
+            add_flow(sl, stages, region=(x, y, w, 1.18), highlight=1 if len(stages) > 1 else None, arrow_ratio=0.92)
             cols = equal_cols(min(3, max(1, len(evidence[:3]))), gap=0.12, region=(x, y + 1.36, w, h - 1.92))
             for idx, (cx, cw) in enumerate(cols, start=1):
                 text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充动作、角色与输出物"
