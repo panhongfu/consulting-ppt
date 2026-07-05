@@ -117,7 +117,7 @@ cells = grid(2, 2, gap=0.2)
 规则是：
 
 - 正文尽量占满 `main_region()`
-- 最下一个正文模块应靠近 takeaway 区域
+- 最下一个正文模块应靠近结论条带区域
 - 不要只把内容堆在上半页，下面留很长白带
 - 重复模块一律优先用 `equal_rows()`、`equal_cols()`、`grid()`、`split_lr()`
 
@@ -160,7 +160,7 @@ cells = grid(2, 2, gap=0.2)
 - 正文：11 pt
 - 小字/标签：9.5 到 10 pt
 - 导航：12.5 pt
-- takeaway：13 pt
+- 结论条带：13 pt
 - source：9.5 pt
 
 如果内容偏稀，可小幅上调；如果内容过满，先删弱信息，再缩一档字号。
@@ -193,10 +193,10 @@ cells = grid(2, 2, gap=0.2)
 - 图表 + 解读
 - SCR + 预测表
 - 对比矩阵
-- driver tree
-- waterfall / bridge
-- value chain
-- ranked table
+- 驱动树
+- 瀑布桥接图
+- 价值链
+- 排名表
 - 诊断到行动映射
 
 避免：

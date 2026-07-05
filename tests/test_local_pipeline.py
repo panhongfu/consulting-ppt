@@ -10,6 +10,31 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_prompt_and_reference_docs_are_more_localized(self) -> None:
+        docs = {
+            "PROMPT_INDEX": ROOT / "prompts" / "INDEX.md",
+            "SYSTEM_PROMPT": ROOT / "prompts" / "SYSTEM_PROMPT.md",
+            "DIRECT_GUIDE": ROOT / "reference" / "direct_pptx_guide.md",
+            "ARCH_NOTE": ROOT / "架构拆解-Codex.md",
+            "RESEARCH_NOTE": ROOT / "研究备注-Codex.md",
+        }
+        forbidden = [
+            "landscape widescreen",
+            "target 1920x1080",
+            "PowerPoint",
+            "takeaway",
+            "active tab",
+            "YoY",
+            "public shell",
+            "workflow bundle",
+            "editable PPTX",
+            "skill 壳子",
+        ]
+        for label, path in docs.items():
+            text = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                self.assertNotIn(needle, text, msg=f"{label}: {needle}")
+
     def test_key_docs_are_further_localized(self) -> None:
         docs = {
             "README": ROOT / "README.md",

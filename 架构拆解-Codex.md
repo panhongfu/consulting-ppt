@@ -4,19 +4,19 @@
 
 ```mermaid
 flowchart TD
-    A["用户触发 paopao skill"] --> B["SKILL.md 要求先执行 paopao_run.py update"]
+    A["用户触发 paopao 技能"] --> B["SKILL.md 要求先执行 paopao_run.py update"]
     B --> C["paopao_update.py"]
-    C --> D["GitHub public shell"]
+    C --> D["GitHub 公开壳"]
     C --> E["paopao_auth.py"]
     E --> F["paopao-license-api.onrender.com"]
-    F --> G["license / preview access"]
-    F --> H["prompts catalog"]
-    F --> I["workflow bundle"]
+    F --> G["授权 / 预览权限"]
+    F --> H["提示模板目录"]
+    F --> I["流程包"]
     I --> J["写回本地 prompts/ scripts/ reference/ skills/"]
     J --> K["paopao_run.py"]
     K --> L["doctor / make-deck / plan-prompts / next / build / finalize"]
-    K --> M["deck_frame.py 直接生成 editable PPTX"]
-    K --> N["QA / delivery safety / pipeline state"]
+    K --> M["deck_frame.py 直接生成可编辑 PPTX"]
+    K --> N["质检 / 交付安全 / 阶段状态"]
     M --> O["本地输出 delivery/*.pptx"]
 ```
 
@@ -25,7 +25,7 @@ flowchart TD
 - 服务端不是只提供“素材站”
 - 服务端也不是唯一生成引擎
 - 它更像“授权中心 + 模板/运行时下发中心 + 页数额度控制中心”
-- 真正把 deck 做出来的最后一公里，仍然强依赖本地脚本和本地 agent 执行
+- 真正把演示稿做出来的最后一公里，仍然强依赖本地脚本和本地 agent 执行
 
 ## 关键脚本职责
 
@@ -36,8 +36,8 @@ flowchart TD
 职责：
 
 - 告诉 agent 开始前先跑 `python3 .../paopao_run.py update`
-- 把真正要执行的 workflow 指向更新后的 `skills/paopao-ppt/SKILL.md`
-- 对 prompt 和内部文件暴露做强限制
+- 把真正要执行的流程指向更新后的 `skills/paopao-ppt/SKILL.md`
+- 对提示词和内部文件暴露做强限制
 
 ### `scripts/paopao_update.py`
 
@@ -46,9 +46,9 @@ flowchart TD
 职责：
 
 - 拉公开壳文件
-- 再通过授权接口拉受控 runtime
+- 再通过授权接口拉受控运行时
 - 把运行时文件写回本地正确目录
-- 可根据 catalog 决定 prompt library 的可见范围
+- 可根据目录信息决定提示模板库的可见范围
 
 它是“公开壳”进入“可运行态”的关键桥梁。
 
@@ -60,12 +60,12 @@ flowchart TD
 
 - 生成本机 `device_id`
 - 管理本地 `license.json`
-- 自动 preview 激活
-- 激活 access code
-- 查询 license 状态
+- 自动预览权限激活
+- 激活访问码
+- 查询授权状态
 - 预留/提交页数额度
-- 拉 prompts catalog
-- 拉 workflow file / workflow bundle
+- 拉提示模板目录
+- 拉流程文件 / 流程包
 
 如果把 `paopao` 看成一个产品，这个文件就是“客户端 SDK”。
 
@@ -90,7 +90,7 @@ flowchart TD
 - 初始化任务目录
 - 跑 `doctor`
 - 组织 `make-deck`
-- 检查 prompt library
+- 检查提示模板库
 - 驱动 `plan-prompts`
 - 串联 pipeline 各阶段
 - 做多种 manifest / contract / QA 校验
@@ -118,7 +118,7 @@ flowchart TD
 - 固定 16:9 画布和安全区
 - 锁定颜色、字号、线条、组件风格
 - 提供 box / txt / line / chart 等原语
-- 直接帮助生成咨询风格 editable PPTX
+- 直接帮助生成咨询风格可编辑 PPTX
 
 这说明它不是只靠远端返回图片或 HTML。
 
@@ -128,7 +128,7 @@ flowchart TD
 
 职责：
 
-- 检查 prompt、分析文件、内部制品不要误交给用户
+- 检查提示词、分析文件、内部制品不要误交给用户
 - 约束最终目录只能留下合规交付件
 
 ### `scripts/check_public_release.py`
@@ -142,12 +142,12 @@ flowchart TD
 
 这份脚本几乎是“这项目不是完整公开版”的明确信号灯。
 
-## 为什么会出现“服务端下发的 prompts 还不满足 plan-prompts 的解析条件”
+## 为什么会出现“服务端下发的提示模板还不满足 plan-prompts 的解析条件”
 
 简化讲，就是三套东西没有完全同步：
 
 1. 本地 `paopao_run.py` 的解析器和校验器
-2. 服务端返回的模板 catalog / prompt 文件
+2. 服务端返回的模板目录 / 提示模板文件
 3. 受控 page-structure / renderer / layout 绑定信息
 
 `plan-prompts` 不是只看“有几个 md 文件”这么简单，它还要检查：
@@ -155,22 +155,22 @@ flowchart TD
 - 模板字段是否齐
 - layout variant / signature 是否齐
 - 是否能绑定到内部 page structure
-- 是否满足后续 direct build 的严格 contract
+- 是否满足后续 direct build 的严格约束
 
 所以只要出现下面任一情况，就会卡：
 
-- prompt 文件只是简化版
-- catalog 只开放了部分模板
-- prompt 能看，但少 metadata
+- 提示模板文件只是简化版
+- 目录只开放了部分模板
+- 提示模板能看，但少 metadata
 - metadata 有，但和当前本地校验版本不一致
 
-这就是我之前遇到的“明明下发了 prompts，但还是不够 plan-prompts 用”的根本原因。
+这就是我之前遇到的“明明下发了提示模板，但还是不够 plan-prompts 用”的根本原因。
 
 ## “服务端给 5 个模板，为什么本地最后可能只剩 4 个真可用布局”
 
 你可以把它想成两层筛选：
 
-第一层：服务端 catalog 暴露“模板名”
+第一层：服务端目录暴露“模板名”
 
 - 这一步只是告诉你“理论上有哪些模板”
 
@@ -184,22 +184,22 @@ flowchart TD
 
 所以“看到 5 个模板”不等于“5 个都能落地成最终布局”。
 
-## 对你做自己 skill 最值得学的结构
+## 对你做自己技能最值得学的结构
 
 ```mermaid
 flowchart LR
-    A["你的 AI PPT skill"] --> B["本地稳定核心"]
+    A["你的 AI PPT 技能"] --> B["本地稳定核心"]
     A --> C["可更新模板层"]
     A --> D["商业权限层"]
 
     B --> B1["入口 SKILL.md"]
-    B --> B2["pipeline controller"]
-    B --> B3["deck frame / layout engine"]
-    B --> B4["QA / delivery"]
+    B --> B2["流程控制器"]
+    B --> B3["deck frame / 布局引擎"]
+    B --> B4["质检 / 交付"]
 
-    C --> C1["prompt templates"]
-    C --> C2["layout catalog"]
-    C --> C3["style guides"]
+    C --> C1["提示模板"]
+    C --> C2["版式目录"]
+    C --> C3["风格指南"]
 
     D --> D1["license"]
     D --> D2["usage quota"]
@@ -208,7 +208,6 @@ flowchart LR
 
 我的建议是：
 
-- 把“能生成一个基础可编辑 deck”的最小闭环尽量放在本地
+- 把“能生成一个基础可编辑演示稿”的最小闭环尽量放在本地
 - 把模板扩展和商业权益放到可替换层
 - 不要让最核心的解析条件完全被远端黑箱控制
-

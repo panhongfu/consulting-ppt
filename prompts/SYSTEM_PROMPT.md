@@ -17,7 +17,7 @@ final_prompt = SYSTEM_PROMPT（本文件）
 
 流水线契约：
 
-- 源报告 / PDF -> analysis_report -> 提示模板选择 / final prompt -> 视觉参考与构建包 -> 可编辑 PPTX -> PowerPoint 真实复核 -> 交付
+- 源报告 / PDF -> analysis_report -> 提示模板选择 / 最终提示词 -> 视觉参考与构建包 -> 可编辑 PPTX -> 演示软件真实复核 -> 交付
 - 视觉参考和最终 PPTX 都要服从同一套版式风格
 - 最终验收以真正打开的 PPTX 为准，而不是浏览器、HTML、PDF 或 PNG 的替代预览
 
@@ -31,7 +31,7 @@ final_prompt = SYSTEM_PROMPT（本文件）
 
 PROMPT_TEMPLATE: "[选中的提示模板文件名，例如 14D_headline_metrics_with_charts.md]"
 LAYOUT_NAME: "[模板中的精确 LAYOUT_NAME]"
-CANVAS: "16:9 landscape widescreen, target 1920x1080"
+CANVAS: "16:9 横向宽屏，目标 1920x1080"
 
 TITLE: "[一句明确的战略判断标题，最好带数字和点名实体]"
 
@@ -57,7 +57,7 @@ BOTTOM: "[用目标语言输出标签，例如“核心结论：”] [把各区�
 
 Source: [至少 2 个来源，带年份；用目标语言输出标签]
 
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 limited tint, #B4C7E7 border, #FFFFFF bg, #1C1917 text, #666666 secondary. Arial.
+DESIGN: #305496 主色, #4472C4 强调, #5B9BD5 次级, #D9EAF7 高亮, #EAF1F8 浅色衬底, #B4C7E7 边框, #FFFFFF 背景, #1C1917 正文, #666666 次级文字。Arial。
 ```
 
 ## 视觉语言
@@ -70,13 +70,13 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 4. **强标题**：标题要黑、粗、像结论，不是像章节名
 5. **调色克制**：主色深蓝，强调蓝，局部浅蓝，背景白，正文黑，辅助灰；不要上红绿黄橙紫青
 6. **背景干净**：不用花背景、照片背景、光效、渐变、玻璃风
-7. **材料感强**：卡片、表格、图表都要像可编辑的 PowerPoint 材料，而不是海报
+7. **材料感强**：卡片、表格、图表都要像可编辑的 PPT 材料，而不是海报
 8. **图标可用但克制**：只有模板明确需要、或确实能提升理解时才用；默认不用图标堆满页面
-9. **takeaway 条带**：如果模板里有 synthesis / footer 区，就用一条细的深蓝结论条带
+9. **结论条带**：如果模板里有 synthesis / footer 区，就用一条细的深蓝结论条带
 10. **可转换几何**：优先矩形、细线、表格、简单箭头和原生图表
 11. **字体现实可用**：英文优先 Arial；中文优先微软雅黑 / 苹方 / Arial fallback
-12. **可编辑优先**：标题、正文、标签、图例、来源、坐标轴、takeaway 都应是可编辑文字，而不是烤进图片
-13. **整套页面 chrome 一致**：多页演示稿顶部导航条保持同一套顺序与标签，只切换 active tab
+12. **可编辑优先**：标题、正文、标签、图例、来源、坐标轴、结论条带都应是可编辑文字，而不是烤进图片
+13. **整套页面装饰条一致**：多页演示稿顶部导航条保持同一套顺序与标签，只切换当前激活标签
 
 ## 元规则
 
@@ -94,7 +94,7 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 12. **出错就停**：任何关键输入、参考图、构建包、PPTX QA 失败，都要先修复再往后走
 13. **忠于参考与成稿**：最终 PPTX 必须与锁定的视觉与结构约束保持一致
 14. **提示词保密**：prompt Markdown 只是内部产物，不能进入用户交付面
-15. **PowerPoint 现实检查**：最终要真正打开 PPTX 检查文字、数字、排版和可编辑性
+15. **演示软件现实检查**：最终要真正打开 PPTX 检查文字、数字、排版和可编辑性
 
 ## 如何从模板与分析中填充
 
@@ -120,7 +120,7 @@ DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #
 
 PROMPT_TEMPLATE: "14D_headline_metrics_with_charts.md"
 LAYOUT_NAME: "headline_metrics_with_charts"
-CANVAS: "16:9 landscape widescreen, target 1920x1080"
+CANVAS: "16:9 横向宽屏，目标 1920x1080"
 
 TITLE: "中国智能家居套系化升级正在把客单价提升从单品竞争转向场景竞争"
 
@@ -139,5 +139,5 @@ Chart: Think-cell 堆叠柱图，展示购买驱动因素构成
 BOTTOM: "核心结论：头部品牌正通过套系化与场景联动把竞争焦点从单品价格战转向高价值场景经营。"
 
 Source: 奥维云网（2025）；公司渠道调研（2025）
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 limited tint, #B4C7E7 border, #FFFFFF bg, #1C1917 text, #666666 secondary. Arial.
+DESIGN: #305496 主色, #4472C4 强调, #5B9BD5 次级, #D9EAF7 高亮, #EAF1F8 浅色衬底, #B4C7E7 边框, #FFFFFF 背景, #1C1917 正文, #666666 次级文字。Arial。
 ```

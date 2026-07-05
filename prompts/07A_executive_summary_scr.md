@@ -6,7 +6,7 @@ DATA_REQUIRES: market_data
 
 TITLE: "[结论式行动标题，最好带关键数字或一个反直觉判断，直接框定 resolution]"
 
-LAYOUT: 三段横向带状结构，从上到下填满标题下方到 takeaway 条带上方的全部正文。虽然是叙事页，但每一段都必须有结构化视觉元素，不能变成长段文字。
+LAYOUT: 三段横向带状结构，从上到下填满标题下方到结论条带上方的全部正文。虽然是叙事页，但每一段都必须有结构化视觉元素，不能变成长段文字。
 
 NATIVE_DECK_FRAME_COMPONENT: 内部绑定 `scr_dashboard_thesis_rail()`。把它当成抽象的可编辑 PPT 结构即可；不要复制或提及示例行业、公司、源路径或历史研究内容。
 
