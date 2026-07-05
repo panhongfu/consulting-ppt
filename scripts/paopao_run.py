@@ -3318,6 +3318,7 @@ def prompt_candidate_score(
 
 
 def load_slide_story(task_dir: Path) -> dict[int, dict[str, object]]:
+    analysis_evidence = analysis_report_page_evidence(task_dir)
     path = task_dir / "analysis" / "slide_story.json"
     if not path.exists():
         return {}
@@ -3332,21 +3333,70 @@ def load_slide_story(task_dir: Path) -> dict[int, dict[str, object]]:
     for item in slides:
         if not isinstance(item, dict) or not isinstance(item.get("slide"), int):
             continue
+        slide_no = int(item["slide"])
         brief_parts = [
             str(item.get("brief", "") or item.get("claim", "") or item.get("title", "")),
             str(item.get("core_judgment", "")),
             str(item.get("visual_brief", "")),
         ]
+        explicit_evidence = item.get("evidence", []) if isinstance(item.get("evidence", []), list) else []
+        merged_evidence: list[str] = []
+        for raw in [*explicit_evidence, *analysis_evidence.get(slide_no, [])]:
+            text = str(raw or "").strip()
+            if text and text not in merged_evidence:
+                merged_evidence.append(text)
         out[int(item["slide"])] = {
             "title": str(item.get("title", "")),
             "brief": " ".join(part for part in brief_parts if part).strip(),
             "role": str(item.get("role", "")),
             "section_name": str(item.get("section_name", "")),
             "core_claim": str(item.get("core_claim", "") or item.get("core_judgment", "")),
-            "evidence": item.get("evidence", []) if isinstance(item.get("evidence", []), list) else [],
+            "evidence": merged_evidence,
             "visual_brief": str(item.get("visual_brief", "")),
         }
     return out
+
+
+def analysis_report_page_evidence(task_dir: Path) -> dict[int, list[str]]:
+    path = task_dir / "analysis" / "analysis_report.md"
+    if not path.exists():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8")
+    except Exception:
+        return {}
+
+    page_sections = re.finditer(
+        r"^###\s*第\s*(\d+)\s*页[：:][^\n]*\n(?P<body>.*?)(?=^###\s*第\s*\d+\s*页[：:]|\Z)",
+        text,
+        re.M | re.S,
+    )
+    evidence_by_slide: dict[int, list[str]] = {}
+    for match in page_sections:
+        slide = int(match.group(1))
+        body = match.group("body")
+        lines = body.splitlines()
+        evidence: list[str] = []
+        collecting = False
+        for raw_line in lines:
+            line = raw_line.strip()
+            if not collecting:
+                if re.match(r"^应包含的证据[：:]?$", line):
+                    collecting = True
+                continue
+            if not line:
+                if evidence:
+                    continue
+                continue
+            if line.startswith("- ") or line.startswith("* "):
+                item = line[2:].strip()
+                if item and item not in evidence:
+                    evidence.append(item)
+                continue
+            break
+        if evidence:
+            evidence_by_slide[slide] = evidence
+    return evidence_by_slide
 
 
 def _short_text(value: object, limit: int = 180) -> str:

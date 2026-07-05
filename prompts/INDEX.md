@@ -9,11 +9,17 @@
 | 文件 | 版式名 | 适用场景 |
 |------|--------|----------|
 | `02D_flow_diagram_with_detail_panels.md` | `flow_diagram_with_detail_panels` | 上部讲流程 / 价值链，下部用两个细节面板补竞争格局、规模或战略含义 |
+| `03B_market_driver_rail.md` | `market_driver_rail` | 左侧主证据 + 右侧编号驱动栏，适合市场总览、增长驱动、机会判断 |
 | `04C_comparison_table_with_summary.md` | `comparison_table_with_summary` | 多个竞争者 / 方案做宽表对比，并在下方提炼战略分组结论 |
 | `05A_pain_point_cards.md` | `thesis_risk_action_summary` | 用主判断三段论 + 风险栏 + 动作卡，把机会判断或总结建议收束成一页 |
+| `05B_landscape_zone_grid.md` | `landscape_zone_grid` | 三栏竞争地图：范围轴、画像分布、格局分区 |
+| `05C_three_growth_engines.md` | `three_growth_engines` | 三列增长引擎 / 战略支柱页，适合底盘+新增量+放大器结构 |
+| `06E_strategic_options_quadrant.md` | `strategic_options_quadrant` | 2x2 选项矩阵 + 右侧决策栏，适合优先级、原型、进入路径选择 |
 | `07A_executive_summary_scr.md` | `executive_summary_scr` | 用情境 / 冲突 / 解决三段式做整份演示稿的执行摘要 |
 | `09A_recommendation_roadmap.md` | `recommendation_roadmap` | 用行动主线 + 条件说明 + 判断栏，收束成一页总结建议或实施路径 |
 | `14D_headline_metrics_with_charts.md` | `headline_metrics_with_charts` | 用头部 KPI + 趋势图做高管仪表盘页面 |
+| `14E_company_overview_dashboard.md` | `company_overview_dashboard` | 主体画像 + KPI + 双图 + 右侧能力卡的高密度公司综述页 |
+| `14F_supply_demand_dashboard.md` | `supply_demand_dashboard` | 供需双证据 + 机会卡的 dashboard 页面 |
 | `16A_pricing_status_table.md` | `pricing_status_table` | 用顶部价格状态卡 + 中部宽表，把定价、折扣、渠道层级或产品分层讲清楚 |
 
 ## 使用提醒
