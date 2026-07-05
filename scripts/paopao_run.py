@@ -6629,7 +6629,7 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 col_widths=[max(1.40, w * 0.16), max(2.20, w * 0.24), max(3.60, w * 0.46)],
                 first_col_style=False,
             )
-            left, right = split_lr(0.62, gap=0.16, region=(x, y + 2.48, w, h - 2.94))
+            left, right = split_lr(0.68, gap=0.16, region=(x, y + 2.48, w, h - 2.94))
             lx, ly, lw, lh = left
             rx, ry, rw, rh = right
             panel(

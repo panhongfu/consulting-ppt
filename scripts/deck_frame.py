@@ -2260,42 +2260,84 @@ def render_archetype_matrix_page(sl, *, thesis="", metrics=None, evidence_items=
 
 
 def render_market_status_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """Strict full-slide renderer for real_estate_market_status_4p/image2_reference_01."""
+    """Source-driven single-chart insight rail for opportunity assessment pages."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.22, 0.16, 12.80, 0.58, "China real estate remains in a fragile bottoming phase:\n2025 sales value fell 12.6% and 2026 started weaker", 18.0, C_TEXT, True)
-    kpis = [("8.81 bn sqm", "2025 new-home\nsales area", "-8.7% YoY", "decline narrowed but\nvolume remains far\nbelow the peak."), ("RMB 8.39 tn", "2025 new-home\nsales value", "-12.6% YoY", "value decline exceeded\narea decline, showing\nprice pressure."), ("766.32 mn sqm", "commodity housing\nfor sale", "+1.6% YoY", "inventory remains high\ndespite slower growth."), ("66%", "new-starts-to-\nsales ratio", "historical low", "supply side is actively\nshrinking."), ("-20.2%", "2026 Jan-Feb\nsales value YoY", "renewed pressure", "policy pulse\nhas faded.")]
-    for i, (value, label, delta, note) in enumerate(kpis):
-        x = 0.20 + i * 2.68
-        box(sl, x, 1.00, 2.40, 1.86, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
-        _mini_icon(sl, x + 0.18, 1.20, 0.42, "")
-        txt(sl, x + 0.76, 1.14, 1.24, 0.40, [[(value, 12.5, C_PRIMARY, True), ("\n" + label, 8.2, C_TEXT, False)]], line_spacing=0.92, space_after=0, align=PP_ALIGN.CENTER)
-        line(sl, x + 0.14, 1.86, x + 2.26, 1.86, C_PRIMARY, 0.8)
-        _one_line(sl, x + 0.18, 2.02, 2.04, 0.22, delta, 10.5, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        txt(sl, x + 0.34, 2.30, 1.72, 0.42, [[(note, 7.5, C_TEXT, False)]], line_spacing=0.92, space_after=0, align=PP_ALIGN.CENTER)
-    left_x, left_y, left_w, left_h = 0.20, 2.96, 6.44, 2.78
-    right_x, right_w = 6.82, 6.34
-    box(sl, left_x, left_y, left_w, left_h, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
-    box(sl, left_x, left_y, left_w, 0.26, fill=C_PANEL, bcolor=C_BORDER, bw=0.4, rounded=False)
-    _one_line(sl, left_x, left_y + 0.05, left_w, 0.12, "Sales growth moved from policy pulse to renewed decline", 8.5, C_TEXT, True, align=PP_ALIGN.CENTER)
-    add_chart(sl, left_x + 0.34, left_y + 0.54, left_w - 0.68, 1.48, ["2024 full year", "2025 full year", "2026 Jan-Feb"], [("Sales area YoY", [-12.6, -8.7, -13.5]), ("Sales value YoY", [-12.6, -12.6, -20.2])], chart_type="line", show_legend=True, label_fmt="0.0")
-    box(sl, left_x + 0.10, left_y + 2.12, left_w - 0.20, 0.44, fill=C_WHITE, bcolor=C_BORDER, bw=0.6, rounded=False)
-    _mini_icon(sl, left_x + 0.20, left_y + 2.18, 0.26, "")
-    txt(sl, left_x + 0.66, left_y + 2.20, left_w - 0.90, 0.24, [[("2025 appeared less negative on area, but value weakness persisted and early 2026 deteriorated.", 8.0, C_TEXT, False)]], line_spacing=0.95, space_after=0)
-    box(sl, right_x, left_y, right_w, left_h, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
-    box(sl, right_x, left_y, right_w, 0.26, fill=C_PANEL, bcolor=C_BORDER, bw=0.4, rounded=False)
-    _one_line(sl, right_x, left_y + 0.05, right_w, 0.12, "Inventory and supply both signal incomplete clearing", 8.5, C_TEXT, True, align=PP_ALIGN.CENTER)
-    add_chart(sl, right_x + 0.38, left_y + 0.58, right_w - 0.76, 1.50, ["New-home\nsales area", "Commodity housing\nfor sale", "New starts"], [("Billion sqm", [8.81, 0.766, 5.88])], chart_type="column", show_legend=False, label_fmt="0.00")
-    box(sl, right_x + 0.10, left_y + 2.12, right_w - 0.20, 0.44, fill=C_WHITE, bcolor=C_BORDER, bw=0.6, rounded=False)
-    _mini_icon(sl, right_x + 0.20, left_y + 2.18, 0.26, "")
-    txt(sl, right_x + 0.66, left_y + 2.20, right_w - 0.90, 0.24, [[("Inventory remains high while new starts are cut sharply, showing transition from high turnover to controlled supply.", 8.0, C_TEXT, False)]], line_spacing=0.95, space_after=0)
-    box(sl, 0.20, 5.86, 12.96, 0.52, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
-    _mini_icon(sl, 0.38, 5.98, 0.30, "")
-    txt(sl, 0.96, 5.98, 11.30, 0.24, [[("The dominant driver is not a demand rebound but a lower-base and policy-pulse effect; weak income expectations and high inventory keep the market in a fragile bottoming phase.", 8.5, C_TEXT, True)]], line_spacing=0.95, space_after=0)
-    box(sl, 0.20, 6.50, 12.96, 0.56, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    _mini_icon(sl, 0.42, 6.58, 0.38, "")
-    txt(sl, 1.00, 6.61, 11.72, 0.26, [[("Key takeaway: China real estate has moved from fast contraction to bottoming, but the market has not reached a self-sustaining recovery; developers should plan for slower volume and continued price discipline.", 9.0, C_WHITE, True)]], line_spacing=0.95, space_after=0)
-    _one_line(sl, 0.20, 7.20, 12.96, 0.12, "Source: National Bureau of Statistics; CCXI China Real Estate Industry Outlook 2026; Soochow Securities 2026 Real Estate Strategy; China Index Academy 2025/2026 Market Outlook", 5.7, C_GREY, False)
+    _one_line(sl, 0.22, 0.18, 12.70, 0.46, fit(thesis), 19.0, C_TEXT, True)
+
+    metric_items = [
+        ("覆盖口径", "DN150-DN700", "液冷测水场景的覆盖口径已相对明确。"),
+        ("现有方案", "2000 系列", "测水场景不需要完全新平台即可切入。"),
+        ("当前收入", "两三千万级收入", "对科隆仍是可跟踪但不大的业务盘子。"),
+        ("讨论上限", "两亿元级市场讨论", "行业值得看，但还不是高确定性爆发赛道。"),
+    ]
+    metric_strip(sl, 0.22, 0.88, 12.88, 0.82, metric_items, fill=C_WHITE)
+
+    left_x, left_y, left_w, left_h = 0.22, 1.92, 7.36, 3.58
+    right_x, right_w = 7.78, 5.32
+    box(sl, left_x, left_y, left_w, left_h, fill=C_WHITE, bcolor=C_BORDER, bw=0.9, rounded=False)
+    box(sl, left_x, left_y, left_w, 0.32, fill=C_PANEL, bcolor=C_BORDER, bw=0.4, rounded=False)
+    _one_line(sl, left_x + 0.16, left_y + 0.08, left_w - 0.32, 0.10, "液冷机会仍处于“小市场 + 可切入”的早期验证阶段", 9.0, C_TEXT, True, align=PP_ALIGN.CENTER)
+    add_chart(
+        sl,
+        left_x + 0.30,
+        left_y + 0.52,
+        left_w - 0.60,
+        1.66,
+        ["KROHNE\n当前收入", "行业讨论\n市场上限"],
+        [("万元口径", [2500, 20000])],
+        chart_type="column",
+        show_legend=False,
+        label_fmt="0",
+    )
+    add_table(
+        sl,
+        left_x + 0.18,
+        left_y + 2.34,
+        left_w - 0.36,
+        1.02,
+        ["证据锚点", "当前观察", "含义"],
+        [
+            ["DN150-DN700", "口径范围已覆盖液冷测水常见段位", "说明机会存在，但更偏工程型导入而非颠覆式新需求。"],
+            ["测水可用 2000 系列", "现有系列即可满足部分场景", "门槛不算极高，竞争不会天然稀缺。"],
+            ["两三千万级收入 vs 两亿元级市场讨论", "收入盘子明显小于行业讨论口径", "值得跟踪，但仍需克制看待放量速度。"],
+        ],
+        col_widths=[1.70, 2.38, 3.20],
+        first_col_style=False,
+    )
+
+    _decision_column(
+        sl,
+        right_x,
+        left_y,
+        right_w,
+        left_h,
+        [
+            ("看到了什么", "DN150-DN700 与测水可用 2000 系列说明，数据中心液冷并非完全做不了，而是已具备一定切入条件。"),
+            ("为什么克制", "当前收入仍在两三千万级，而市场讨论更多是两亿元级想象空间，现实落地和讨论热度之间还有明显距离。"),
+            ("业务含义", "这更像值得跟踪的新机会，而不是已经可以重配大资源的确定性主战场。"),
+            ("下一步关注", "优先看真实项目案例、价格敏感度和客户白名单门槛是否开始改善。"),
+        ],
+        _ui("Insight rail", "判断栏"),
+    )
+
+    evidence_bar(
+        sl,
+        0.22,
+        5.72,
+        12.88,
+        0.46,
+        [
+            ("证据1", "DN150-DN700"),
+            ("证据2", "测水可用 2000 系列"),
+            ("证据3", "科隆两三千万级收入"),
+            ("证据4", "两亿元级市场讨论"),
+        ],
+        header=_ui("Evidence", "证据"),
+    )
+    box(sl, 0.22, 6.50, 12.88, 0.42, fill=C_PRIMARY, bcolor=C_PRIMARY)
+    txt(sl, 0.42, 6.58, 12.40, 0.16, [[(fit(thesis), 9.6, C_WHITE, True)]], line_spacing=0.92, space_after=0)
+    _one_line(sl, 0.22, 7.18, 12.60, 0.10, "来源：KROHNE 专家访谈纪要、机会判断锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_decision_memo_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4833,52 +4875,74 @@ def render_ref_sapiens_org_growth_dashboard_page(sl, *, thesis="", metrics=None,
 
 
 def render_ref_sapiens_growth_indicator_network_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """Bound to sapiens-business-insight-5p/image2_reference_03: growth metric orbit with benefit/risk side cards."""
+    """Source-driven center framework page for application-priority reasoning."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
-    rail_lines = _meaningful_signal_lines(
-        decision_items, proof_points, evidence_items,
-        fallback=["技术适配更强", "采购链更清晰", "验证路径更短"],
-        limit=3,
-    )
-    while len(rail_lines) < 3:
-        rail_lines.append(f"判断 {len(rail_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    _one_line(sl, 0.42, 0.88, 12.40, 0.42, fit(thesis), 22, C_TEXT, True)
-    box(sl, 0.44, 2.70, 2.66, 1.78, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
-    _one_line(sl, 0.88, 3.08, 1.58, 0.12, "规模成功", 12, C_TEXT, True, align=PP_ALIGN.CENTER)
-    txt(sl, 0.82, 3.48, 1.80, 0.52, [[("数量与产能提升可以让系统更强，但并不自动改善个体处境。", 8.0, C_TEXT, False)]], line_spacing=0.90, space_after=0)
-    box(sl, 9.92, 1.70, 2.76, 3.16, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
-    box(sl, 9.92, 1.70, 2.76, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    _one_line(sl, 10.22, 1.88, 2.16, 0.10, "判断栏", 12.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    rail_bodies = [
-        "优先保留最能解释为什么这条路径更容易赢的证据。",
-        "把采购链角色和场景匹配关系压成管理判断。",
-        "让验证路径比概念框架更靠前，避免页面只停留在示意层。",
+    _one_line(sl, 0.42, 0.88, 12.40, 0.42, fit(thesis), 21.5, C_TEXT, True)
+
+    logic_y = 1.42
+    for idx, (label, note) in enumerate([("S1", "已验证方向"), ("S2", "探索方向"), ("S3", "观察方向")]):
+        lx = 0.54 + idx * 2.06
+        box(sl, lx, logic_y, 1.76, 0.22, fill=C_PANEL, bcolor=C_ACCENT, bw=0.6, rounded=False)
+        _one_line(sl, lx + 0.10, logic_y + 0.02, 0.34, 0.16, label, 8.6, C_PRIMARY, True)
+        _one_line(sl, lx + 0.52, logic_y + 0.02, 1.10, 0.16, note, 8.4, C_TEXT, True)
+
+    center_x, center_y, center_w, center_h = 4.48, 2.58, 3.22, 1.46
+    box(sl, center_x, center_y, center_w, center_h, fill=C_PANEL, bcolor=C_PRIMARY, bw=1.4, rounded=True)
+    _one_line(sl, center_x + 0.26, center_y + 0.28, center_w - 0.52, 0.16, "当前资源排序", 15.0, C_TEXT, True, align=PP_ALIGN.CENTER)
+    txt(
+        sl,
+        center_x + 0.32,
+        center_y + 0.66,
+        center_w - 0.64,
+        0.46,
+        [[("先做深已验证方向，再给新方向保留试点额度；证据不足的行业暂放观察位。", 8.8, C_TEXT, False)]],
+        align=PP_ALIGN.CENTER,
+        line_spacing=0.92,
+        space_after=0,
+    )
+
+    satellites = [
+        (1.02, 2.26, 2.28, 1.12, "船舶", "长期重点", "船舶是长期重点，应继续做深。"),
+        (1.10, 4.22, 2.36, 1.16, "石化", "覆盖不足", "石化体量大但访谈覆盖不足，暂不放大。"),
+        (7.92, 2.16, 1.54, 1.18, "数据中心", "探索方向", "数据中心为探索方向，适合小步试点。"),
+        (7.88, 4.10, 1.64, 1.24, "升级条件", "案例 / 白名单", "只有项目案例和更多访谈证据出现，才值得升级优先级。"),
     ]
-    for i, line_text in enumerate(rail_lines[:3]):
-        ry = 2.34 + i * 0.76
-        oval(sl, 10.16, ry, 0.38, fill=None, bcolor=C_PRIMARY, bw=1.0)
-        _one_line(sl, 10.16, ry + 0.12, 0.38, 0.08, str(i + 1), 9.2, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, 10.64, ry + 0.04, 1.76, 0.11, line_text, 9.6, C_TEXT, True)
-        txt(sl, 10.64, ry + 0.18, 1.76, 0.20, [[(rail_bodies[i], 7.2, C_TEXT, False)]], line_spacing=0.90, space_after=0)
-        if i < 2:
-            line(sl, 10.08, ry + 0.52, 12.42, ry + 0.52, C_BORDER, 0.55)
-    oval(sl, 5.62, 2.88, 1.88, fill=C_PANEL, bcolor=C_PRIMARY, bw=1.6)
-    _one_line(sl, 5.92, 3.28, 1.28, 0.16, "增长引擎", 14, C_TEXT, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 5.90, 3.68, 1.32, 0.12, "规模 / 产能 / 效率\n不等于体验改善", 9.0, C_TEXT, True, align=PP_ALIGN.CENTER)
-    nodes = [(6.22, 1.42, "1", "用户数量\n扩张", "规模红利"), (8.04, 2.32, "2", "生产效率\n提升", "成本下降"), (8.30, 4.30, "4", "用户体验\n分化", "隐性成本"), (6.00, 5.12, "6", "幸福感\n不确定", "终局检验"), (3.78, 4.28, "5", "生态韧性\n承压", "长期风险"), (3.80, 2.34, "3", "员工负荷\n上升", "组织代价")]
-    for x0, y0, num, head, sub in nodes:
-        oval(sl, x0, y0, 1.24, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0)
-        oval(sl, x0 + 0.44, y0 + 0.12, 0.28, fill=C_PRIMARY, bcolor=C_PRIMARY)
-        _one_line(sl, x0 + 0.44, y0 + 0.22, 0.28, 0.06, num, 8.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, x0 + 0.18, y0 + 0.48, 0.88, 0.12, head, 9.2, C_TEXT, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, x0 + 0.18, y0 + 0.90, 0.88, 0.08, sub, 7.0, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        line(sl, 6.56, 3.52, x0 + 0.62, y0 + 0.62, C_PRIMARY, 1.0 if num in {"1", "2", "4"} else 0.7)
-    box(sl, 0.42, 6.24, 12.36, 0.62, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    _one_line(sl, 0.70, 6.46, 1.28, 0.10, "关键启发:", 12, C_WHITE, True)
-    _one_line(sl, 2.46, 6.46, 9.20, 0.10, fit(thesis), 10.8, C_WHITE, True)
-    _one_line(sl, 0.42, 7.14, 7.80, 0.10, "来源：源材料分析、机制框架判断与锁定构建包。", 6.0, C_GREY, False)
+    for sx, sy, sw, sh, head, sub, body in satellites:
+        box(sl, sx, sy, sw, sh, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
+        _one_line(sl, sx + 0.12, sy + 0.12, sw - 0.24, 0.12, head, 10.4, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+        _one_line(sl, sx + 0.20, sy + 0.36, sw - 0.40, 0.10, sub, 8.2, C_TEXT, True, align=PP_ALIGN.CENTER)
+        txt(sl, sx + 0.14, sy + 0.58, sw - 0.28, sh - 0.66, [[(body, 7.6, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
+        line(sl, center_x + center_w / 2, center_y + center_h / 2, sx + sw / 2, sy + sh / 2, C_PRIMARY, 0.9)
+
+    _decision_column(
+        sl,
+        9.82,
+        1.78,
+        2.98,
+        3.90,
+        [
+            ("判断1", "船舶是长期重点，说明公司当前真正点名的突破方向并不多，资源分配应继续聚焦。"),
+            ("判断2", "数据中心为探索方向，值得跟踪，但还不能替代已验证方向的资源优先级。"),
+            ("判断3", "石化体量大但访谈覆盖不足，证据不够时应维持观察位而不是直接升级投入。"),
+        ],
+        _ui("Judgment rail", "判断栏"),
+    )
+
+    evidence_bar(
+        sl,
+        0.52,
+        5.84,
+        9.08,
+        0.40,
+        [("S1", "船舶是长期重点"), ("S2", "数据中心为探索方向"), ("S3", "石化体量大但访谈覆盖不足")],
+        header=_ui("Logic flow", "逻辑带"),
+    )
+    box(sl, 0.42, 6.34, 12.36, 0.62, fill=C_PRIMARY, bcolor=C_PRIMARY)
+    _one_line(sl, 0.70, 6.56, 1.28, 0.10, "关键启发:", 12, C_WHITE, True)
+    _one_line(sl, 2.46, 6.56, 9.20, 0.10, fit(thesis), 10.6, C_WHITE, True)
+    _one_line(sl, 0.42, 7.14, 7.80, 0.10, "来源：KROHNE 专家访谈纪要、应用结构锁定构建包。", 6.0, C_GREY, False)
 
 
 def render_ref_sapiens_future_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4964,35 +5028,110 @@ def _cell(cell, text, size, color, bold, fill):
 
 # Strict expansion batch: 12 reference-bound full-slide renderers.
 def render_ref_real_estate_demand_shift_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """Bound to real_estate_market_status_4p/image2_reference_02: demand shift charts, mechanism cards, and takeaway."""
+    """Source-driven dual-chart synthesis page for channel governance."""
+    thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.26, 0.18, 12.80, 0.50, "Demand is shifting from first-home purchase to replacement\nand improvement, with existing homes becoming the liquidity engine", 21, C_TEXT, True)
-    for i, (x0, title) in enumerate([(0.28, "Existing homes are taking a larger transaction role"), (6.78, "Improvement demand is the main new-home growth pocket")]):
-        box(sl, x0, 1.10, 6.28, 3.00, fill=C_WHITE, bcolor=C_ACCENT, bw=0.9, rounded=True)
-        box(sl, x0 + 0.76, 1.10, 5.52, 0.40, fill=C_PRIMARY, bcolor=C_PRIMARY)
-        _one_line(sl, x0 + 0.84, 1.25, 5.20, 0.10, title, 11.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-        oval(sl, x0 + 0.20, 1.26, 0.36, fill=C_PANEL, bcolor=C_ACCENT, bw=0.8)
-    _one_line(sl, 0.76, 1.66, 3.00, 0.14, "Existing-home transaction share (%)", 11, C_TEXT, False)
-    add_chart(sl, 0.68, 2.04, 5.42, 1.40, ["2021", "2024", "2025 1-9M"], [("share", [20, 42.4, 65])], chart_type="line", show_legend=False, label_fmt="0.0")
-    box(sl, 0.40, 3.52, 5.96, 0.44, fill=C_PANEL, bcolor=None, rounded=True)
-    txt(sl, 0.72, 3.62, 5.20, 0.16, [[("The market is no longer driven only by new-home supply; second-hand homes increasingly determine liquidity and replacement chains.", 8.6, C_TEXT, False)]], line_spacing=0.90, space_after=0)
-    _one_line(sl, 7.28, 1.66, 2.10, 0.14, "Key indicators (%)", 11, C_TEXT, False)
-    add_chart(sl, 7.18, 2.04, 5.24, 1.40, ["Completed-home\nsales share", "120 sqm+\nShanghai share", "Beijing/Shanghai\nsecond-hand"], [("indicator", [35.44, 33.3, 80])], chart_type="column", show_legend=False, label_fmt="0")
-    box(sl, 6.90, 3.52, 5.96, 0.44, fill=C_PANEL, bcolor=None, rounded=True)
-    txt(sl, 7.20, 3.62, 5.20, 0.16, [[("Buyers prefer certainty and larger units; pre-sale confidence and first-time demand are weaker.", 8.6, C_TEXT, False)]], line_spacing=0.90, space_after=0)
-    cards = [("1", "Dominant pattern", "Existing-home turnover has become the market's liquidity anchor; national existing-home share reached 42.4% in 2024 and 30-city share was about 65% in 2025 1-9M.", "42.4% existing-home share"), ("2", "Structural mechanism", "Replacement demand links old-home disposal with new-home upgrading; 120 sqm+ units and completed-home sales gain share because buyers value certainty.", "35.44% completed-home sales"), ("3", "Risk or opportunity", "Developers must compete on product quality in core cities, not broad scale expansion; improvement projects are the structural window.", "120 sqm+ units rising")]
-    for i, (num, head, body, metric) in enumerate(cards):
-        x0 = 0.28 + i * 4.30
-        box(sl, x0, 4.22, 4.10, 1.56, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
-        box(sl, x0 + 0.10, 4.38, 0.32, 0.32, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-        _one_line(sl, x0 + 0.10, 4.50, 0.32, 0.08, num, 12, C_WHITE, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, x0 + 1.30, 4.42, 1.90, 0.12, head, 11.0, C_PRIMARY, True)
-        txt(sl, x0 + 1.30, 4.72, 2.36, 0.46, [[(body, 7.4, C_TEXT, False)]], line_spacing=0.88, space_after=0)
-        box(sl, x0 + 0.24, 5.38, 3.58, 0.28, fill=C_PANEL, bcolor=None, rounded=True)
-        _one_line(sl, x0 + 1.20, 5.48, 2.10, 0.08, metric, 8.4, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    box(sl, 0.28, 6.10, 12.78, 0.70, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 1.14, 6.27, 10.90, 0.22, [[("Key takeaway: The market has shifted from incremental first-home demand to stock-market liquidity and improvement-led upgrading.", 10.2, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.90, space_after=0)
-    _one_line(sl, 0.28, 7.12, 10.80, 0.10, "Source: China Index Academy 2025/2026 Market Outlook; CCXI China Real Estate Industry Outlook 2026; Soochow Securities", 5.8, C_GREY, False)
+    _one_line(sl, 0.26, 0.18, 12.80, 0.46, fit(thesis), 20.0, C_TEXT, True)
+
+    metric_strip(
+        sl,
+        0.26,
+        0.86,
+        12.80,
+        0.82,
+        [
+            ("销售结构", "内外销售五五开", "渠道承担了相当比例销售，不是边缘补充。"),
+            ("授权逻辑", "项目授权 + 地区授权", "先划边界，再放权给代理体系。"),
+            ("维护机制", "片区销售维护", "真正依赖一线销售持续维护与协调。"),
+            ("治理目标", "守风险和毛利", "渠道体系更像守盘机制，而不是扩张机器。"),
+        ],
+        fill=C_WHITE,
+    )
+
+    left_x, left_y, left_w, left_h = 0.28, 1.92, 6.16, 2.72
+    right_x, right_w = 6.74, 6.32
+    for x0, title in [(left_x, "渠道占比说明渠道必须被治理"), (right_x, "授权与维护决定渠道秩序能否落地")]:
+        box(sl, x0, left_y, 6.16 if x0 == left_x else right_w, left_h, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
+        box(sl, x0 + 0.10, left_y + 0.10, (6.16 if x0 == left_x else right_w) - 0.20, 0.28, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=False)
+        _one_line(sl, x0 + 0.22, left_y + 0.18, (5.72 if x0 == left_x else right_w - 0.44), 0.10, title, 9.2, C_WHITE, True, align=PP_ALIGN.CENTER)
+
+    add_chart(
+        sl,
+        left_x + 0.30,
+        left_y + 0.56,
+        left_w - 0.60,
+        1.30,
+        ["内销", "外销"],
+        [("销售占比", [50, 50])],
+        chart_type="column",
+        show_legend=False,
+        label_fmt="0",
+    )
+    txt(
+        sl,
+        left_x + 0.30,
+        left_y + 1.98,
+        left_w - 0.60,
+        0.44,
+        [[("内外销售五五开说明渠道并不是边缘补充，而是销售体系的一半，因此授权和维护必须被单独治理。", 8.1, C_TEXT, False)]],
+        line_spacing=0.92,
+        space_after=0,
+        align=PP_ALIGN.CENTER,
+    )
+
+    add_chart(
+        sl,
+        right_x + 0.30,
+        left_y + 0.56,
+        right_w - 0.60,
+        1.30,
+        ["项目授权", "地区授权", "片区销售维护"],
+        [("治理抓手", [3, 3, 4])],
+        chart_type="column",
+        show_legend=False,
+        label_fmt="0",
+    )
+    txt(
+        sl,
+        right_x + 0.28,
+        left_y + 1.98,
+        right_w - 0.56,
+        0.46,
+        [[("项目授权和地区授权负责划边界，片区销售维护负责把治理要求持续带回日常项目执行。", 8.1, C_TEXT, False)]],
+        line_spacing=0.92,
+        space_after=0,
+        align=PP_ALIGN.CENTER,
+    )
+
+    add_table(
+        sl,
+        0.28,
+        4.90,
+        12.78,
+        1.16,
+        ["治理维度", "当前表现", "经营含义"],
+        [
+            ["销售结构", "内外销售五五开", "渠道承担了相当比例销售，但并非用来无边界放量。"],
+            ["授权方式", "项目授权和地区授权并存", "授权逻辑本质是在管风险、价格和客户边界。"],
+            ["维护机制", "渠道管理主要靠片区销售维护", "真正把治理要求落到执行一线。"],
+        ],
+        col_widths=[1.70, 3.00, 7.10],
+        first_col_style=False,
+    )
+
+    box(sl, 0.28, 6.18, 12.78, 0.64, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
+    txt(
+        sl,
+        0.64,
+        6.34,
+        11.98,
+        0.20,
+        [[("关键结论：渠道体系存在的核心意义不是帮助公司积极冲新行业，而是把项目执行、价格体系和风险边界管住。", 9.8, C_WHITE, True)]],
+        align=PP_ALIGN.CENTER,
+        line_spacing=0.90,
+        space_after=0,
+    )
+    _one_line(sl, 0.28, 7.12, 10.80, 0.10, "来源：KROHNE 专家访谈纪要、渠道治理锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_ref_real_estate_power_table_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

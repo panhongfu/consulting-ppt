@@ -286,6 +286,129 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
             self.assertTrue((task_dir / "pptx" / "deck.pptx").exists())
 
+    def test_krohne_ten_page_channel_application_and_opportunity_pages_use_source_driven_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-semantic-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide6_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[5].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+            slide7_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[6].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+            slide8_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[7].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+
+            self.assertIn("内外销售五五开", slide6_text)
+            self.assertIn("项目授权", slide6_text)
+            self.assertIn("片区销售维护", slide6_text)
+            self.assertNotIn("real estate", slide6_text.lower())
+
+            self.assertIn("船舶", slide7_text)
+            self.assertIn("数据中心", slide7_text)
+            self.assertIn("石化", slide7_text)
+            self.assertNotIn("人类简史", slide7_text)
+
+            self.assertIn("DN150-DN700", slide8_text)
+            self.assertIn("2000 系列", slide8_text)
+            self.assertIn("两三千万级收入", slide8_text)
+            self.assertIn("两亿元级市场讨论", slide8_text)
+            self.assertNotIn("real estate", slide8_text.lower())
+
+    def test_krohne_ten_page_required_shared_components_are_detectable(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-shared-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            issues: list[str] = []
+            report = paopao_run.check_pptx_required_shared_components(
+                task_dir,
+                task_dir / "pptx" / "deck.pptx",
+                issues,
+            )
+
+            self.assertTrue(report["ok"], msg=f"{issues}\n{json.dumps(report, ensure_ascii=False, indent=2)}")
+            by_slide = {item["slide"]: item for item in report["slides"]}
+            self.assertEqual(by_slide[2]["missing"], [])
+            self.assertEqual(by_slide[7]["missing"], [])
+            self.assertIn("C03", by_slide[2]["present"])
+            self.assertIn("C04", by_slide[7]["present"])
+
     def test_scaffolded_build_script_can_render_medical_longdeck_fixture(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-build-") as tmp:
             task_dir = Path(tmp)
