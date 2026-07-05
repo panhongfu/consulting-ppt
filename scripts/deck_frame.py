@@ -3925,6 +3925,35 @@ def render_ref_industry4_three_column_research_page(sl, *, thesis="", metrics=No
         _ref_metric_row(sl, cx + 0.20, y + 3.64, cw - 0.40, 0.58, metrics[i:i+2] or metrics[:2], max_items=2)
         box(sl, cx + 0.20, y + 4.42, cw - 0.40, 0.54, fill=C_PANEL, bcolor=C_BORDER, bw=0.7, rounded=True)
         _one_line(sl, cx + 0.34, y + 4.54, cw - 0.68, 0.12, ["底座先行", "能力分层", "协同放大"][i], 9.5, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+    summary_rows = []
+    summary_pairs = evidence_items[:3] or decision_items[:3]
+    default_labels = ["A 线", "B 线", "C 线"]
+    default_actions = ["优先验证", "继续跟踪", "暂缓投入"]
+    for idx, item in enumerate(summary_pairs, start=1):
+        head, body = (list(item) + ["", ""])[:2]
+        summary_rows.append([
+            default_labels[idx - 1] if idx - 1 < len(default_labels) else f"{idx}线",
+            fit(str(head), "cell"),
+            default_actions[idx - 1] if idx - 1 < len(default_actions) else "补证据",
+        ])
+    if not summary_rows:
+        summary_rows = [
+            ["A 线", "优先场景", "先验证采购链"],
+            ["B 线", "可跟踪场景", "持续补公开证据"],
+            ["C 线", "暂缓场景", "避免过早投入"],
+        ]
+    add_table(
+        sl,
+        0.30,
+        5.18,
+        12.74,
+        0.98,
+        ["应用线", "当前判断", "建议动作"],
+        summary_rows[:3],
+        col_widths=[1.40, 7.20, 4.14],
+        alt_fill=C_PANEL,
+        first_col_style=True,
+    )
     evidence_bar(sl, 0.30, 6.64, 12.74, 0.44, evidence_items[:3], header="核心结论")
     _one_line(sl, 0.30, 7.22, 10.80, 0.10, "Source: Hizam-Hanafiah & Soomro, Journal of Open Innovation: Technology, Market, and Complexity, 2021.", 5.7, C_GREY, False)
 
@@ -4248,7 +4277,29 @@ def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evid
     box(sl, 9.72, 3.58, 3.10, 2.14, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
     box(sl, 9.72, 3.58, 3.10, 0.36, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
     _one_line(sl, 9.72, 3.70, 3.10, 0.10, "疗效监测与随访", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _bullets(sl, 10.10, 4.12, 2.28, 1.22, ["4-6周：查血脂评估耐受", "3-6个月：复查依从性", "每年：全面评估风险"], size=8.1, max_items=3)
+    agenda_rows = []
+    agenda_pairs = evidence_items[:3] or decision_items[:3]
+    for idx, item in enumerate(agenda_pairs, start=1):
+        head, body = (list(item) + ["", ""])[:2]
+        agenda_rows.append([fit(str(head), "cell"), fit(str(body), "cell")])
+    if not agenda_rows:
+        agenda_rows = [
+            ["范围", "界定专题边界"],
+            ["拆解", "明确技术与场景"],
+            ["访谈", "形成触达路径"],
+        ]
+    add_table(
+        sl,
+        9.90,
+        4.06,
+        2.74,
+        1.42,
+        ["阶段", "验证重点"],
+        agenda_rows[:3],
+        col_widths=[0.76, 1.98],
+        alt_fill=C_PANEL,
+        first_col_style=True,
+    )
     box(sl, 0.22, 6.12, 12.60, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
     _one_line(sl, 0.58, 6.34, 1.12, 0.10, "Takeaway:", 10.5, C_WHITE, True)
     _one_line(sl, 1.84, 6.34, 10.50, 0.10, "按路径执行，生活方式打底 + 阶梯联合治疗，持续监测调整，直到达到并维持LDL-C目标。", 10.2, C_WHITE, True)
@@ -4324,11 +4375,34 @@ def render_ref_microeconomic_thesis_board_page(sl, *, thesis="", metrics=None, e
             txt(sl, x0 + 0.76, y0 + 0.40, 2.62, 0.22, [[(b0, 7.0, C_TEXT, False)]], line_spacing=0.85, space_after=0)
         if c < 2:
             _one_line(sl, x0 + 3.82, 1.76, 0.30, 0.12, ">", 24, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    box(sl, 0.42, 5.12, 12.40, 0.60, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
-    _one_line(sl, 0.62, 5.32, 1.20, 0.10, "Evidence", 9.3, C_PRIMARY, True)
-    _one_line(sl, 2.70, 5.32, 2.40, 0.10, "Chapter 1: surplus losses can approach 50%", 8.5, C_TEXT, False, align=PP_ALIGN.CENTER)
-    _one_line(sl, 5.82, 5.32, 2.52, 0.10, "Chapter 2: 38.5% present-risk aversion", 8.5, C_TEXT, False, align=PP_ALIGN.CENTER)
-    _one_line(sl, 9.30, 5.32, 2.40, 0.10, "Chapter 3: flexibility raises value and piracy threat", 8.5, C_TEXT, False, align=PP_ALIGN.CENTER)
+    cover_rows = []
+    cover_pairs = evidence_items[:3] or decision_items[:3]
+    default_outputs = ["确认专题边界", "准备专家访谈", "沉淀研究路径"]
+    for idx, item in enumerate(cover_pairs, start=1):
+        head, body = (list(item) + ["", ""])[:2]
+        cover_rows.append([
+            fit(str(head), "cell"),
+            fit(str(body), "cell"),
+            default_outputs[idx - 1] if idx - 1 < len(default_outputs) else "形成初步判断",
+        ])
+    if not cover_rows:
+        cover_rows = [
+            ["定位", "建立专题边界", "确认研究对象"],
+            ["问题", "锁定核心判断", "准备访谈提纲"],
+            ["动作", "明确验证路径", "沉淀后续页型"],
+        ]
+    add_table(
+        sl,
+        0.42,
+        5.02,
+        12.40,
+        0.94,
+        ["封面用途", "本轮重点", "直接产出"],
+        cover_rows[:3],
+        col_widths=[1.90, 7.10, 3.00],
+        alt_fill=C_PANEL,
+        first_col_style=True,
+    )
     box(sl, 0.42, 6.12, 12.40, 0.68, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
     txt(sl, 1.96, 6.30, 9.26, 0.24, [[("The essays are unified by a design lesson: efficiency depends on whether the mechanism adapts to the state, the timing, and the ownership boundary.", 10.6, C_WHITE, True)]], line_spacing=0.90, space_after=0, align=PP_ALIGN.CENTER)
     _one_line(sl, 0.42, 7.14, 8.60, 0.10, "Source: Eisenbach, Essays in Microeconomics, Princeton dissertation, 2011.", 6.2, C_GREY, False)

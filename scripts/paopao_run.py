@@ -6024,9 +6024,106 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
             claim = fit_text(orientation.get("core_claim_hint") or orientation.get("title") or "核心判断", 120)
             variant = str(orientation.get("selected_variant") or "").strip() or None
+            layout_intent = orientation.get("content_assignment", {{}}).get("layout_intent", {{}}) if isinstance(orientation.get("content_assignment"), dict) else {{}}
+            component = str(orientation.get("selected_native_component") or layout_intent.get("native_component") or "").strip()
+            metrics = [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)]
+            if component == "scr_dashboard_thesis_rail":
+                priority_items = evidence[:3] or ["优先级判断 1", "优先级判断 2", "优先级判断 3"]
+                return {{
+                    "situation": {{
+                        "bullets": [fit_text(priority_items[0], 48)],
+                        "metrics": metrics[:2],
+                        "chart": chart_spec(priority_items[:2]),
+                    }},
+                    "complication": {{
+                        "engines": [
+                            ("优先推进", fit_text(priority_items[0], 42)),
+                            ("继续跟踪", fit_text(priority_items[1] if len(priority_items) > 1 else priority_items[0], 42)),
+                        ],
+                        "risks": [
+                            ("暂缓投入", fit_text(priority_items[2] if len(priority_items) > 2 else "短期不宜主资源投入", 42)),
+                            ("研究边界", fit_text("必须按场景拆开验证，不能混成单一市场假设。", 42)),
+                        ],
+                    }},
+                    "resolution": {{
+                        "steps": [
+                            ("先锁优先级", fit_text(priority_items[0], 42)),
+                            ("再补证据", fit_text(priority_items[1] if len(priority_items) > 1 else "补场景证据", 42)),
+                            ("最后决定投入", fit_text(priority_items[2] if len(priority_items) > 2 else "确认暂缓方向", 42)),
+                        ],
+                    }},
+                    "thesis": {{
+                        "title": "执行摘要",
+                        "items": [
+                            ("总判断", claim),
+                            ("优先 A 线", fit_text(priority_items[0], 44)),
+                            ("跟踪 B 线", fit_text(priority_items[1] if len(priority_items) > 1 else "继续跟踪", 44)),
+                            ("暂缓 C 线", fit_text(priority_items[2] if len(priority_items) > 2 else "短期暂缓", 44)),
+                        ],
+                    }},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "evaluation_matrix_summary":
+                matrix_items = evidence[:3] or ["主流泵型地图", "卫生级泵竞争", "切换价值验证"]
+                columns = ["方案类型", "当前占位", "适配场景", "核心约束", "验证重点"]
+                rows = [
+                    {{
+                        "label": "成熟主流泵",
+                        "cells": [
+                            {{"status": "strong", "value": "已验证", "note": fit_text(matrix_items[0], 22)}},
+                            {{"status": "strong", "value": "广覆盖", "note": "常规卫生/输送"}},
+                            {{"status": "medium", "value": "稳定", "note": "切换门槛低"}},
+                            {{"status": "strong", "value": "基准项", "note": "先明确谁在主导"}},
+                        ],
+                    }},
+                    {{
+                        "label": "卫生级三螺杆",
+                        "cells": [
+                            {{"status": "medium", "value": "新进入", "note": fit_text(matrix_items[1], 22)}},
+                            {{"status": "medium", "value": "窄场景", "note": "需看黏度/脉动要求"}},
+                            {{"status": "weak", "value": "待验证", "note": "不是现成标准答案"}},
+                            {{"status": "strong", "value": "关键项", "note": fit_text(matrix_items[2], 22)}},
+                        ],
+                    }},
+                    {{
+                        "label": "替代观察组",
+                        "cells": [
+                            {{"status": "medium", "value": "对照组", "note": "用于映射切换边界"}},
+                            {{"status": "medium", "value": "分工明确", "note": "按工艺再拆场景"}},
+                            {{"status": "medium", "value": "可替代", "note": "取决于卫生/稳定要求"}},
+                            {{"status": "medium", "value": "补证据", "note": "验证采购链与决策人"}},
+                        ],
+                    }},
+                ]
+                summaries = [
+                    {{
+                        "title": "主流组",
+                        "metric": "成熟",
+                        "body": fit_text("现有卫生级主流泵型已形成稳定占位，适合作为对照基线。", 72),
+                    }},
+                    {{
+                        "title": "进入组",
+                        "metric": "新进入",
+                        "body": fit_text(claim, 72),
+                    }},
+                    {{
+                        "title": "验证组",
+                        "metric": "先验证",
+                        "body": fit_text("优先核实真实采购链、切换原因和场景约束，再决定是否深挖。", 72),
+                    }},
+                ]
+                return {{
+                    "columns": columns,
+                    "rows": rows,
+                    "summaries": summaries,
+                    "legend": [("强", "filled"), ("中", "half"), ("弱", "empty")],
+                    "region": main_region(),
+                    "variant": variant,
+                }}
             return {{
                 "thesis": claim,
-                "metrics": [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)],
+                "metrics": metrics,
                 "evidence_items": evidence_pairs(evidence, limit=4),
                 "story_cards": card_items(evidence, limit=3),
                 "proof_points": proof_points(evidence, limit=4),
