@@ -11077,7 +11077,7 @@ def _pptx_text_density_units(text: str) -> int:
     return int(round(len(text) + (PPTX_CJK_DENSITY_WEIGHT - 1.0) * cjk_chars))
 
 
-SUPPORTED_SHARED_COMPONENT_QA_IDS = {"C02", "C03", "C06"}
+SUPPORTED_SHARED_COMPONENT_QA_IDS = {"C01", "C02", "C03", "C06"}
 
 
 def _pptx_shape_region(shape: object, slide_w: int, slide_h: int) -> dict[str, float]:
@@ -11099,6 +11099,8 @@ def _pptx_shape_text(shape: object) -> str:
 
 
 def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int) -> dict[str, bool]:
+    upper_ribbon_headings = 0
+    upper_ribbon_bodies = 0
     bottom_footer = False
     right_rail_headings = 0
     right_rail_bodies = 0
@@ -11113,6 +11115,25 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
         text_len = len(text)
         has_table = bool(getattr(shape, "has_table", False))
         has_chart = bool(getattr(shape, "has_chart", False))
+
+        if (
+            text_len >= 4
+            and region["y"] >= 0.14
+            and region["y"] <= 0.28
+            and region["h"] <= 0.035
+            and region["w"] >= 0.08
+            and region["w"] <= 0.35
+        ):
+            upper_ribbon_headings += 1
+        if (
+            text_len >= 4
+            and region["y"] >= 0.22
+            and region["y"] <= 0.36
+            and region["h"] <= 0.08
+            and region["w"] >= 0.10
+            and region["w"] <= 0.35
+        ):
+            upper_ribbon_bodies += 1
 
         if (
             text_len >= 12
@@ -11163,6 +11184,10 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
             ):
                 decision_box_signals += 1
 
+    top_kpi_ribbon = (
+        upper_ribbon_headings >= 2
+        and (upper_ribbon_bodies >= 2 or upper_ribbon_headings >= 3)
+    )
     right_thesis_rail = (
         right_rail_text_chars >= 40
         and right_rail_headings >= 1
@@ -11182,6 +11207,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
     )
 
     return {
+        "C01": top_kpi_ribbon,
         "C02": right_thesis_rail,
         "C03": decision_box,
         "C06": bottom_footer,

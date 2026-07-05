@@ -650,8 +650,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
 
             self.assertTrue(report["ok"], msg=str(issues))
             by_slide = {item["slide"]: item for item in report["slides"]}
+            self.assertIn(6, by_slide)
             self.assertIn(11, by_slide)
             self.assertIn(12, by_slide)
+            self.assertIn("C01", by_slide[6]["present"])
+            self.assertIn("C06", by_slide[6]["present"])
             self.assertIn("C03", by_slide[11]["present"])
             self.assertIn("C06", by_slide[11]["present"])
             self.assertIn("C03", by_slide[12]["present"])

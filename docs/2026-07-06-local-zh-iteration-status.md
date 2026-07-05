@@ -25,6 +25,7 @@
   - `<=25` 页尽量不重复用户可见页型
   - `<=50` 页尽量不重复底层真布局
 - 能在 `pptx` 验收阶段检查部分共享组件是否真正落到页上
+  - 当前已纳入检查：`C01 Top KPI Ribbon`
   - 当前已纳入检查：`C02 Right Thesis Rail`
   - 当前已纳入检查：`C03 Decision Box`
   - 当前已纳入检查：`C06 Takeaway Footer`
@@ -53,6 +54,7 @@
 - 第 11 页改为围绕 `热管理角色 / 泵应用角色 / 制药工艺角色 / 怎么找人` 的角色交叉点
 - 第 12 页改为围绕 `第一阶段验证 A 线 / 第二阶段评估 B 线 / 输出物和访谈路径` 的行动路线
 - 真实成稿里不再命中上述典型参考残留词
+- 第 6 页应用优先级页中的 `Top KPI Ribbon` 已进入 `pptx` 共享组件检查
 - 第 7 页中心框架页已补出更明确的 `Right Thesis Rail`
 - 第 11 页专家画像页已补出更明确的 `Decision Box`
 - `check --stage pptx` 已能识别这类组件是否在成稿里真正出现
@@ -72,6 +74,7 @@
 - `python3 scripts/paopao_run.py write-powerpoint-review --task-dir output/medical-pump-longdeck-13p --pptx output/medical-pump-longdeck-13p/pptx/deck.pptx --revision-rounds 3`
 - `python3 scripts/paopao_run.py check --task-dir output/medical-pump-longdeck-13p --stage pptx --pptx output/medical-pump-longdeck-13p/pptx/deck.pptx`
 - 结果：`ok: true`
+- 其中 `shared_component_presence` 当前已能在真实 13 页成稿上通过 `C01/C02/C03/C06`
 
 ## 4. 现在仍然存在的真实差距
 
@@ -107,6 +110,7 @@
 - prompt 元数据里已有 `shared_components`
 - packet 里已有共享组件合同
 - `pptx check` 已开始对 `C02/C03/C06` 做存在性检查
+- `pptx check` 已开始对 `C01/C02/C03/C06` 做存在性检查
 
 但它还没有成为完整的“可组合组件层”。
 
