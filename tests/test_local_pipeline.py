@@ -40,6 +40,9 @@ class LocalPipelineTests(unittest.TestCase):
         self.assertNotIn("delivery contains internal prompt/Markdown artifacts", runner_text)
         self.assertNotIn("PowerPoint review: multiple slides share identical evidence text", runner_text)
         self.assertNotIn("qa/powerpoint_review.json missing; open the actual PPTX", runner_text)
+        self.assertNotIn("render-pptx-previews requires exactly one PPTX", runner_text)
+        self.assertNotIn("Open/read every qa/pptx_actual/slide-*.jpg", runner_text)
+        self.assertNotIn("preview image is older than the checked PPTX", runner_text)
 
     def test_doctor_and_make_deck_errors_are_localized(self) -> None:
         doctor = subprocess.run(
@@ -124,6 +127,24 @@ class LocalPipelineTests(unittest.TestCase):
         next_combined = f"{next_cmd.stdout}\n{next_cmd.stderr}"
         self.assertIn("缺少预期页数", next_combined)
         self.assertNotIn("Missing expected page count", next_combined)
+
+        with tempfile.TemporaryDirectory(prefix="paopao-localize-render-") as tmp:
+            render_cmd = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "render-pptx-previews",
+                    "--task-dir",
+                    tmp,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(render_cmd.returncode, 0)
+        render_combined = f"{render_cmd.stdout}\n{render_cmd.stderr}"
+        self.assertIn("缺少预期页数", render_combined)
+        self.assertNotIn("Missing expected page count", render_combined)
 
     def test_public_release_guard_no_longer_crashes_on_removed_manifest(self) -> None:
         guard = subprocess.run(

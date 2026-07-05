@@ -4887,7 +4887,7 @@ end tell
 
 
 def render_pptx_actual_previews(task_dir: Path, pptx: Path, expected: int, *, dpi: int = 110) -> dict[str, object]:
-    """Render the actual PPTX to per-slide JPEG previews for mandatory pixel QA."""
+    """把真实 PPTX 渲染成逐页 JPEG 预览，用于强制像素复核。"""
     pptx = pptx.resolve()
     actual_dir = pptx_actual_dir(task_dir)
     actual_dir.mkdir(parents=True, exist_ok=True)
@@ -4900,7 +4900,7 @@ def render_pptx_actual_previews(task_dir: Path, pptx: Path, expected: int, *, dp
         exporter = _export_pptx_to_pdf(pptx, pdf)
         pdftoppm = shutil.which("pdftoppm")
         if not pdftoppm:
-            raise RuntimeError("Cannot render PPTX previews: pdftoppm is not installed")
+            raise RuntimeError("无法渲染 PPTX 预览：系统未安装 pdftoppm")
         prefix = actual_dir / "slide"
         subprocess.run(
             [pdftoppm, "-jpeg", "-r", str(dpi), str(pdf), str(prefix)],
@@ -4917,7 +4917,7 @@ def render_pptx_actual_previews(task_dir: Path, pptx: Path, expected: int, *, dp
 
     images = sorted(actual_dir.glob("slide-*.jpg"), key=page_number)
     if len(images) != expected:
-        raise RuntimeError(f"Rendered preview count mismatch: expected {expected}, found {len(images)}")
+        raise RuntimeError(f"渲染出的预览页数不匹配：预期 {expected} 页，实际得到 {len(images)} 页")
     normalized_images: list[Path] = []
     for idx, path in enumerate(images, 1):
         target = pptx_actual_preview_path(task_dir, idx)
@@ -4943,7 +4943,7 @@ def render_pptx_actual_previews(task_dir: Path, pptx: Path, expected: int, *, dp
         "dpi": dpi,
         "expected_pages": expected,
         "slides": slides,
-        "policy": "Co work pixel loop: every deliverable PPTX must be rendered to images and visually reviewed before delivery.",
+        "policy": "Co work 像素循环要求：每个可交付 PPTX 在交付前都必须先渲染成图片，并完成视觉复核。",
     }
     manifest_path = pptx_actual_manifest_path(task_dir)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -4955,7 +4955,7 @@ def cmd_render_pptx_previews(args: argparse.Namespace) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = args.pages or expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+        raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
     pptx = _resolve_pptx_arg(task_dir, args.pptx)
     if pptx is None:
         pptx_files = [
@@ -4963,10 +4963,10 @@ def cmd_render_pptx_previews(args: argparse.Namespace) -> int:
             if p.is_file() and not p.name.startswith("~$")
         ]
         if len(pptx_files) != 1:
-            raise SystemExit("render-pptx-previews requires exactly one PPTX in pptx/ or an explicit --pptx")
+            raise SystemExit("render-pptx-previews 需要在 pptx/ 下恰好存在 1 个 PPTX，或显式传入 --pptx。")
         pptx = pptx_files[0].resolve()
     if not pptx.exists() or pptx.suffix.lower() != ".pptx":
-        raise SystemExit(f"PPTX missing or invalid: {pptx}")
+        raise SystemExit(f"PPTX 缺失或无效：{pptx}")
     try:
         manifest = render_pptx_actual_previews(task_dir, pptx, int(expected), dpi=int(args.dpi))
     except Exception as exc:
@@ -4983,9 +4983,9 @@ def cmd_render_pptx_previews(args: argparse.Namespace) -> int:
         "actual_preview_dir": str(pptx_actual_dir(task_dir)),
         "slides": manifest.get("slides", []),
         "next_action": (
-            "Open/read every qa/pptx_actual/slide-*.jpg, fix visible layout issues, rerender after fixes, "
-            "then write qa/powerpoint_review.json with pixel_review_completed=true, reviewed_all_slides=true, "
-            "revision_rounds_completed>=1, and concrete per-slide evidence."
+            "请打开并逐页查看 qa/pptx_actual/slide-*.jpg，修掉可见排版问题，修完后重新渲染，"
+            "然后补写 qa/powerpoint_review.json，确保 pixel_review_completed=true、"
+            "reviewed_all_slides=true、revision_rounds_completed>=1，并写出逐页的具体证据。"
         ),
     }, indent=2, ensure_ascii=False))
     return 0
@@ -10526,11 +10526,11 @@ def check_pptx_actual_previews(
     issues: list[str],
     pptx: Path | None = None,
 ) -> dict[str, object] | None:
-    """Co work gate: the actual PPTX must be rendered to per-slide images."""
+    """Co work 门禁：真实 PPTX 必须先渲染成逐页图片。"""
     manifest_path = pptx_actual_manifest_path(task_dir)
     if not manifest_path.exists():
         issues.append(
-            "qa/pptx_actual_manifest.json missing; run render-pptx-previews and read every qa/pptx_actual/slide-*.jpg before review"
+            "qa/pptx_actual_manifest.json 缺失；请先运行 render-pptx-previews，并逐页查看 qa/pptx_actual/slide-*.jpg 后再复核"
         )
         return None
     try:
@@ -10555,7 +10555,7 @@ def check_pptx_actual_previews(
     slides = data.get("slides")
     if not isinstance(slides, list) or len(slides) != expected:
         found = len(slides) if isinstance(slides, list) else 0
-        issues.append(f"qa/pptx_actual_manifest.json slides: expected {expected}, found {found}")
+        issues.append(f"qa/pptx_actual_manifest.json 的 slides 数量不对：预期 {expected} 页，实际 {found} 页")
         slides = []
     by_slide: dict[int, dict[str, object]] = {}
     for item in slides:
@@ -10566,21 +10566,21 @@ def check_pptx_actual_previews(
         entry = by_slide.get(idx)
         expected_path = pptx_actual_preview_path(task_dir, idx)
         if entry is None:
-            issues.append(f"qa/pptx_actual_manifest.json missing slide {idx}")
+            issues.append(f"qa/pptx_actual_manifest.json 缺少第 {idx} 页记录")
             continue
         raw_path = entry.get("actual_preview_path")
         actual = _resolve_review_path(task_dir, raw_path)
         if actual is None or not actual.exists():
-            issues.append(f"qa/pptx_actual slide {idx}: actual preview image missing")
+            issues.append(f"qa/pptx_actual 第 {idx} 页：真实预览图缺失")
             continue
         if actual.resolve() != expected_path.resolve():
-            issues.append(f"qa/pptx_actual slide {idx}: preview path must be {expected_path.relative_to(task_dir)}")
+            issues.append(f"qa/pptx_actual 第 {idx} 页：预览路径必须是 {expected_path.relative_to(task_dir)}")
         if actual.stat().st_size < 20_000:
-            issues.append(f"qa/pptx_actual slide {idx}: preview image looks too small or empty")
+            issues.append(f"qa/pptx_actual 第 {idx} 页：预览图看起来过小或近乎空白")
         if pptx is not None and not file_is_after_path(actual, pptx):
-            issues.append(f"qa/pptx_actual slide {idx}: preview image is older than the checked PPTX")
+            issues.append(f"qa/pptx_actual 第 {idx} 页：预览图早于当前检查的 PPTX")
         if entry.get("actual_preview_sha256") != sha256_file(actual):
-            issues.append(f"qa/pptx_actual slide {idx}: actual_preview_sha256 does not match current image")
+            issues.append(f"qa/pptx_actual 第 {idx} 页：actual_preview_sha256 与当前图片不一致")
         valid_slides.append({
             "slide": idx,
             "actual_preview_path": str(actual.relative_to(task_dir)),
