@@ -1913,6 +1913,10 @@ def selected_component_variant(
 
 PROMPT_ROLE_FAMILY_PREFERENCES = [
     (
+        re.compile(r"定义|分类|口径|分层|框架|layer|definition|taxonomy|tier", re.IGNORECASE),
+        {"pyramid-funnel": 38, "row-stack": 22, "dashboard": 14, "process-flow": 8},
+    ),
+    (
         re.compile(r"市场|空间|规模|渗透|market|space|sizing|规模", re.IGNORECASE),
         {"dashboard": 34, "kpi-hero": 26, "pyramid-funnel": 18, "two-column": 12, "waterfall": -14},
     ),
@@ -1950,12 +1954,12 @@ PROMPT_ROLE_FAMILY_PREFERENCES = [
     ),
 ]
 PROMPT_TEMPLATE_KEYWORD_BONUSES = [
-    (re.compile(r"tam|sam|som|市场|空间|规模|market", re.IGNORECASE), "12D_market_tam_sam_som.md", 30),
-    (re.compile(r"驱动|driver|增长|growth|需求", re.IGNORECASE), "02D_flow_diagram_with_detail_panels.md", 28),
-    (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "08F_trend_matrix_grid.md", 28),
-    (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "16A_segment_attribute_matrix.md", 22),
-    (re.compile(r"产业链|供应链|链路|value chain|supply chain", re.IGNORECASE), "09C_value_chain_decomposition.md", 28),
-    (re.compile(r"机会落点|主体|winners?|stakeholder", re.IGNORECASE), "13E_stakeholder_map.md", 18),
+    (re.compile(r"市场|空间|规模|market|status|trend", re.IGNORECASE), "14G_single_chart_insight_rail.md", 30),
+    (re.compile(r"驱动|driver|增长|growth|需求|供给", re.IGNORECASE), "14H_dual_chart_synthesis_dashboard.md", 28),
+    (re.compile(r"时间|阶段|政策|监管|timeline|phase|policy", re.IGNORECASE), "10B_policy_timeline_impact.md", 30),
+    (re.compile(r"定义|分类|口径|分层|definition|taxonomy|tier", re.IGNORECASE), "12A_definition_classification_pyramid.md", 30),
+    (re.compile(r"产业链|供应链|链路|value chain|supply chain", re.IGNORECASE), "07B_value_chain_layer_map.md", 30),
+    (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "16A_pricing_status_table.md", 18),
 ]
 PROMPT_RENDER_RISK_PENALTY_BY_TEMPLATE = {
     "13D_hub_spoke_ecosystem.md": 120,
@@ -2963,6 +2967,8 @@ def prompt_layout_repetition_class(entry: dict[str, object]) -> str:
     archetype = str(entry.get("visual_archetype", "") or prompt_visual_archetype(entry)).lower()
     when = str(entry.get("when_to_use", "") or "").lower()
     text = " ".join([component, template, layout_name, layout_class, family, grammar, archetype, when])
+    if re.search(r"strategic_options_quadrant|capital_archetypes|quadrant.*decision|decision.*quadrant", text):
+        return "decision_quadrant"
     if re.search(r"roadmap|timeline|journey|pathway|path|stage|steps|flow|loop|chain|chevron|swimlane", text):
         return FLOWLIKE_LAYOUT_BUCKET
     if re.search(
@@ -3115,6 +3121,9 @@ def prompt_story_text(story: dict[str, str], topic: str) -> str:
         story.get("section_name", ""),
         story.get("role", ""),
         story.get("brief", ""),
+        story.get("title", ""),
+        story.get("core_claim", ""),
+        story.get("visual_brief", ""),
     ]).strip()
 
 
@@ -3421,14 +3430,16 @@ def explicit_story_template_hint(story: dict[str, str]) -> str:
     explicit_map = [
         (("scr_dashboard_thesis_rail", "executive_summary_scr", "07a_executive_summary_scr"), "07A_executive_summary_scr.md"),
         (("archetype_matrix_decision_rail", "strategic_options_quadrant", "06e_strategic_options_quadrant"), "06E_strategic_options_quadrant.md"),
-        (("kpi_chart_dashboard", "chart_insight_cards"), "15C_4kpi_with_trend_chart.md"),
+        (("render_market_status_page", "single_chart_insight_rail", "market_status"), "14G_single_chart_insight_rail.md"),
+        (("kpi_chart_dashboard", "chart_insight_cards", "headline_metrics_with_charts"), "14D_headline_metrics_with_charts.md"),
         (("dashboard_insight_rail", "dashboard insight rail", "right-side insight rail"), "14D_headline_metrics_with_charts.md"),
-        (("implementation_agenda_grid", "implementation agenda", "chevron_with_detail_rows", "initiative_rollout_matrix"), "09A_chevron_with_detail_rows.md"),
-        (("evaluation_matrix_summary", "assessment_matrix", "cross_tab_matrix", "comparison_table_with_summary"), "08D_assessment_matrix.md"),
+        (("implementation_agenda_grid", "implementation agenda", "chevron_with_detail_rows", "initiative_rollout_matrix"), "09A_recommendation_roadmap.md"),
+        (("evaluation_matrix_summary", "assessment_matrix", "cross_tab_matrix", "comparison_table_with_summary"), "04C_comparison_table_with_summary.md"),
         (("market_bubble_opportunity_map", "bubble opportunity", "growth profit map"), "01E_sensitivity_driver_analysis.md"),
-        (("maturity_stage_landscape", "stage landscape", "value pool maturity", "stage_evolution"), "10A_stage_evolution.md"),
+        (("render_policy_impact_page", "maturity_stage_landscape", "stage landscape", "value pool maturity", "stage_evolution"), "10B_policy_timeline_impact.md"),
         (("driver_decomposition_tree", "revenue_decomposition", "cost_driver_decomposition", "driver tree"), "11E_revenue_decomposition.md"),
-        (("value_chain_layer_map", "value_chain_layers", "value_chain_decomposition"), "07F_value_chain_layers.md"),
+        (("render_pyramid_layer_model_page", "definition_classification_pyramid", "pyramid_layer_model"), "12A_definition_classification_pyramid.md"),
+        (("render_ref_outdoor_value_chain_grid_page", "value_chain_layer_map", "value_chain_layers", "value_chain_decomposition"), "07B_value_chain_layer_map.md"),
         (("waterfall_opportunity_bridge", "waterfall", "bridge walkthrough"), "11B_pl_bridge_walkthrough.md"),
         (("scenario_matrix", "06c_scenario_matrix"), "06C_scenario_matrix.md"),
         (("symmetric_dashboard", "06b_symmetric_dashboard"), "06B_symmetric_dashboard.md"),

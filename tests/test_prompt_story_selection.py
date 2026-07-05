@@ -1,0 +1,159 @@
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = ROOT / "scripts" / "paopao_run.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+spec = importlib.util.spec_from_file_location("paopao_run_for_story_tests", RUNNER)
+assert spec and spec.loader
+paopao_run = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(paopao_run)
+
+
+class PromptStorySelectionTests(unittest.TestCase):
+    def test_prompt_story_text_keeps_title_and_core_claim(self) -> None:
+        story = {
+            "role": "总结建议",
+            "brief": "收束前文，给出渠道、竞争与行业打法启示。",
+            "title": "在价格走低与组织收缩并存的背景下，科隆更应聚焦高配置场景与明确突破行业",
+            "core_claim": "科隆更应守住高配置与高毛利场景，并围绕少数明确行业突破口推进。",
+        }
+
+        text = paopao_run.prompt_story_text(story, "")
+
+        self.assertIn("聚焦高配置场景", text)
+        self.assertIn("高毛利场景", text)
+
+    def test_summary_priority_story_prefers_strategy_quadrant_over_market_driver_rail(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "总结建议",
+            "brief": "收束前文，给出渠道、竞争与行业打法启示。",
+            "title": "在价格走低与组织收缩并存的背景下，科隆更应聚焦高配置场景与明确突破行业",
+            "core_claim": "科隆更应守住高配置与高毛利场景，并围绕少数明确行业突破口推进。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        used_true_layouts = {
+            "render_ref_atour_supply_demand_dashboard_page",
+            "render_ref_real_estate_power_table_page",
+            "render_ref_industry4_roadmap_steps_page",
+            "render_user_reference_05_three_growth_engines_page",
+        }
+        used_native_components = {
+            "render_ref_atour_supply_demand_dashboard_page": 1,
+            "render_ref_real_estate_power_table_page": 1,
+            "render_ref_industry4_roadmap_steps_page": 1,
+            "render_user_reference_05_three_growth_engines_page": 1,
+        }
+        used_families = {"dashboard", "large-grid", "process-flow", "three-column"}
+        used_grammars = {"metric-dashboard", "matrix-table", "flow", "column-cards"}
+        used_visual_archetypes = {"scr_thesis": 1, "bridge_economics": 1, "flow_path": 1, "dashboard": 1}
+
+        quadrant_score, _ = paopao_run.prompt_candidate_score(
+            by_template["06E_strategic_options_quadrant.md"],
+            story_text,
+            5,
+            5,
+            {},
+            set(),
+            used_true_layouts,
+            used_native_components,
+            used_families,
+            used_grammars,
+            used_visual_archetypes,
+            "three-column",
+            "column-cards",
+            "dashboard",
+            0,
+            1,
+            2,
+            1,
+        )
+        driver_rail_score, _ = paopao_run.prompt_candidate_score(
+            by_template["03B_market_driver_rail.md"],
+            story_text,
+            5,
+            5,
+            {},
+            set(),
+            used_true_layouts,
+            used_native_components,
+            used_families,
+            used_grammars,
+            used_visual_archetypes,
+            "three-column",
+            "column-cards",
+            "dashboard",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(quadrant_score, driver_rail_score)
+
+    def test_strategy_quadrant_is_not_bucketed_as_generic_cellular_grid(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+
+        repetition_class = paopao_run.prompt_layout_repetition_class(
+            by_template["06E_strategic_options_quadrant.md"]
+        )
+
+        self.assertNotEqual(repetition_class, paopao_run.GRIDLIKE_LAYOUT_BUCKET)
+
+    def test_explicit_story_template_hints_resolve_to_local_templates(self) -> None:
+        cases = [
+            (
+                {
+                    "role": "定义分类",
+                    "brief": "请使用 render_pyramid_layer_model_page 做定义和分层说明。",
+                },
+                "12A_definition_classification_pyramid.md",
+            ),
+            (
+                {
+                    "role": "政策演进",
+                    "brief": "这一页更像 render_policy_impact_page，按阶段演进来写。",
+                },
+                "10B_policy_timeline_impact.md",
+            ),
+            (
+                {
+                    "role": "产业链",
+                    "brief": "请用 render_ref_outdoor_value_chain_grid_page 做价值链分层。",
+                },
+                "07B_value_chain_layer_map.md",
+            ),
+            (
+                {
+                    "role": "市场状态",
+                    "brief": "更接近 render_market_status_page 的单图洞察页。",
+                },
+                "14G_single_chart_insight_rail.md",
+            ),
+        ]
+
+        catalog = paopao_run.load_prompt_catalog()
+        templates = {item["template"] for item in catalog}
+
+        for story, expected in cases:
+            with self.subTest(expected=expected):
+                hinted = paopao_run.explicit_story_template_hint(story)
+                self.assertEqual(hinted, expected)
+                self.assertIn(hinted, templates)
+
+    def test_prompt_catalog_expands_to_eighteen_core_templates(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+
+        self.assertGreaterEqual(len(catalog), 18)
+
+
+if __name__ == "__main__":
+    unittest.main()
