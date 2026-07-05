@@ -83,6 +83,7 @@ LOCAL_WORKFLOW_DESTINATION_RELS = {
 PROMPT_REQUIRED_MARKERS = ["TITLE", "BOTTOM", "Source", "DESIGN"]
 PROMPT_TEMPLATE_RE = re.compile(r"^\s*PROMPT_TEMPLATE\s*:\s*(?P<name>[A-Za-z0-9._-]+\.md)\s*$", re.MULTILINE)
 PROMPT_COMPONENT_VARIANT_RE = re.compile(r"variant\s+`(?P<variant>[^`]+)`", re.IGNORECASE)
+PROMPT_SHARED_COMPONENTS_RE = re.compile(r"^\s*SHARED_COMPONENTS\s*:\s*(?P<value>.+?)\s*$", re.MULTILINE)
 FILL_ORIGIN_RE = re.compile(r"^\s*FILL_ORIGIN\s*:\s*(?P<hash>[a-f0-9]{64})\s*$", re.MULTILINE)
 FILL_ORIGIN_PREFIX = "paopao-fill-prompt-template"
 HTML_ZONE_ATTR = "data-paopao-zone"
@@ -1554,6 +1555,18 @@ def prompt_component_variant(text: str) -> str:
     return match.group("variant").strip() if match else ""
 
 
+def parse_shared_components(text: str) -> list[str]:
+    match = PROMPT_SHARED_COMPONENTS_RE.search(text)
+    if not match:
+        return []
+    values: list[str] = []
+    for raw in re.split(r"[,;，、]\s*", match.group("value")):
+        item = raw.strip().upper()
+        if re.fullmatch(r"C\d{2}", item) and item not in values:
+            values.append(item)
+    return values
+
+
 def native_component_for_prompt(text: str) -> str:
     components = prompt_native_components(text)
     return components[0] if components else "dense_exhibit_mosaic"
@@ -1942,6 +1955,10 @@ PROMPT_ROLE_FAMILY_PREFERENCES = [
         {"two-column": 34, "process-flow": 30, "swimlane": 18, "center-radial": 8},
     ),
     (
+        re.compile(r"框架|主框架|卫星|系统图|框架图|framework|satellite|hub and spoke|hub-spoke|network", re.IGNORECASE),
+        {"complex-argument": 44, "two-column": 18, "process-flow": 12},
+    ),
+    (
         re.compile(r"革命|阶段|跃迁|时间|演化|revolution|phase|timeline", re.IGNORECASE),
         {"timeline": 34, "process-flow": 30, "waterfall": 22, "dashboard": 14},
     ),
@@ -1961,6 +1978,8 @@ PROMPT_TEMPLATE_KEYWORD_BONUSES = [
     (re.compile(r"定义|分类|口径|分层|definition|taxonomy|tier", re.IGNORECASE), "12A_definition_classification_pyramid.md", 30),
     (re.compile(r"产业链|供应链|链路|value chain|supply chain", re.IGNORECASE), "07B_value_chain_layer_map.md", 30),
     (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "16A_pricing_status_table.md", 18),
+    (re.compile(r"左右对比|双栏|对照|前后|a/b|vs\\.?|versus|mirror|比较两种|路径对比", re.IGNORECASE), "01F_dual_column_comparison.md", 120),
+    (re.compile(r"中心框架|卫星|主框架|框架图|framework|satellite|hub and spoke|network", re.IGNORECASE), "19A_center_framework_satellite.md", 150),
 ]
 PROMPT_RENDER_RISK_PENALTY_BY_TEMPLATE = {
     "13D_hub_spoke_ecosystem.md": 120,
@@ -3102,6 +3121,7 @@ def load_prompt_catalog() -> list[dict[str, object]]:
             "native_component_variant_enforced": native_component in VARIANT_AWARE_NATIVE_COMPONENTS,
             "when_to_use": when[:320],
             "data_requires": parse_data_requires(text),
+            "shared_components": parse_shared_components(text),
         }
         entry["visual_archetype"] = prompt_visual_archetype(entry)
         entry["layout_bucket"] = prompt_layout_bucket(entry)
@@ -3432,10 +3452,12 @@ def explicit_story_template_hint(story: dict[str, str]) -> str:
         (("scr_dashboard_thesis_rail", "executive_summary_scr", "07a_executive_summary_scr"), "07A_executive_summary_scr.md"),
         (("archetype_matrix_decision_rail", "strategic_options_quadrant", "06e_strategic_options_quadrant"), "06E_strategic_options_quadrant.md"),
         (("render_market_status_page", "single_chart_insight_rail", "market_status"), "14G_single_chart_insight_rail.md"),
+        (("render_user_reference_02_market_dual_panel_page", "dual_column_comparison", "dual column comparison"), "01F_dual_column_comparison.md"),
         (("kpi_chart_dashboard", "chart_insight_cards", "headline_metrics_with_charts"), "14D_headline_metrics_with_charts.md"),
         (("dashboard_insight_rail", "dashboard insight rail", "right-side insight rail"), "14D_headline_metrics_with_charts.md"),
         (("implementation_agenda_grid", "implementation agenda", "chevron_with_detail_rows", "initiative_rollout_matrix"), "09A_recommendation_roadmap.md"),
         (("evaluation_matrix_summary", "assessment_matrix", "cross_tab_matrix", "comparison_table_with_summary"), "04C_comparison_table_with_summary.md"),
+        (("render_ref_sapiens_growth_indicator_network_page", "center_framework_satellite", "framework satellite"), "19A_center_framework_satellite.md"),
         (("market_bubble_opportunity_map", "bubble opportunity", "growth profit map"), "01E_sensitivity_driver_analysis.md"),
         (("render_policy_impact_page", "maturity_stage_landscape", "stage landscape", "value pool maturity", "stage_evolution"), "10B_policy_timeline_impact.md"),
         (("driver_decomposition_tree", "revenue_decomposition", "cost_driver_decomposition", "driver tree"), "11E_revenue_decomposition.md"),
@@ -3745,6 +3767,7 @@ def select_prompt_plan(task_dir: Path, expected: int, topic: str = "") -> dict[s
                 "layout_signature": candidate.get("layout_signature", ""),
                 "true_layout_signature": true_layout_signature_for_entry(candidate),
                 "native_component": candidate.get("native_component", ""),
+                "shared_components": candidate.get("shared_components", []),
                 "score": candidate_scores.get(str(candidate.get("template", "")), (None, []))[0],
                 "score_reasons": candidate_scores.get(str(candidate.get("template", "")), (None, []))[1],
                 "selection_method": selection_method if rank == 0 else "scored_alternative",
@@ -3805,6 +3828,7 @@ def select_prompt_plan(task_dir: Path, expected: int, topic: str = "") -> dict[s
             "native_component": native_component,
             "native_component_variants": chosen.get("native_component_variants", []),
             "selected_component_variant": component_variant,
+            "shared_components": chosen.get("shared_components", []),
             "complexity_tier": complexity_tier,
             "selection_method": selection_method,
             "score": chosen_score,

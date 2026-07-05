@@ -138,6 +138,20 @@ class PromptStorySelectionTests(unittest.TestCase):
                 },
                 "14G_single_chart_insight_rail.md",
             ),
+            (
+                {
+                    "role": "方案对比",
+                    "brief": "请用 render_user_reference_02_market_dual_panel_page 做左右对比。",
+                },
+                "01F_dual_column_comparison.md",
+            ),
+            (
+                {
+                    "role": "机制框架",
+                    "brief": "更像 render_ref_sapiens_growth_indicator_network_page 的中心框架+卫星说明页。",
+                },
+                "19A_center_framework_satellite.md",
+            ),
         ]
 
         catalog = paopao_run.load_prompt_catalog()
@@ -149,10 +163,131 @@ class PromptStorySelectionTests(unittest.TestCase):
                 self.assertEqual(hinted, expected)
                 self.assertIn(hinted, templates)
 
-    def test_prompt_catalog_expands_to_eighteen_core_templates(self) -> None:
+    def test_prompt_catalog_expands_to_twenty_core_templates(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
 
-        self.assertGreaterEqual(len(catalog), 18)
+        self.assertGreaterEqual(len(catalog), 20)
+
+    def test_compare_story_prefers_dual_column_comparison_over_table_summary(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "方案对比",
+            "brief": "需要把两种进入路径做左右镜像对比，比较认证门槛、利润质量和渠道适配，不要做宽表堆字段。",
+            "title": "高配置行业突破与泛行业铺量并不是同一种打法，前者利润更稳但进入门槛更高",
+            "core_claim": "更应优先聚焦认证门槛清晰、利润质量更高的行业突破路径，而不是泛行业低价铺量。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        dual_score, _ = paopao_run.prompt_candidate_score(
+            by_template["01F_dual_column_comparison.md"],
+            story_text,
+            3,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        table_score, _ = paopao_run.prompt_candidate_score(
+            by_template["04C_comparison_table_with_summary.md"],
+            story_text,
+            3,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(dual_score, table_score)
+
+    def test_framework_story_prefers_center_framework_satellite_over_growth_engines(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "机制框架",
+            "brief": "需要用一个中心框架串联六个关键因素，并在四周补充收益、风险、组织要求和实施约束，不适合做三列支柱页。",
+            "title": "智能化转型的关键不在单点投入，而在于中心能力框架能否带动组织、产品和交付协同",
+            "core_claim": "应把平台能力作为中心框架，再用外围模块解释组织、产品、客户和风险约束。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        framework_score, _ = paopao_run.prompt_candidate_score(
+            by_template["19A_center_framework_satellite.md"],
+            story_text,
+            4,
+            7,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        engines_score, _ = paopao_run.prompt_candidate_score(
+            by_template["05C_three_growth_engines.md"],
+            story_text,
+            4,
+            7,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(framework_score, engines_score)
+
+    def test_new_templates_expose_shared_component_contracts(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+
+        self.assertEqual(
+            by_template["01F_dual_column_comparison.md"]["shared_components"],
+            ["C03", "C06"],
+        )
+        self.assertEqual(
+            by_template["19A_center_framework_satellite.md"]["shared_components"],
+            ["C02", "C04", "C06"],
+        )
 
     def test_value_chain_template_gets_base_component_variant(self) -> None:
         catalog = paopao_run.load_prompt_catalog()

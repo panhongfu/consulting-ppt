@@ -8,6 +8,7 @@
 
 | 文件 | 版式名 | 适用场景 |
 |------|--------|----------|
+| `01F_dual_column_comparison.md` | `dual_column_comparison` | 左右镜像式对比两种路径 / 方案 / 行业 / 状态，并在底部收束优先判断 |
 | `02D_flow_diagram_with_detail_panels.md` | `flow_diagram_with_detail_panels` | 上部讲流程 / 价值链，下部用两个细节面板补竞争格局、规模或战略含义 |
 | `03B_market_driver_rail.md` | `market_driver_rail` | 左侧主证据 + 右侧编号驱动栏，适合市场总览、增长驱动、机会判断 |
 | `04C_comparison_table_with_summary.md` | `comparison_table_with_summary` | 多个竞争者 / 方案做宽表对比，并在下方提炼战略分组结论 |
@@ -26,6 +27,7 @@
 | `14G_single_chart_insight_rail.md` | `single_chart_insight_rail` | 用单主图 + 右侧判断栏 + 底部证据层做单图洞察页 |
 | `14H_dual_chart_synthesis_dashboard.md` | `dual_chart_synthesis_dashboard` | 用两张互补图表 + 综合解读带支撑同一结论 |
 | `16A_pricing_status_table.md` | `pricing_status_table` | 用顶部价格状态卡 + 中部宽表，把定价、折扣、渠道层级或产品分层讲清楚 |
+| `19A_center_framework_satellite.md` | `center_framework_satellite` | 用中心框架 + 外围卫星说明 + 底部判断讲清机制、能力协同或转型操作系统 |
 
 ## 使用提醒
 
