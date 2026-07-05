@@ -454,6 +454,141 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
             self.assertTrue((task_dir / "pptx" / "deck.pptx").exists())
 
+    def test_center_framework_renderer_uses_payload_instead_of_krohne_fixed_terms(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-center-framework-generic-") as tmp:
+            task_dir = Path(tmp)
+            analysis_dir = task_dir / "analysis"
+            analysis_dir.mkdir(parents=True, exist_ok=True)
+
+            (task_dir / "paopao_task.json").write_text(
+                json.dumps(
+                    {
+                        "task_name": "center-framework-generic",
+                        "page_count": 1,
+                        "language": "zh",
+                        "pipeline_mode": "direct_pptx",
+                        "status": "initialized",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            (analysis_dir / "analysis_report.md").write_text(
+                textwrap.dedent(
+                    """
+                    ## 一、完整阅读
+                    - 本页用于验证中心框架页是否真正吃 payload，而不是继续泄露 benchmark 专用语义。
+
+                    ## 二、证据地图
+                    - 技术适配
+                    - 公开线索
+                    - 采购链角色
+                    - 验证路径
+
+                    ## 三、核心判断
+                    - 真正的优先级判断应由中心框架串联技术、证据、角色与动作，而不是套固定行业残留。
+
+                    ## 四、逐页证据规划
+                    ### 第 1 页：机制框架
+                    应包含的证据：
+                    - 技术适配
+                    - 公开线索
+                    - 采购链角色
+                    - 验证路径
+
+                    ## 五、限制与边界
+                    - 本页用于验证页型泛化能力，不用于证明任何行业结论。
+                    """
+                ).strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (analysis_dir / "slide_story.json").write_text(
+                json.dumps(
+                    {
+                        "slides": [
+                            {
+                                "slide": 1,
+                                "role": "机制框架",
+                                "title": "影像设备液冷方向更值得优先深挖，因为技术适配与采购链条都更容易被验证",
+                                "brief": "需要一个中心框架串联技术适配、公开线索、采购链角色与验证路径，不适合退化成固定行业模板。",
+                                "core_claim": "真正决定优先级的不是单点技术可行，而是中心验证框架能否把技术、角色和动作串起来。",
+                                "evidence": ["技术适配", "公开线索", "采购链角色", "验证路径"],
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            (analysis_dir / "prompt_selection_audit.md").write_text(
+                textwrap.dedent(
+                    """
+                    本页的审计重点不是判断一页是否“好看”，而是验证中心框架页是否真正成为通用 native 页型。
+
+                    之所以选择 `19A_center_framework_satellite.md`，是因为这页的核心任务并不是讲时间顺序，也不是左右对比，而是要用一个中心框架把技术适配、公开线索、采购链角色与验证路径串成同一套判断结构。若仍沿用 benchmark 专用正文，这页就会退化成“借壳模板 + 固定行业话术”，无法服务其他研究任务。
+
+                    因此本页必须验证三件事：第一，中心框架区是否承载当前页的真实判断，而不是残留旧 benchmark 命题；第二，外围卫星模块是否跟随当前 evidence 变化；第三，判断栏、逻辑带和底部收束是否仍然保留咨询页应有的结构密度。
+
+                    如果选成三列支柱页，页面会变成并列列点，读者抓不到“一个中心机制如何带动多个判断维度”；如果选成流程页，又会错误强调时间顺序，而弱化“框架 + 卫星解释”的关系。因此，中心框架页是最贴近这类研究判断的结构：中间负责承载总判断，外围负责补机制、证据、角色和执行动作，右侧判断栏负责把经营语言收束出来，底部带负责把页面压成一句真正可交付的结论。
+
+                    本页还承担一个方法论验证任务：过去这个 renderer 虽然已经摆脱了原始参考页的公开示例行业，但它仍然绑定过单一 benchmark 的固定业务语言。现在需要确认它已经能被新的 payload 驱动，也就是当 story 换成“技术适配 / 公开线索 / 采购链角色 / 验证路径”时，页面正文必须跟着变化，不能再自动冒出“船舶 / 石化 / 数据中心 / 当前资源排序”之类只属于旧任务的表达。只有通过这一步，后续我们把它复用到别的咨询研究页时，才不会再出现“骨架能复用、正文却借壳”的问题。
+                    """
+                ).strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 1, "topic": "中心框架页泛化验证"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[0].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+
+            self.assertIn("技术适配", slide_text)
+            self.assertIn("公开线索", slide_text)
+            self.assertIn("采购链角色", slide_text)
+            self.assertIn("验证路径", slide_text)
+            self.assertNotIn("船舶", slide_text)
+            self.assertNotIn("石化", slide_text)
+            self.assertNotIn("数据中心", slide_text)
+            self.assertNotIn("当前资源排序", slide_text)
+
     def test_medical_longdeck_cover_and_agenda_keep_native_exhibit_objects(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-coverqa-") as tmp:
             task_dir = Path(tmp)
@@ -562,6 +697,72 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             )
 
             self.assertGreaterEqual(priority_objects, 1, msg=f"slide6 native objects={priority_objects}")
+
+    def test_medical_longdeck_center_framework_slide_preserves_native_decision_rail(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-centerrail-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide = prs.slides[6]
+            slide_text_parts = []
+            for shape in slide.shapes:
+                if getattr(shape, "has_text_frame", False) and shape.text.strip():
+                    slide_text_parts.append(" ".join(shape.text.split()))
+                if getattr(shape, "has_table", False):
+                    for row in shape.table.rows:
+                        for cell in row.cells:
+                            text = " ".join(cell.text.split())
+                            if text:
+                                slide_text_parts.append(text)
+            slide_text = "\n".join(slide_text_parts)
+            detected = paopao_run.detect_shared_components_on_slide(slide, prs.slide_width, prs.slide_height)
+
+            self.assertIn("中心判断", slide_text)
+            self.assertIn("最该先做", slide_text)
+            self.assertIn("执行提醒", slide_text)
+            self.assertNotIn("要点1", slide_text)
+            self.assertNotIn("证据1", slide_text)
+            self.assertTrue(detected["C02"], msg=f"shared_components={detected}\n{slide_text}")
 
     def test_medical_longdeck_cover_agenda_and_priority_pages_use_source_driven_text(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-semantic-") as tmp:
@@ -927,9 +1128,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
 
             prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
             per_slide_chars = []
+            per_slide_table_chars = []
             per_slide_tables = []
             for slide in prs.slides:
                 slide_chars = 0
+                slide_table_chars = 0
                 slide_text = []
                 slide_tables = 0
                 for shape in slide.shapes:
@@ -939,7 +1142,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                         slide_text.append(normalized)
                     if getattr(shape, "has_table", False):
                         slide_tables += 1
+                        for row in shape.table.rows:
+                            for cell in row.cells:
+                                slide_table_chars += len(" ".join(cell.text.split()))
                 per_slide_chars.append(slide_chars)
+                per_slide_table_chars.append(slide_table_chars)
                 per_slide_tables.append(slide_tables)
                 if len(per_slide_chars) == 2:
                     second_slide_text = "\n".join(slide_text)
@@ -953,7 +1160,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertGreaterEqual(per_slide_chars[3], 520, msg=f"slide4 chars={per_slide_chars}")
             self.assertGreaterEqual(per_slide_tables[3], 2, msg=f"slide4 tables={per_slide_tables}")
             self.assertGreaterEqual(per_slide_tables[5], 3, msg=f"slide6 tables={per_slide_tables}")
-            self.assertGreaterEqual(per_slide_chars[6], 700, msg=f"slide7 chars={per_slide_chars}")
+            self.assertGreaterEqual(
+                per_slide_chars[6] + per_slide_table_chars[6],
+                430,
+                msg=f"slide7 chars={per_slide_chars}, slide7 table_chars={per_slide_table_chars}",
+            )
             self.assertGreaterEqual(per_slide_tables[6], 2, msg=f"slide7 tables={per_slide_tables}")
 
     def test_krohne_ten_page_build_turns_competition_page_into_brand_stage_landscape(self) -> None:

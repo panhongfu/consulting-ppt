@@ -5956,7 +5956,10 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 match = re.search(pattern, packet_text, re.S)
                 if not match:
                     raise RuntimeError(f"Orientation block missing in packet {{packet_path}}")
-                orientations[slide] = json.loads(match.group(1))
+                orientation = json.loads(match.group(1))
+                orientation["selected_native_component"] = str(entry.get("selected_native_component") or "")
+                orientation["selected_component_variant"] = str(entry.get("selected_component_variant") or "")
+                orientations[slide] = orientation
             return manifest, orientations, packets
 
 
@@ -6034,10 +6037,39 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
         def build_component_payload(orientation: dict[str, object]) -> dict[str, object]:
             evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
             claim = fit_text(orientation.get("core_claim_hint") or orientation.get("title") or "核心判断", 120)
+            title_hint = fit_text(orientation.get("title") or claim or "中心框架", 90)
+            brief_hint = fit_text(orientation.get("brief") or claim or "补充说明", 120)
             variant = str(orientation.get("selected_variant") or "").strip() or None
             layout_intent = orientation.get("content_assignment", {{}}).get("layout_intent", {{}}) if isinstance(orientation.get("content_assignment"), dict) else {{}}
             component = str(orientation.get("selected_native_component") or layout_intent.get("native_component") or "").strip()
             metrics = [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)]
+            def clause_head(text: object, limit: int = 20) -> str:
+                raw = re.split(r"[，。；：:]", str(text or ""), maxsplit=1)[0].strip()
+                return fit_text(raw or "中心框架", limit)
+            def framework_tag(text: str, idx: int) -> str:
+                if any(token in text for token in ("技术", "适配", "性能", "工况")):
+                    return "技术验证"
+                if any(token in text for token in ("公开", "证据", "线索", "案例")):
+                    return "证据线索"
+                if any(token in text for token in ("采购", "角色", "组织", "决策")):
+                    return "链路角色"
+                if any(token in text for token in ("验证", "路径", "动作", "阶段")):
+                    return "执行路径"
+                if any(token in text for token in ("风险", "约束", "门槛")):
+                    return "关键约束"
+                return f"维度{{idx}}"
+            def framework_note(text: str, idx: int) -> str:
+                if any(token in text for token in ("技术", "适配", "性能", "工况")):
+                    return fit_text("先确认这一环节是否真的支撑场景适配，而不是停留在概念可行。", 44)
+                if any(token in text for token in ("公开", "证据", "线索", "案例")):
+                    return fit_text("优先补公开案例、方案材料与外部线索，降低验证起步成本。", 44)
+                if any(token in text for token in ("采购", "角色", "组织", "决策")):
+                    return fit_text("把谁提需求、谁选型、谁拍板先串清，后续访谈才不会跑偏。", 44)
+                if any(token in text for token in ("验证", "路径", "动作", "阶段")):
+                    return fit_text("把案头研究、公司地图和访谈动作串成闭环，才能尽快做出判断。", 44)
+                if any(token in text for token in ("风险", "约束", "门槛")):
+                    return fit_text("这类约束决定投入边界，不能只写机会而不写限制。", 44)
+                return fit_text(f"需要补充“{{text}}”这一维度如何支撑中心判断。", 44)
             if component == "scr_dashboard_thesis_rail":
                 priority_items = evidence[:3] or ["优先级判断 1", "优先级判断 2", "优先级判断 3"]
                 return {{
@@ -6129,6 +6161,65 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "rows": rows,
                     "summaries": summaries,
                     "legend": [("强", "filled"), ("中", "half"), ("弱", "empty")],
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_ref_sapiens_growth_indicator_network_page":
+                framework_items = evidence[:4] or ["中心能力", "关键支撑", "组织约束", "执行路径"]
+                logic_steps = [
+                    {{
+                        "code": f"S{{idx}}",
+                        "title": fit_text(item, 12),
+                        "note": fit_text(framework_tag(item, idx), 12),
+                    }}
+                    for idx, item in enumerate(framework_items[:3] or ["关键线索", "支撑逻辑", "执行动作"], start=1)
+                ]
+                satellites = [
+                    {{
+                        "title": fit_text(item, 16),
+                        "subtitle": fit_text(framework_tag(item, idx), 12),
+                        "body": framework_note(item, idx),
+                    }}
+                    for idx, item in enumerate(framework_items[:4], start=1)
+                ]
+                decision_rows = [
+                    ("中心判断", claim),
+                    (
+                        "最该先做",
+                        fit_text(
+                            f"优先把“{{framework_items[0]}}”这一环节验证清楚，再决定是否扩大投入。"
+                            if framework_items else "先验证中心框架最关键的一环，再决定是否扩大投入。",
+                            58,
+                        ),
+                    ),
+                    (
+                        "执行提醒",
+                        fit_text(
+                            "外围模块必须服务中心框架，不要把页面做成互不相连的分散信息卡。",
+                            58,
+                        ),
+                    ),
+                ]
+                return {{
+                    "thesis": claim,
+                    "metrics": metrics,
+                    "evidence_items": [(f"S{{idx}}", fit_text(item, 30)) for idx, item in enumerate(framework_items[:3], start=1)],
+                    "story_cards": [
+                        {{
+                            "title": clause_head(title_hint, 18),
+                            "bullets": [fit_text(brief_hint, 44), fit_text(claim, 44)],
+                        }}
+                    ],
+                    "proof_points": [{{"title": item["title"], "body": item["body"]}} for item in satellites],
+                    "decision_items": decision_rows,
+                    "chart": {{
+                        "logic_steps": logic_steps,
+                        "center_frame": {{
+                            "title": clause_head(title_hint, 22),
+                            "body": fit_text(claim or brief_hint, 86),
+                        }},
+                        "satellites": satellites,
+                    }},
                     "region": main_region(),
                     "variant": variant,
                 }}
@@ -6845,6 +6936,10 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             title = fit_text(orientation.get("title") or "咨询风页面", 90)
             claim = fit_text(orientation.get("core_claim_hint") or title, 120)
             takeaway = claim
+            selected_component = str(orientation.get("selected_native_component") or "").strip()
+            if selected_component in {{"render_ref_sapiens_growth_indicator_network_page"}}:
+                draw_nav(sl, active_index)
+                return
             box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
             draw_nav(sl, active_index)
             line(sl, 0.28, 0.42, 13.02, 0.42, RGBColor(0x37, 0x60, 0x92), 1.0)
@@ -11105,6 +11200,17 @@ def _pptx_shape_region(shape: object, slide_w: int, slide_h: int) -> dict[str, f
 
 
 def _pptx_shape_text(shape: object) -> str:
+    if bool(getattr(shape, "has_table", False)):
+        parts: list[str] = []
+        try:
+            for row in shape.table.rows:
+                for cell in row.cells:
+                    text = re.sub(r"\s+", " ", str(getattr(cell, "text", "") or "")).strip()
+                    if text:
+                        parts.append(text)
+        except Exception:
+            parts = []
+        return " ".join(parts).strip()
     if not getattr(shape, "has_text_frame", False):
         return ""
     return re.sub(r"\s+", " ", str(getattr(shape, "text", "") or "")).strip()
@@ -11181,6 +11287,9 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
                     lower_right_text_count += 1
             if has_table or has_chart:
                 right_rail_tables += 1
+            if has_table and text_len:
+                right_rail_headings += 1
+                right_rail_bodies += 2
             if (
                 region["y"] >= 0.18
                 and (

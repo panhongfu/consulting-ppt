@@ -4875,74 +4875,155 @@ def render_ref_sapiens_org_growth_dashboard_page(sl, *, thesis="", metrics=None,
 
 
 def render_ref_sapiens_growth_indicator_network_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """Source-driven center framework page for application-priority reasoning."""
+    """Generic center-framework page driven by payload instead of benchmark-specific wording."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    chart = chart or {}
+
+    center_frame = chart.get("center_frame", {}) if isinstance(chart, dict) else {}
+    logic_steps = chart.get("logic_steps", []) if isinstance(chart, dict) else []
+    satellites = chart.get("satellites", []) if isinstance(chart, dict) else []
+
+    center_title = fit(str(center_frame.get("title", "") or ""), "section") if isinstance(center_frame, dict) else ""
+    center_body = fit(str(center_frame.get("body", "") or ""), "body") if isinstance(center_frame, dict) else ""
+    if not center_title:
+        first_card = story_cards[0] if story_cards and isinstance(story_cards[0], dict) else {}
+        center_title = fit(str(first_card.get("title", "") or ""), "section") or _ui("Center framework", "中心框架")
+    if not center_body:
+        first_card = story_cards[0] if story_cards and isinstance(story_cards[0], dict) else {}
+        bullets = [str(item).strip() for item in list(first_card.get("bullets", [])) if str(item).strip()]
+        center_body = fit("；".join(bullets[:2]), "body") if bullets else fit(thesis)
+
+    if not logic_steps:
+        logic_steps = []
+        for idx, item in enumerate(evidence_items[:3], start=1):
+            head, body = (list(item) + [""])[:2]
+            logic_steps.append({
+                "code": f"S{idx}",
+                "title": fit(head, "label"),
+                "note": fit(body, "cell"),
+            })
+    else:
+        logic_steps = [
+            {
+                "code": fit(str(item.get("code", "") or f"S{idx}"), "label"),
+                "title": fit(str(item.get("title", "") or f"步骤{idx}"), "label"),
+                "note": fit(str(item.get("note", "") or ""), "cell"),
+            }
+            for idx, item in enumerate(logic_steps[:3], start=1)
+            if isinstance(item, dict)
+        ]
+
+    if not satellites:
+        satellites = []
+        fallback_points = proof_points[:4] or [{"title": head, "body": body} for head, body in evidence_items[:4]]
+        for idx, point in enumerate(fallback_points, start=1):
+            if isinstance(point, dict):
+                title = fit(str(point.get("title", "") or point.get("body", "") or f"维度{idx}"), "section")
+                body = fit(str(point.get("body", "") or point.get("title", "") or "补充关键解释"), "body")
+            else:
+                title = fit(str(point), "section")
+                body = fit(str(point), "body")
+            satellites.append({
+                "title": title or f"维度{idx}",
+                "subtitle": _ui("Key dimension", "关键维度"),
+                "body": body,
+            })
+    else:
+        satellites = [
+            {
+                "title": fit(str(item.get("title", "") or f"维度{idx}"), "section"),
+                "subtitle": fit(str(item.get("subtitle", "") or _ui("Key dimension", "关键维度")), "label"),
+                "body": fit(str(item.get("body", "") or "补充关键解释"), "body"),
+            }
+            for idx, item in enumerate(satellites[:4], start=1)
+            if isinstance(item, dict)
+        ]
+
+    decision_rows = decision_items[:3] or [(_ui("Decision", "判断"), thesis)]
+    evidence_rows = evidence_items[:3] or [(f"S{idx}", point.get("title", "")) for idx, point in enumerate(satellites[:3], start=1)]
+
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
     _one_line(sl, 0.42, 0.88, 12.40, 0.42, fit(thesis), 21.5, C_TEXT, True)
 
     logic_y = 1.42
-    for idx, (label, note) in enumerate([("S1", "已验证方向"), ("S2", "探索方向"), ("S3", "观察方向")]):
+    for idx, item in enumerate(logic_steps[:3]):
         lx = 0.54 + idx * 2.06
         box(sl, lx, logic_y, 1.76, 0.22, fill=C_PANEL, bcolor=C_ACCENT, bw=0.6, rounded=False)
-        _one_line(sl, lx + 0.10, logic_y + 0.02, 0.34, 0.16, label, 8.6, C_PRIMARY, True)
-        _one_line(sl, lx + 0.52, logic_y + 0.02, 1.10, 0.16, note, 8.4, C_TEXT, True)
+        _one_line(sl, lx + 0.10, logic_y + 0.02, 0.34, 0.16, str(item.get("code", f"S{idx + 1}")), 8.6, C_PRIMARY, True)
+        _one_line(sl, lx + 0.52, logic_y + 0.02, 1.10, 0.16, str(item.get("title", "")), 8.2, C_TEXT, True)
 
     center_x, center_y, center_w, center_h = 4.48, 2.58, 3.22, 1.46
     box(sl, center_x, center_y, center_w, center_h, fill=C_PANEL, bcolor=C_PRIMARY, bw=1.4, rounded=True)
-    _one_line(sl, center_x + 0.26, center_y + 0.28, center_w - 0.52, 0.16, "当前资源排序", 15.0, C_TEXT, True, align=PP_ALIGN.CENTER)
+    _one_line(sl, center_x + 0.26, center_y + 0.28, center_w - 0.52, 0.16, center_title, 14.2, C_TEXT, True, align=PP_ALIGN.CENTER)
     txt(
         sl,
         center_x + 0.32,
         center_y + 0.66,
         center_w - 0.64,
         0.46,
-        [[("先做深已验证方向，再给新方向保留试点额度；证据不足的行业暂放观察位。", 8.8, C_TEXT, False)]],
+        [[(center_body, 8.6, C_TEXT, False)]],
         align=PP_ALIGN.CENTER,
         line_spacing=0.92,
         space_after=0,
     )
 
-    satellites = [
-        (1.02, 2.26, 2.28, 1.12, "船舶", "长期重点", "船舶是长期重点，应继续做深。"),
-        (1.10, 4.22, 2.36, 1.16, "石化", "覆盖不足", "石化体量大但访谈覆盖不足，暂不放大。"),
-        (7.92, 2.16, 1.54, 1.18, "数据中心", "探索方向", "数据中心为探索方向，适合小步试点。"),
-        (7.88, 4.10, 1.64, 1.24, "升级条件", "案例 / 白名单", "只有项目案例和更多访谈证据出现，才值得升级优先级。"),
+    satellite_boxes = [
+        (1.02, 2.26, 2.28, 1.12),
+        (1.10, 4.22, 2.36, 1.16),
+        (7.92, 2.16, 1.54, 1.18),
+        (7.88, 4.10, 1.64, 1.24),
     ]
-    for sx, sy, sw, sh, head, sub, body in satellites:
+    for idx, (sx, sy, sw, sh) in enumerate(satellite_boxes, start=1):
+        point = satellites[idx - 1] if idx - 1 < len(satellites) else {
+            "title": f"维度{idx}",
+            "subtitle": _ui("Key dimension", "关键维度"),
+            "body": _ui("Add a source-backed explanation.", "补充与中心框架对应的来源解释。"),
+        }
         box(sl, sx, sy, sw, sh, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
-        _one_line(sl, sx + 0.12, sy + 0.12, sw - 0.24, 0.12, head, 10.4, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, sx + 0.20, sy + 0.36, sw - 0.40, 0.10, sub, 8.2, C_TEXT, True, align=PP_ALIGN.CENTER)
-        txt(sl, sx + 0.14, sy + 0.58, sw - 0.28, sh - 0.66, [[(body, 7.6, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
+        _one_line(sl, sx + 0.12, sy + 0.12, sw - 0.24, 0.12, str(point.get("title", f"维度{idx}")), 10.0, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+        _one_line(sl, sx + 0.20, sy + 0.36, sw - 0.40, 0.10, str(point.get("subtitle", _ui("Key dimension", "关键维度"))), 7.8, C_TEXT, True, align=PP_ALIGN.CENTER)
+        txt(sl, sx + 0.14, sy + 0.58, sw - 0.28, sh - 0.66, [[(str(point.get("body", "")), 7.4, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
         line(sl, center_x + center_w / 2, center_y + center_h / 2, sx + sw / 2, sy + sh / 2, C_PRIMARY, 0.9)
 
-    _decision_column(
+    decision_headers = [_ui("Judgment", "判断"), _ui("Readout", "说明")]
+    decision_table_rows = [
+        [fit(str(head), "label"), fit(str(body), "cell")]
+        for head, body in decision_rows[:3]
+    ]
+    add_table(
         sl,
-        9.82,
+        9.84,
         1.78,
-        2.98,
-        3.90,
-        [
-            ("判断1", "船舶是长期重点，说明公司当前真正点名的突破方向并不多，资源分配应继续聚焦。"),
-            ("判断2", "数据中心为探索方向，值得跟踪，但还不能替代已验证方向的资源优先级。"),
-            ("判断3", "石化体量大但访谈覆盖不足，证据不够时应维持观察位而不是直接升级投入。"),
-        ],
-        _ui("Judgment rail", "判断栏"),
+        2.92,
+        3.94,
+        decision_headers,
+        decision_table_rows,
+        col_widths=[0.92, 2.00],
+        first_col_style=False,
+        alt_fill=C_WHITE,
     )
 
-    evidence_bar(
+    evidence_table_headers = [_ui("Logic flow", "逻辑带"), "S1", "S2", "S3"]
+    evidence_table_values = [fit(str(body), "caption") for _, body in evidence_rows[:3]]
+    while len(evidence_table_values) < 3:
+        evidence_table_values.append(_ui("Add source-backed evidence.", "补充来源支持的证据。"))
+    add_table(
         sl,
         0.52,
-        5.84,
+        5.76,
         9.08,
-        0.40,
-        [("S1", "船舶是长期重点"), ("S2", "数据中心为探索方向"), ("S3", "石化体量大但访谈覆盖不足")],
-        header=_ui("Logic flow", "逻辑带"),
+        0.54,
+        evidence_table_headers,
+        [["Flow", evidence_table_values[0], evidence_table_values[1], evidence_table_values[2]]],
+        col_widths=[1.10, 2.66, 2.66, 2.66],
+        first_col_style=False,
+        alt_fill=C_WHITE,
     )
     box(sl, 0.42, 6.34, 12.36, 0.62, fill=C_PRIMARY, bcolor=C_PRIMARY)
     _one_line(sl, 0.70, 6.56, 1.28, 0.10, "关键启发:", 12, C_WHITE, True)
     _one_line(sl, 2.46, 6.56, 9.20, 0.10, fit(thesis), 10.6, C_WHITE, True)
-    _one_line(sl, 0.42, 7.14, 7.80, 0.10, "来源：KROHNE 专家访谈纪要、应用结构锁定构建包。", 6.0, C_GREY, False)
+    _one_line(sl, 0.42, 7.14, 8.60, 0.10, "来源：锁定构建包与源材料分析。", 6.0, C_GREY, False)
 
 
 def render_ref_sapiens_future_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
