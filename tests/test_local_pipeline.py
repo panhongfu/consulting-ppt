@@ -110,6 +110,7 @@ class LocalPipelineTests(unittest.TestCase):
             "ARCH_NOTE": ROOT / "架构拆解-Codex.md",
             "RESEARCH_NOTE": ROOT / "研究备注-Codex.md",
             "SYSTEM_PROMPT": ROOT / "prompts" / "SYSTEM_PROMPT.md",
+            "FLOW_DETAIL": ROOT / "prompts" / "02D_flow_diagram_with_detail_panels.md",
         }
         forbidden = [
             "manifest / contract / QA",
@@ -123,6 +124,10 @@ class LocalPipelineTests(unittest.TestCase):
             "add bullets here",
             "use relevant data",
             "塞进 bullet",
+            "license/页数额度",
+            "本地 agent 执行生成",
+            "markdown 就自己临场发挥",
+            "证据 bullet",
         ]
         for label, path in docs.items():
             text = path.read_text(encoding="utf-8")
