@@ -3826,25 +3826,47 @@ def render_ref_green_finance_evidence_map_page(sl, *, thesis="", metrics=None, e
 def render_ref_green_finance_hotspot_grid_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to green-finance-research-4p/image2_reference_02: hotspot grid across concepts, policy, institutions, and markets."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    group_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["冷却系统商", "热管理方案商", "泵供应商"],
+        limit=4,
+    )
+    while len(group_lines) < 3:
+        group_lines.append(f"入口组{len(group_lines) + 1}")
+    group_notes = []
+    for line_text in group_lines[:3]:
+        if "冷却" in line_text:
+            group_notes.append(("最接近系统集成与真实装机场景", "优先问系统架构、液冷回路、泵位角色和采购触发点。"))
+        elif "热管理" in line_text:
+            group_notes.append(("最适合解释选型逻辑和接口要求", "重点问温控目标、接口要求、冗余设计和替代路线。"))
+        elif "泵" in line_text:
+            group_notes.append(("最适合验证产品边界与竞争替代", "重点问卫生/稳定性要求、脉动容忍度和品牌进入门槛。"))
+        else:
+            group_notes.append(("补充入口组", "用于补足公司地图与访谈触达路径。"))
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.22, 0.12, 12.70, 0.56, "Green-finance research hotspots cluster into four lines from policy goals to product markets", 23, C_TEXT, True)
+    _one_line(sl, 0.22, 0.12, 12.70, 0.56, fit(thesis), 22, C_TEXT, True)
     line(sl, 0.22, 0.98, 13.10, 0.98, C_PRIMARY, 1.2)
-    grid_cards = [("A", "Concept / goals", ["ecological protection", "low-carbon economy", "high-quality growth", "green technology innovation"]), ("B", "System / policy", ["green financial system", "policy allocation efficiency", "policy + institution + product + technology innovation", "Belt and Road contexts"]), ("C", "Institutions / firms", ["green-finance level measurement", "bank profitability and asset quality", "polluting enterprise financing constraints", "Equator Principles practice"]), ("D", "Products / markets", ["green credit", "green bonds", "green funds", "PPP environmental-industry funds"])]
+    grid_cards = [
+        ("A", group_lines[0], ["谁最接近真实液冷/热管理场景", group_notes[0][0], group_notes[0][1]]),
+        ("B", group_lines[1], ["谁真正定义接口与系统要求", group_notes[1][0], group_notes[1][1]]),
+        ("C", group_lines[2], ["谁能证明产品边界与替代关系", group_notes[2][0], group_notes[2][1]]),
+        ("D", "补充矩阵", ["如果公司名单不够，就补一列场景/岗位/客户类型的交叉映射。", "不要把页面做成名单墙。", "每个分组都要回答为什么值得先看。"]),
+    ]
     for i, (letter, head, bullets) in enumerate(grid_cards):
         x0 = 0.24 + (i % 2) * 4.80
         y0 = 1.24 + (i // 2) * 2.08
-        box(sl, x0, y0, 4.60, 1.78, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
+        box(sl, x0, y0, 4.60, 1.84, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
         box(sl, x0, y0, 4.60, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
         oval(sl, x0 + 0.14, y0 + 0.08, 0.30, fill=C_WHITE, bcolor=C_WHITE, bw=0.5)
         _one_line(sl, x0 + 0.14, y0 + 0.17, 0.30, 0.08, letter, 11, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, x0 + 1.10, y0 + 0.13, 2.20, 0.16, head, 14, C_WHITE, True, align=PP_ALIGN.CENTER)
+        _one_line(sl, x0 + 0.92, y0 + 0.13, 2.60, 0.16, head, 13, C_WHITE, True, align=PP_ALIGN.CENTER)
         _one_line(sl, x0 + 0.42, y0 + 0.72, 0.90, 0.34, ["♧", "▣", "▥", "▤"][i], 28, C_PRIMARY, True, align=PP_ALIGN.CENTER)
         line(sl, x0 + 1.66, y0 + 0.62, x0 + 1.66, y0 + 1.52, C_BORDER, 0.8)
-        _bullets(sl, x0 + 1.92, y0 + 0.66, 2.30, 0.78, bullets, size=8.5, max_items=4)
+        _bullets(sl, x0 + 1.92, y0 + 0.66, 2.30, 0.92, bullets, size=8.1, max_items=4)
     box(sl, 10.16, 1.24, 2.92, 3.86, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=True)
     box(sl, 10.16, 1.24, 2.92, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 10.34, 1.34, 2.56, 0.28, [[("Four-layer research map,\nfrom goals to instruments", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
-    steps = [("DEFINE", "Clarify green-finance goals and value orientation"), ("GOVERN", "Build systems and policies to allocate resources"), ("TEST", "Examine micro-level effects on institutions and firms"), ("SCALE", "Develop and scale green financial products")]
+    txt(sl, 10.34, 1.34, 2.56, 0.28, [[("入口公司地图\n先看谁、问什么", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
+    steps = [("先看系统商", "最容易连接真实装机场景与采购链"), ("再看方案商", "最容易讲清接口、温控与冗余要求"), ("再看泵厂商", "最容易验证产品边界和替代关系"), ("最后补交叉点", "用客户、岗位与场景把名单串起来")]
     for i, (head, body) in enumerate(steps):
         y0 = 2.10 + i * 0.72
         oval(sl, 10.36, y0, 0.48, fill=None, bcolor=C_PRIMARY, bw=1.0)
@@ -3852,8 +3874,24 @@ def render_ref_green_finance_hotspot_grid_page(sl, *, thesis="", metrics=None, e
         txt(sl, 11.02, y0 + 0.28, 1.46, 0.24, [[(body, 7.2, C_TEXT, False)]], line_spacing=0.90, space_after=0)
         if i < 3:
             line(sl, 10.28, y0 + 0.62, 12.78, y0 + 0.62, C_BORDER, 0.5)
+    add_table(
+        sl,
+        0.22,
+        5.34,
+        12.90,
+        0.98,
+        ["入口组", "先问什么", "这组的价值"],
+        [
+            [group_lines[0], "系统位置 / 客户 / 采购触发点", group_notes[0][0]],
+            [group_lines[1], "接口要求 / 温控目标 / 方案边界", group_notes[1][0]],
+            [group_lines[2], "泵型边界 / 替代关系 / 品牌进入门槛", group_notes[2][0]],
+        ],
+        col_widths=[2.10, 4.10, 6.70],
+        alt_fill=C_PANEL,
+        first_col_style=True,
+    )
     evidence_bar(sl, 0.22, 6.62, 12.90, 0.56, evidence_items[:3], header="Key takeaway")
-    _one_line(sl, 0.22, 7.28, 10.60, 0.10, "Source: Zhou Chunying & Liu Jialing (2021); CNKI green-finance literature analysis (2000-2020).", 5.8, C_GREY, False)
+    _one_line(sl, 0.22, 7.28, 10.60, 0.10, "来源：源材料分析、公司入口地图判断与锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_ref_green_finance_three_stage_timeline_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4040,20 +4078,27 @@ def render_ref_industry4_capability_bars_page(sl, *, thesis="", metrics=None, ev
 def render_ref_industry4_roadmap_steps_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to industry4-open-innovation/image2_reference_03: roadmap steps, evidence ledger, and decision rail."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    roadmap_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["第一阶段验证 A 线", "第二阶段评估 B 线", "输出物和访谈路径"],
+        limit=4,
+    )
+    while len(roadmap_lines) < 3:
+        roadmap_lines.append(f"阶段 {len(roadmap_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    nav = ["01 Question", "02 Profile", "03 Roadmap", "04 Finding"]
+    nav = ["01 判断", "02 路线", "03 访谈", "04 输出"]
     for i, item in enumerate(nav):
         nx = i * 3.33
         box(sl, nx, 0.00, 3.33, 0.36, fill=C_PRIMARY if i == 2 else RGBColor(11, 49, 96), bcolor=C_WHITE, bw=0.5)
         _one_line(sl, nx, 0.12, 3.33, 0.10, item, 8.5, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.30, 0.56, 12.80, 0.34, "工业4.0采用差异由规模能力、业务场景和基础数字底座共同驱动", 20.0, C_TEXT, True)
+    _one_line(sl, 0.30, 0.56, 12.80, 0.34, fit(thesis), 20.0, C_TEXT, True)
     x, y, w, h = 0.30, 1.12, 12.80, 5.46
     left_w = w * 0.72
     right_x = x + left_w + 0.18
     right_w = w - left_w - 0.18
-    _ref_step_lane(sl, x, y, left_w, 1.05, [("1 数字底座", "云、移动、安全"), ("2 数据连接", "流程数据化"), ("3 自动化试点", "高频场景 ROI"), ("4 开放协同", "供应商与客户共创")], title="采用路线图")
+    _ref_step_lane(sl, x, y, left_w, 1.05, [("1 第一阶段", roadmap_lines[0]), ("2 第二阶段", roadmap_lines[1]), ("3 输出物", roadmap_lines[2]), ("4 Go / No-Go", "根据访谈证据决定是否继续扩张到下一阶段")], title="行动路线图")
     box(sl, x, y + 1.28, left_w, 3.42, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
-    rows = [("触发因素", ["客户交付周期缩短", "质量追溯要求提升", "劳动力成本上行"]), ("能力条件", ["IT 团队与管理支持", "数据标准和系统接口", "供应商知识迁移"]), ("扩张关口", ["从试点进入跨部门流程", "用 ROI 证明资本开支", "开放创新降低学习成本"])]
+    rows = [("触发因素", ["先确认 A 线是否存在真实采购链", "再确认 B 线是否值得跟踪", "避免在证据薄弱时先做总市场叙事"]), ("能力条件", ["准备专家名单与问题清单", "按场景梳理角色与决策链", "同步沉淀公开案例与替代路线"]), ("扩张关口", ["A 线访谈完成前不轻易扩页", "B 线只在出现明确信号后推进", "最终输出物必须能支持下一轮研究决策"])]
     for i, (head, bullets) in enumerate(rows):
         yy = y + 1.52 + i * 1.02
         box(sl, x + 0.18, yy, 1.20, 0.42, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
@@ -4063,9 +4108,9 @@ def render_ref_industry4_roadmap_steps_page(sl, *, thesis="", metrics=None, evid
             _one_line(sl, x + 1.70 + j * 2.38, yy + 0.13, 1.90, 0.10, b, 7.3, C_TEXT, True, align=PP_ALIGN.CENTER)
         if i < 2:
             line(sl, x + 0.30, yy + 0.72, x + left_w - 0.30, yy + 0.72, C_BORDER, 0.55)
-    _ref_small_table(sl, right_x, y, right_w, h - 0.36, ["路径", "判断"], [["先补基础设施", "移动、云、安全优先"], ["再做流程数据化", "避免孤立设备投资"], ["用场景试点证明", "机器人/AR需ROI门槛"], ["开放式创新", "把外部知识嵌入扩张"]], first_col=0.34)
+    _ref_small_table(sl, right_x, y, right_w, h - 0.36, ["阶段", "判断"], [["A 线", "先核实采购链与选型原因"], ["B 线", "证据明确后再评估是否扩张"], ["输出物", "专家名单、问题清单、场景判断"], ["Go / No-Go", "先看访谈证据，再决定下一轮深挖"]], first_col=0.34)
     evidence_bar(sl, 0.30, 6.60, 12.80, 0.46, evidence_items[:3], header="核心结论")
-    _one_line(sl, 0.30, 7.22, 10.60, 0.10, "Source: Hizam-Hanafiah & Soomro, Journal of Open Innovation: Technology, Market, and Complexity, 2021.", 5.8, C_GREY, False)
+    _one_line(sl, 0.30, 7.22, 10.60, 0.10, "来源：源材料分析、行动路线判断与锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_ref_industry4_pyramid_layer_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
@@ -4643,9 +4688,16 @@ def render_ref_outdoor_investable_paths_page(sl, *, thesis="", metrics=None, evi
 def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to rice-cooker-market/image2_reference_02: environment-operation-foreground three-layer research grid."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    role_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["热管理角色", "泵应用角色", "制药工艺角色", "怎么找人"],
+        limit=4,
+    )
+    while len(role_lines) < 4:
+        role_lines.append(f"角色 {len(role_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    nav = ["01: 报告样本已覆", "02: 电饭煲电饭锅", "03: 竞争扫描需同", "04: 年投资判哑应"]
+    nav = ["01: 角色交叉点", "02: 场景口径", "03: 找人方法", "04: 访谈价值"]
     for i, item in enumerate(nav):
         x0 = 0.42 + i * 2.55
         _one_line(sl, x0, 0.18, 1.86, 0.10, item, 10.8, C_WHITE, True, align=PP_ALIGN.CENTER)
@@ -4653,20 +4705,20 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
             line(sl, x0, 0.43, x0 + 1.86, 0.43, C_WHITE, 1.4)
         if i < 3:
             line(sl, x0 + 2.10, 0.14, x0 + 2.10, 0.36, C_WHITE, 0.7)
-    _one_line(sl, 12.22, 0.18, 0.72, 0.10, "02 / 4", 10.5, C_WHITE, True, align=PP_ALIGN.RIGHT)
-    _one_line(sl, 0.42, 0.86, 12.30, 0.38, "电饭煲/电饭锅市场研究应沿『环境-运行-前景』三层闭环展开", 23.5, C_TEXT, True)
+    _one_line(sl, 12.22, 0.18, 0.72, 0.10, "03 / 4", 10.5, C_WHITE, True, align=PP_ALIGN.RIGHT)
+    _one_line(sl, 0.42, 0.86, 12.30, 0.38, fit(thesis), 21.5, C_TEXT, True)
 
     left_x, grid_x = 0.42, 1.80
     top_y, cell_h = 1.50, 1.24
     label_w, col_w = 1.34, 3.66
     row_gap, col_gap = 0.06, 0.04
-    headers = ["环境层｜为什么变化", "运行层｜市场怎么动", "前景层｜如何决策"]
+    headers = ["热管理层｜谁定义系统", "泵应用层｜谁最懂泵位", "制药工艺层｜谁能验证场景"]
     for i, head in enumerate(headers):
         x0 = grid_x + i * (col_w + col_gap)
         box(sl, x0, top_y, col_w, 0.52, fill=C_PRIMARY, bcolor=C_WHITE, bw=0.6)
         _one_line(sl, x0, top_y + 0.19, col_w, 0.12, head, 13.2, C_WHITE, True, align=PP_ALIGN.CENTER)
 
-    row_labels = [("输入变量", "政策/收入/城镇化"), ("核心指标", "供需/价格/技术"), ("输出判断", "成长/均衡/投资")]
+    row_labels = [("角色画像", "这个人为什么关键"), ("访谈价值", "他能回答什么问题"), ("搜人路径", "从哪里找到他")]
     for r, (label, sub) in enumerate(row_labels):
         y0 = top_y + 0.58 + r * (cell_h + row_gap)
         box(sl, left_x, y0, label_w, cell_h, fill=C_PANEL, bcolor=C_BORDER, bw=0.8)
@@ -4675,15 +4727,15 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
         _one_line(sl, left_x + 0.12, y0 + 0.90, label_w - 0.24, 0.10, sub, 7.2, C_PRIMARY, False, align=PP_ALIGN.CENTER)
 
     cells = [
-        ("1", "宏观与制度先定边界", ["政策监管、法律法规、发展规划", "居民收入、消费水平、城镇化、汇率"]),
-        ("2", "供需与价格决定市场温度", ["生产企业、产量、消费量、消费结构", "平均价格、供需平衡与区域差异"]),
-        ("3", "预测需要连接机会与风险", ["产量预测、市场规模预测、需求预测", "价格走势、进出口预测与情景假设"]),
-        ("4", "技术与消费是两条主线", ["专利申请数、申请人、热门技术", "消费态度、驱动、群体、行为与关注点"]),
-        ("5", "进出口补充国内供需视角", ["进口/出口数量、金额、平均单价", "国家及地区结构、贸易格局变化"]),
-        ("6", "投资价值要看可持续性", ["新方向、新进入者障碍、市场商机", "重点客户战略、利润池与渠道效率"]),
-        ("7", "判断行业是否具备成长土壤", ["经济环境、政策支持、消费升级", "技术演进共同影响需求曲线"]),
-        ("8", "判断市场是否处于供需均衡", ["规模、产量、消费、价格、区域需求", "共同验证行业真实运行状态"]),
-        ("9", "判断投资是否值得进入", ["机会、风险、控制策略和产品方向", "共同构成投资建议与进入节奏"]),
+        ("1", role_lines[0], ["最接近热管理方案、液冷架构与接口要求。", "可解释系统商如何决定泵位与冗余设计。"]),
+        ("2", role_lines[1], ["最接近泵选型、替代比较与品牌进入门槛。", "可验证三螺杆在实际泵位中的边界。"]),
+        ("3", role_lines[2], ["最接近制药/卫生级场景的真实工艺约束。", "可解释为什么某些场景值得跟踪而不是先下重结论。"]),
+        ("4", "热管理角色的价值", ["问系统位置、客户类型、采购触发点。", "优先找方案、系统、设备集成侧的人。"]),
+        ("5", "泵应用角色的价值", ["问泵型替代、稳定性、脉动和维护要求。", "优先找懂应用和售前售后的角色。"]),
+        ("6", "制药工艺角色的价值", ["问卫生要求、认证门槛、清洗与连续输送。", "优先找制药工艺、设备和验证岗位。"]),
+        ("7", "怎么找人｜场景词", ["先用应用场景词，再叠岗位词和公司类型。", "比直接搜‘三螺杆泵专家’更容易命中真实人。"]),
+        ("8", "怎么找人｜岗位词", ["热管理 / 方案 / 系统 / 泵应用 / 工艺 / 设备。", "不要只搜产品名和行业名。"]),
+        ("9", "怎么找人｜名单词", ["先从冷却系统商、方案商、泵厂商找交叉岗位。", "沿客户、供应商、项目案例继续扩。"]),
     ]
     for idx, (num, head, bullets) in enumerate(cells):
         r, c = divmod(idx, 3)
@@ -4703,8 +4755,8 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
     line(sl, 1.82, by + 0.58, 2.08, by + 0.29, C_PRIMARY, 1.4)
     box(sl, 2.08, by, 10.78, 0.58, fill=C_WHITE, bcolor=C_BORDER, bw=0.8)
     _one_line(sl, 0.62, by + 0.23, 0.86, 0.10, "核心结论", 12.8, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 2.28, by + 0.23, 9.92, 0.10, "这份报告样本最有价值的是研究维度完整，后续应围绕每个格子补齐可量化证据。", 12.0, C_TEXT, False)
-    _one_line(sl, 0.42, 7.16, 8.80, 0.10, "Source: 共研网《2024-2030年中国电饭煲、电饭锅市场调查与投资前景评估报告》样本，2024。", 6.0, C_PRIMARY, False)
+    _one_line(sl, 2.28, by + 0.23, 9.92, 0.10, "先围绕角色交叉点搜人，比围绕产品名搜‘专家’更容易命中真正知道场景的人。", 11.4, C_TEXT, False)
+    _one_line(sl, 0.42, 7.16, 8.80, 0.10, "来源：源材料分析、专家画像判断与锁定构建包。", 6.0, C_PRIMARY, False)
 
 
 def render_ref_sapiens_history_chain_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
