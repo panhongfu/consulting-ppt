@@ -22,6 +22,90 @@ spec.loader.exec_module(paopao_run)
 
 
 class PromptPlanEvidenceTests(unittest.TestCase):
+    def _materialize_krohne_ten_page_fixture(self, task_dir: Path) -> None:
+        fixture_root = ROOT / "test_cases" / "krohne_expert_interview" / "longdeck_10p"
+        analysis_dir = task_dir / "analysis"
+        analysis_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fixture_root / "analysis" / "slide_story.json", analysis_dir / "slide_story.json")
+        shutil.copy2(fixture_root / "analysis" / "analysis_report.md", analysis_dir / "analysis_report.md")
+        shutil.copy2(fixture_root / "analysis" / "prompt_selection_audit.md", analysis_dir / "prompt_selection_audit.md")
+        (task_dir / "paopao_task.json").write_text(
+            json.dumps(
+                {
+                    "task_name": "krohne-10p-temp",
+                    "page_count": 10,
+                    "language": "zh",
+                    "pipeline_mode": "direct_pptx",
+                    "status": "initialized",
+                    "source_files": ["source/科隆(KROHNE)电磁流量计专家访谈纪要.docx"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    def test_prepare_direct_build_packets_for_krohne_ten_page_fixture(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-packets-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+            self.assertEqual(plan_result, 0)
+
+            plan = json.loads((task_dir / "analysis" / "prompt_selection_plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(plan["slides"]), 10)
+            self.assertEqual(plan["slides"][7]["selected_template"], "14G_single_chart_insight_rail.md")
+            self.assertEqual(plan["slides"][8]["selected_template"], "05B_landscape_zone_grid.md")
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+            self.assertEqual(packet_result, 0)
+
+            manifest = json.loads((task_dir / "qa" / "direct_build_prompt_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["expected_pages"], 10)
+            self.assertEqual(len(manifest["slides"]), 10)
+            self.assertEqual(manifest["slides"][7]["selected_template"], "14G_single_chart_insight_rail.md")
+            self.assertEqual(manifest["slides"][8]["selected_template"], "05B_landscape_zone_grid.md")
+
+    def test_scaffold_direct_build_script_for_krohne_ten_page_fixture(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-scaffold-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            script = (task_dir / "build_deck.py").read_text(encoding="utf-8")
+            self.assertIn("def slide_10(", script)
+            self.assertIn("direct_build_packet_10.md", script)
+            self.assertIn("render_user_reference_04_landscape_zones_page(", script)
+
     def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
 
