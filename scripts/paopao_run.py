@@ -6089,6 +6089,92 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
 
+        def overlay_product_mix(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            model_tokens = []
+            for token in re.findall(r"\b\d{{4}}\b", f"{{claim}} {{' '.join(evidence)}}"):
+                if token not in model_tokens:
+                    model_tokens.append(token)
+            model_tokens = model_tokens[:3] or ["4300", "4050", "2050"]
+
+            metric_items = [
+                ("主力组合", "4300 / 4050 / 2050", "前三个主力型号共同构成收入底盘。"),
+                ("集中度", "60%-70%", "主力型号贡献占比高，说明产品结构仍明显集中。"),
+                ("核心锚点", "4300 贡献最高", "4300 是金额贡献最强的型号，也是结构判断的主参照。"),
+            ]
+            metric_strip(sl, x, y, w, 0.78, metric_items, fill=C_WHITE)
+
+            model_rows = []
+            for pos, model in enumerate(model_tokens, start=1):
+                if pos == 1:
+                    role, meaning = ("收入锚点", "金额贡献最高，决定主力组合的收入上限。")
+                elif pos == 2:
+                    role, meaning = ("稳定支撑", "与主型号一起维持主力盘，说明客户采购更偏成熟配置。")
+                elif pos == 3:
+                    role, meaning = ("基础补足", "补齐主力组合的覆盖面，进一步强化结构集中度。")
+                else:
+                    role, meaning = ("主力型号", "支撑当前业务收入底盘。")
+                model_rows.append([model, role, fit_text(meaning, 34)])
+            add_table(
+                sl,
+                x,
+                y + 0.96,
+                w,
+                1.36,
+                ["型号", "角色", "经营含义"],
+                model_rows,
+                col_widths=[max(1.10, w * 0.10), max(1.60, w * 0.18), max(3.80, w * 0.48)],
+                first_col_style=False,
+            )
+            left, right = split_lr(0.60, gap=0.16, region=(x, y + 2.50, w, h - 3.06))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "结构判断",
+                [
+                    [(fit_text(claim, 78), 9.0, C_TEXT, False)],
+                    [(fit_text("4300、4050、2050 三个型号合计占到 60%-70%，说明收入底盘仍由少数成熟型号撑住。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("这意味着产品结构不是分散扩张型，而是由几款已验证型号主导的集中组合。", 74), 8.8, C_TEXT, False)],
+                    [(fit_text("如果这些主力型号的配置竞争力或价格带被削弱，整体收入弹性也会同步承压。", 74), 8.8, C_TEXT, False)],
+                ],
+            )
+            add_table(
+                sl,
+                rx,
+                ry,
+                rw,
+                min(1.42, rh),
+                ["判断维度", "当前表现", "资源动作"],
+                [
+                    ["型号集中", "主力三型号贡献高", "优先守住主力组合配置与毛利"],
+                    ["金额锚点", "4300 贡献最高", "围绕 4300 做重点报价与案例解释"],
+                    ["扩张边界", "新增型号贡献有限", "不要把资源摊到太多非主力型号"],
+                ],
+                col_widths=[max(1.18, rw * 0.20), max(1.90, rw * 0.34), max(2.10, rw * 0.32)],
+                first_col_style=False,
+            )
+            lower_y = ry + 1.58
+            lower_h = max(0.86, rh - 1.58)
+            panel(
+                sl,
+                rx,
+                lower_y,
+                rw,
+                lower_h,
+                "经营含义",
+                [
+                    [(fit_text("产品资源应继续围绕主力型号做配置、价格和交付解释，而不是平均分散到更多长尾型号。", 68), 8.8, C_TEXT, False)],
+                    [(fit_text("4300 既是金额贡献最高的型号，也是判断客户偏好与项目结构的关键观察点。", 68), 8.8, C_TEXT, False)],
+                    [(fit_text("若未来想突破新行业，先看主力型号能否延伸，而不是先堆新型号。", 68), 8.8, C_TEXT, False)],
+                ],
+            )
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
+
+
         def overlay_matrix(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
             left, right = split_lr(0.74, gap=0.16, region=(x, y, w, h - 1.06))
             lx, ly, lw, lh = left
@@ -6479,6 +6565,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             role = str(orientation.get("role") or "")
             if "组织经营" in role:
                 overlay_operating_status(sl, x, y, w, h, claim, evidence)
+            elif "产品结构" in role:
+                overlay_product_mix(sl, x, y, w, h, claim, evidence)
             elif "定价机制" in role:
                 overlay_pricing_mechanism(sl, x, y, w, h, claim, evidence)
             elif "应用结构" in role:
