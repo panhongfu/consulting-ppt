@@ -7598,6 +7598,7 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 return
             if selected_component in {{
                 "render_market_status_page",
+                "render_ref_coffee_penetration_dashboard_page",
             }}:
                 draw_nav(sl, active_index)
                 return

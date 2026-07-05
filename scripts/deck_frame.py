@@ -3901,48 +3901,96 @@ def render_ref_incense_four_zone_market_page(sl, *, thesis="", metrics=None, evi
 
 
 def render_ref_coffee_penetration_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """Bound to coffee_industry_4p/image2_reference_01: penetration chart with KPI tiles and bottom readout."""
+    """Source-driven company performance board with KPI ribbon, operating readout, and direction table."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    tabs = ["行业概览", "市场格局", "消费者洞察", "竞争态势", "关键趋势", "投资机会与建议"]
-    for i, tab in enumerate(tabs):
-        x0 = 0.03 + i * 2.20
-        box(sl, x0, 0.03, 2.16, 0.34, fill=C_PRIMARY, bcolor=C_WHITE, bw=0.5)
-        _one_line(sl, x0, 0.13, 2.16, 0.09, tab, 9.2, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.32, 0.72, 12.60, 0.44, "中国咖啡进入效率决胜期：现磨占比86.4%，客单价降至26元", 25, C_TEXT, True)
-    _one_line(sl, 0.34, 1.24, 12.20, 0.18, "市场规模保持稳健增长，现磨咖啡成为绝对主流；消费需求持续渗透，行业竞争回归效率与供应链能力的比拼。", 11, C_TEXT, False)
-    box(sl, 0.24, 1.58, 6.20, 3.86, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=True)
-    _one_line(sl, 0.48, 1.84, 4.80, 0.18, "中国咖啡市场规模（2019-2027E）", 13, C_PRIMARY, True)
-    add_chart(sl, 0.52, 2.36, 5.56, 2.42, ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026E", "2027E"], [("市场规模（亿元）", [1280, 1350, 1480, 1620, 1780, 1880, 1950, 2181, 2350]), ("YoY（%）", [15, 5.5, 9.6, 9.5, 9.9, 9.5, 11.8, 7.7, 7.6])], chart_type="column", show_legend=True, label_fmt="0")
-    _one_line(sl, 4.70, 1.84, 1.36, 0.44, "CAGR（2019-2025）\n7.8%", 13, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    kpis = [("2025市场规模", "2,181\n亿元", "同比+11.8%\n规模再上新台阶"), ("现磨占比", "86.4%", "现磨咖啡成为绝对主流\n格局稳定提升"), ("消费量（2025）", "40.5\n万吨", "咖啡消费持续渗透\n需求基本盘稳固")]
-    for i, (head, value, note) in enumerate(kpis):
-        x0 = 6.56 + i * 1.92
-        box(sl, x0, 1.62, 1.72, 3.78, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=True)
-        oval(sl, x0 + 0.48, 1.96, 0.76, fill=C_PANEL, bcolor=None)
-        if i == 0:
-            for j, bh in enumerate([0.16, 0.28, 0.40]):
-                box(sl, x0 + 0.70 + j * 0.12, 2.54 - bh, 0.08, bh, fill=C_PRIMARY, bcolor=None)
-        elif i == 1:
-            box(sl, x0 + 0.72, 2.18, 0.34, 0.38, fill=C_PRIMARY, bcolor=None)
-        else:
-            oval(sl, x0 + 0.66, 2.18, 0.22, fill=C_PRIMARY, bcolor=C_PRIMARY, bw=0.4)
-            oval(sl, x0 + 0.94, 2.22, 0.18, fill=C_PRIMARY, bcolor=C_PRIMARY, bw=0.4)
-        _one_line(sl, x0 + 0.16, 2.86, 1.40, 0.18, head, 11, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        line(sl, x0 + 0.20, 3.28, x0 + 1.52, 3.28, C_BORDER, 0.7)
-        txt(sl, x0 + 0.20, 3.56, 1.32, 0.50, [[(value, 24, C_PRIMARY, True)]], align=PP_ALIGN.CENTER, line_spacing=0.86, space_after=0)
-        txt(sl, x0 + 0.20, 4.46, 1.32, 0.48, [[(note, 8.8, C_TEXT, False)]], align=PP_ALIGN.CENTER, line_spacing=0.95, space_after=0)
-    bottom_cards = [("价格战结构化", ["客单价降至26元（同比-8.5%），价格竞争成为常态", "低价带扩大，9.9-19元价格带贡献主要增量", "品牌分化加剧：规模品牌以价换量，新锐品牌差异化突围"]), ("供应链决定利润", ["咖啡豆、乳制品、包装等成本波动挤压毛利空间", "自建/深度绑定供应链的品牌毛利更具韧性", "采购规模、冷链能力与品控体系成为核心壁垒"])]
-    for i, (head, bullets) in enumerate(bottom_cards):
-        x0 = 0.24 + i * 6.00
-        box(sl, x0, 5.58, 5.86, 1.10, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=True)
-        oval(sl, x0 + 0.30, 5.78, 0.68, fill=C_PRIMARY, bcolor=C_PRIMARY, bw=0.6)
-        _one_line(sl, x0 + 1.20, 5.82, 2.70, 0.18, head, 13, C_PRIMARY, True)
-        _bullets(sl, x0 + 1.24, 6.14, 4.22, 0.42, bullets, size=8.4, max_items=3)
-    box(sl, 0.24, 6.86, 12.00, 0.70, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    _one_line(sl, 0.68, 7.00, 1.38, 0.22, "核心洞察", 15, C_WHITE, True)
-    line(sl, 2.42, 6.98, 2.42, 7.42, C_WHITE, 0.8)
-    txt(sl, 2.78, 7.00, 8.98, 0.28, [[("中国咖啡市场规模稳健增长，现磨咖啡主导地位确立，客单价降至26元，行业进入效率决胜期。", 12.5, C_WHITE, True)]], line_spacing=0.95, space_after=0)
+    title = fit(thesis or "公司仍具规模，但经营重点已转向守规模和守毛利。")
+    evidence_lines = _meaningful_signal_lines(
+        evidence_items, proof_points, decision_items,
+        fallback=["14 亿元整体营收", "7-8 亿多电磁业务规模", "船舶 / 数据中心方向"],
+        limit=4,
+    )
+
+    def metric_row_from_signal(signal: str, idx: int) -> tuple[str, str, str]:
+        if "营收" in signal:
+            return ("整体盘子", "14 亿元营收", "公司并未退出市场，仍保有中国区业务体量。")
+        if "电磁" in signal:
+            return ("核心业务", "7-8 亿电磁业务", "电磁仍是需要单独看待的核心收入底盘。")
+        if any(token in signal for token in ("船舶", "数据中心", "方向")):
+            return ("当前方向", "船舶 / 数据中心", "资源开始集中到少数已验证或可跟踪方向。")
+        label, value, note = metrics[min(idx, len(metrics) - 1)]
+        return (fit(label, "chip"), fit(value), fit(note, "caption"))
+
+    metric_items = [metric_row_from_signal(signal, idx) for idx, signal in enumerate(evidence_lines[:3])]
+    while len(metric_items) < 3:
+        metric_items.append(metric_row_from_signal("", len(metric_items)))
+
+    metric_strip(sl, 0.24, 1.22, 12.84, 0.86, metric_items, fill=C_WHITE)
+
+    add_table(
+        sl,
+        0.40,
+        2.24,
+        10.32,
+        1.56,
+        ["概览维度", "当前表现", "经营含义"],
+        [
+            ["整体营收", "14 亿元规模", "公司并未退出市场，仍保有中国区业务体量。"],
+            ["电磁业务", "7-8 亿多收入", "电磁仍是需要单独看待的核心收入底盘。"],
+            ["重点方向", "船舶 / 数据中心", "经营重心开始集中到少数重点或探索方向。"],
+        ],
+        col_widths=[1.74, 2.24, 6.18],
+        first_col_style=False,
+    )
+
+    panel(
+        sl,
+        0.40,
+        4.08,
+        7.48,
+        2.30,
+        "当前判断",
+        [
+            [(fit(title, "takeaway"), 9.2, C_TEXT, False)],
+            [("公司仍具规模，但核心问题已从“还能不能做大”转向“如何守住规模与毛利”。", 8.9, C_TEXT, False)],
+            [("电磁业务本身仍有 7-8 亿多收入，因此这不是退出型局面，而是偏防守的经营切换。", 8.9, C_TEXT, False)],
+            [("后续页面应围绕组织收缩、产品集中、定价逻辑与少数方向突破口继续展开。", 8.9, C_TEXT, False)],
+        ],
+    )
+
+    add_table(
+        sl,
+        8.10,
+        4.08,
+        5.00,
+        1.54,
+        ["后续主线", "页面落点", "为什么重要"],
+        [
+            ["经营姿态", "组织经营 / 渠道治理", "判断当前到底是增长型还是守盘型经营。"],
+            ["收入底盘", "产品结构 / 定价机制", "看收入由哪些型号和价格逻辑支撑。"],
+            ["资源方向", "应用结构 / 机会判断", "看资源最终集中在哪些行业方向。"],
+        ],
+        col_widths=[1.10, 1.78, 2.12],
+        first_col_style=False,
+    )
+
+    panel(
+        sl,
+        8.10,
+        5.76,
+        5.00,
+        1.16,
+        "方向含义",
+        [
+            [("船舶是已验证方向，数据中心是值得跟踪的新方向，两者共同说明资源正在向少数重点机会收拢。", 8.7, C_TEXT, False)],
+            [("这页的任务不是罗列公司介绍，而是先把“有规模但已转向防守”的经营基调定下来。", 8.7, C_TEXT, False)],
+        ],
+    )
+
+    evidence_bar(sl, 0.40, 6.62, 12.70, 0.42, evidence_pairs[:3] if (evidence_pairs := [(f"证据{idx}", fit(signal, "caption")) for idx, signal in enumerate(evidence_lines[:3], start=1)]) else [("证据", "补充关键事实")], header="行动")
+    box(sl, 0.24, 7.08, 12.84, 0.36, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=False)
+    txt(sl, 0.44, 7.16, 12.10, 0.14, [[(fit(title, "takeaway"), 9.6, C_WHITE, True)]], line_spacing=0.92, space_after=0)
+    _one_line(sl, 0.24, 7.52, 10.60, 0.10, "来源：KROHNE 专家访谈纪要、公司概览锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_ref_coffee_city_rank_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

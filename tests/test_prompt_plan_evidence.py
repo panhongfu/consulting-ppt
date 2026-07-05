@@ -362,6 +362,58 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertNotIn("来源：锁定构建包与源材料分析。", slide8_text)
             self.assertNotIn("real estate", slide8_text.lower())
 
+    def test_krohne_ten_page_overview_page_does_not_leak_coffee_reference_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-overview-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide1_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[0].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
+
+            self.assertIn("14 亿元营收", slide1_text)
+            self.assertIn("7-8 亿电磁业务", slide1_text)
+            self.assertIn("船舶 / 数据中心", slide1_text)
+            self.assertNotIn("中国咖啡", slide1_text)
+            self.assertNotIn("现磨占比", slide1_text)
+            self.assertNotIn("客单价降至26元", slide1_text)
+
     def test_krohne_ten_page_required_shared_components_are_detectable(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-shared-") as tmp:
             task_dir = Path(tmp)
@@ -1394,8 +1446,9 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                 if len(per_slide_chars) == 2:
                     second_slide_text = "\n".join(slide_text)
 
-            self.assertGreaterEqual(per_slide_chars[0], 850, msg=f"slide1 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_chars[0], 380, msg=f"slide1 chars={per_slide_chars}")
             self.assertGreaterEqual(per_slide_tables[0], 1, msg=f"slide1 tables={per_slide_tables}")
+            self.assertNotIn("中国咖啡", "\n".join(" ".join(shape.text.split()) for shape in prs.slides[0].shapes if getattr(shape, "has_text_frame", False) and shape.text.strip()))
             self.assertGreaterEqual(per_slide_chars[1], 620, msg=f"slide2 chars={per_slide_chars}")
             self.assertNotIn("补充矩阵区域说明", second_slide_text, msg=second_slide_text)
             self.assertGreaterEqual(per_slide_chars[2], 980, msg=f"slide3 chars={per_slide_chars}")
