@@ -180,19 +180,19 @@ def _cmd_publish_delivery_impl(ctx: object, args: object) -> int:
         ]
         if len(pptx_files) != 1:
             raise SystemExit(
-                "publish-delivery requires exactly one final PPTX in pptx/ or an explicit --pptx"
+                "publish-delivery 需要在 pptx/ 下恰好存在 1 个最终 PPTX，或显式传入 --pptx。"
             )
         pptx = pptx_files[0].resolve()
     if not pptx.exists() or pptx.suffix.lower() != ".pptx":
-        raise SystemExit(f"PPTX missing or invalid: {pptx}")
+        raise SystemExit(f"PPTX 缺失或无效：{pptx}")
 
     expected = expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Initialize task with --pages before publishing.")
+        raise SystemExit("缺少预期页数。发布前请先用 --pages 初始化任务。")
     pass_issues = pipeline_pass_issues(task_dir, expected, pptx)
     if pass_issues:
         raise SystemExit(
-            "publish-delivery blocked because the full pipeline has not passed:\n- "
+            "publish-delivery 被阻止，因为整条产线尚未通过校验：\n- "
             + "\n- ".join(pass_issues)
         )
 
@@ -222,7 +222,7 @@ def _cmd_publish_delivery_impl(ctx: object, args: object) -> int:
             if not image_src.exists():
                 if source_of_truth == HTML_BROWSER_SOURCE_OF_TRUTH:
                     continue
-                raise SystemExit(f"Selected slide preview missing: {image_src}")
+                raise SystemExit(f"已选页面预览缺失：{image_src}")
             image_dest = images_dir / f"slide{idx:02d}{image_src.suffix.lower()}"
             shutil.copy2(image_src, image_dest)
             copied_images.append(str(image_dest.relative_to(delivery_dir)))
@@ -231,12 +231,12 @@ def _cmd_publish_delivery_impl(ctx: object, args: object) -> int:
         for idx in range(1, expected + 1):
             html_src = task_dir / "html" / f"slide{idx:02d}.html"
             if render_path == "html" and not html_src.exists():
-                raise SystemExit(f"HTML slide missing: {html_src}")
+                raise SystemExit(f"HTML 页面缺失：{html_src}")
 
     delivery_html = ""
     if bool(getattr(args, "include_html", False)):
         if render_path != "html":
-            raise SystemExit("--include-html is only supported for HTML-rendered decks")
+            raise SystemExit("--include-html 只支持用于 HTML 渲染路径的演示稿。")
         delivery_html = _write_combined_html(task_dir, delivery_dir, expected)
 
     manifest = {
@@ -248,9 +248,8 @@ def _cmd_publish_delivery_impl(ctx: object, args: object) -> int:
         "delivery_images": copied_images,
         "user_visible_summary": user_visible_quality_summary(task_dir, expected),
         "policy": (
-            "user-facing delivery contains the PPTX by default; optional combined HTML and slide images "
-            "are included only when explicitly requested. Prompt, Markdown, analysis, spec, QA, and debug "
-            "files are internal only"
+            "用户可见交付默认只包含 PPTX；只有在明确要求时才附带合并 HTML 和页面图片。"
+            "提示词、Markdown、analysis、spec、QA 与调试文件都属于内部产物。"
         ),
     }
     manifest_path = task_dir / "qa" / "delivery_publish_manifest.json"
@@ -265,7 +264,7 @@ def _cmd_finalize_delivery_impl(ctx: object, args: object) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Initialize task with --pages before finalizing.")
+        raise SystemExit("缺少预期页数。执行 finalize-delivery 前请先用 --pages 初始化任务。")
     pptx = _resolve_pptx_arg(task_dir, str(args.pptx or ""))
     if pptx is None:
         pptx_files = [
@@ -274,11 +273,11 @@ def _cmd_finalize_delivery_impl(ctx: object, args: object) -> int:
         ]
         if len(pptx_files) != 1:
             raise SystemExit(
-                "finalize-delivery requires exactly one final PPTX in pptx/ or an explicit --pptx"
+                "finalize-delivery 需要在 pptx/ 下恰好存在 1 个最终 PPTX，或显式传入 --pptx。"
             )
         pptx = pptx_files[0].resolve()
     if not pptx.exists() or pptx.suffix.lower() != ".pptx":
-        raise SystemExit(f"PPTX missing or invalid: {pptx}")
+        raise SystemExit(f"PPTX 缺失或无效：{pptx}")
 
     existing_pass = final_delivery_pass_path(task_dir)
     if existing_pass.exists():

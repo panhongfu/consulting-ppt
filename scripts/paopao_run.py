@@ -44,6 +44,9 @@ class LocalizedArgumentParser(argparse.ArgumentParser):
         super().__init__(*args, **kwargs)
         self._positionals.title = "位置参数"
         self._optionals.title = "可选参数"
+        for action in self._actions:
+            if isinstance(action, argparse._HelpAction):
+                action.help = "显示帮助并退出"
 
 
 def _module_context() -> object:
@@ -2056,12 +2059,12 @@ def summarize_paths(paths: list[str], sample_size: int = 12) -> dict[str, object
 def ensure_workflow_file(name: str, max_age_seconds: int = 86400) -> Path:
     destinations = workflow_destinations()
     if name not in destinations:
-        raise SystemExit(f"Unknown workflow file: {name}")
+        raise SystemExit(f"未知的工作流文件：{name}")
     path = destinations[name]
     if not path.exists() or path.stat().st_size < 80:
         raise SystemExit(
-            f"Missing local workflow asset: {path}. "
-            "This local-zh build does not fetch runtime files from a server."
+            f"缺少本地工作流资源：{path}。"
+            "当前 local-zh 版本不会再从服务端拉取运行时文件。"
         )
     return path
 
@@ -2508,12 +2511,12 @@ def evidence_pool_issues(task_dir: Path) -> list[str]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"analysis/evidence_pool.json cannot be parsed: {exc}"]
+        return [f"analysis/evidence_pool.json 无法解析：{exc}"]
     if not isinstance(data, dict) or data.get("schema") != "paopao.evidence_pool.v1":
-        return ["analysis/evidence_pool.json schema must be paopao.evidence_pool.v1"]
+        return ["analysis/evidence_pool.json 的 schema 必须是 paopao.evidence_pool.v1"]
     facts = data.get("facts")
     if not isinstance(facts, list) or not facts:
-        return ["analysis/evidence_pool.json has no facts; source extraction failed or source files are missing"]
+        return ["analysis/evidence_pool.json 没有可用 facts；可能是读源抽取失败，或源文件缺失"]
     valid = 0
     for item in facts:
         if (
@@ -10910,27 +10913,27 @@ def pipeline_pass_issues(task_dir: Path, expected: int, pptx: Path) -> list[str]
     path = pipeline_pass_path(task_dir)
     if not path.exists():
         return [
-            "qa/pipeline_pass.json missing; run finalize-delivery after the full pipeline check passes"
+            "qa/pipeline_pass.json 缺失；请在整条产线校验通过后再执行 finalize-delivery"
         ]
     data = _read_json_file(path)
     if data is None:
-        return ["qa/pipeline_pass.json cannot be parsed"]
+        return ["qa/pipeline_pass.json 无法解析"]
     issues: list[str] = []
     if data.get("schema") != PIPELINE_PASS_SCHEMA:
-        issues.append(f"qa/pipeline_pass.json schema must be {PIPELINE_PASS_SCHEMA}")
+        issues.append(f"qa/pipeline_pass.json 的 schema 必须是 {PIPELINE_PASS_SCHEMA}")
     if data.get("expected_pages") != expected:
-        issues.append("qa/pipeline_pass.json expected_pages does not match current task")
+        issues.append("qa/pipeline_pass.json 的 expected_pages 与当前任务不一致")
     recorded_pptx = _resolve_task_path(task_dir, data.get("source_pptx"))
     if recorded_pptx is None or not recorded_pptx.exists():
-        issues.append("qa/pipeline_pass.json source_pptx is missing or invalid")
+        issues.append("qa/pipeline_pass.json 的 source_pptx 缺失或无效")
     elif recorded_pptx.resolve() != pptx.resolve():
-        issues.append("qa/pipeline_pass.json source_pptx does not match the requested PPTX")
+        issues.append("qa/pipeline_pass.json 的 source_pptx 与当前请求的 PPTX 不一致")
     if not pptx.exists():
-        issues.append(f"PPTX missing or invalid: {pptx}")
+        issues.append(f"PPTX 缺失或无效：{pptx}")
     elif data.get("pptx_sha256") != sha256_file(pptx):
-        issues.append("qa/pipeline_pass.json pptx_sha256 does not match the current PPTX")
+        issues.append("qa/pipeline_pass.json 的 pptx_sha256 与当前 PPTX 不一致")
     if not isinstance(data.get("pipeline_counts"), dict):
-        issues.append("qa/pipeline_pass.json pipeline_counts must be present")
+        issues.append("qa/pipeline_pass.json 必须包含 pipeline_counts")
     return issues
 
 
@@ -10957,7 +10960,7 @@ def write_final_delivery_pass(
         "delivery_counts": delivery_counts,
         "user_visible_summary": user_visible_quality_summary(task_dir, expected),
         "policy": (
-            "Final response may link only to files under delivery/ after this pass is current."
+            "只有在这份 pass 结果保持当前有效时，最终回复才可以链接 delivery/ 下的文件。"
         ),
     }
     path = final_delivery_pass_path(task_dir)
@@ -10970,16 +10973,16 @@ def final_delivery_pass_issues(task_dir: Path, expected: int, pptx: Path | None)
     path = final_delivery_pass_path(task_dir)
     if not path.exists():
         return [
-            "qa/final_delivery_pass.json missing; use finalize-delivery before replying to the user"
+            "qa/final_delivery_pass.json 缺失；在回复用户前请先执行 finalize-delivery"
         ]
     data = _read_json_file(path)
     if data is None:
-        return ["qa/final_delivery_pass.json cannot be parsed"]
+        return ["qa/final_delivery_pass.json 无法解析"]
     issues: list[str] = []
     if data.get("schema") != FINAL_DELIVERY_PASS_SCHEMA:
-        issues.append(f"qa/final_delivery_pass.json schema must be {FINAL_DELIVERY_PASS_SCHEMA}")
+        issues.append(f"qa/final_delivery_pass.json 的 schema 必须是 {FINAL_DELIVERY_PASS_SCHEMA}")
     if data.get("expected_pages") != expected:
-        issues.append("qa/final_delivery_pass.json expected_pages does not match current task")
+        issues.append("qa/final_delivery_pass.json 的 expected_pages 与当前任务不一致")
     if pptx is not None:
         recorded_pptx = _resolve_task_path(task_dir, data.get("source_pptx"))
         if recorded_pptx is None or not recorded_pptx.exists():
@@ -11580,88 +11583,88 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
         observation = sub.add_parser(
             "record-image2-observation",
-            help="Record the fresh visual observation used as the only source for post-approval reconstruction",
+            help="记录批准后重建阶段唯一允许使用的最新视觉观察",
         )
         observation.add_argument("--task-dir", required=True)
         observation.add_argument("--slide", type=int, required=True)
         observation.add_argument(
             "--evidence",
             required=True,
-            help="Concrete visual observation from reopening the selected image; at least 120 characters.",
+            help="重新打开所选图片后写下的具体视觉观察；至少 120 个字符。",
         )
         observation.set_defaults(func=cmd_record_image2_observation)
 
         extract_contract = sub.add_parser(
             "extract-image2-contract",
-            help="Generate an initial visual contract from the selected Image2 reference pixels",
+            help="从选定的 Image2 参考图像像素生成初始视觉契约",
         )
         extract_contract.add_argument("--task-dir", required=True)
         extract_contract.add_argument("--slide", type=int, required=True)
         extract_contract.add_argument(
             "--force",
             action="store_true",
-            help="Overwrite an existing slideXX_visual_contract.json.",
+            help="覆盖已存在的 slideXX_visual_contract.json。",
         )
         extract_contract.set_defaults(func=cmd_extract_image2_contract)
 
         layout_plan = sub.add_parser(
             "build-powerpoint-layout-plan",
-            help="Build a PowerPoint-aware layout plan from visual inventory before object graph authoring",
+            help="在编写对象图前，基于视觉清单生成面向 PowerPoint 的布局方案",
         )
         layout_plan.add_argument("--task-dir", required=True)
         layout_plan.add_argument("--slide", type=int, required=True)
         layout_plan.add_argument(
             "--force",
             action="store_true",
-            help="Overwrite an existing slideXX_powerpoint_layout_plan.json.",
+            help="覆盖已存在的 slideXX_powerpoint_layout_plan.json。",
         )
         layout_plan.set_defaults(func=cmd_build_powerpoint_layout_plan)
 
         extract_codex_image = sub.add_parser(
             "extract-codex-imagegen-result",
-            help="Extract a Codex built-in image_gen PNG result from session logs by tool-call id",
+            help="按 tool-call id 从会话日志中提取 Codex 内置 image_gen 生成的 PNG 结果",
         )
         extract_codex_image.add_argument("--tool-call-id", required=True)
         extract_codex_image.add_argument("--output", required=True)
         extract_codex_image.add_argument(
             "--session",
             default="",
-            help="Optional rollout .jsonl path. Defaults to newest ~/.codex/sessions/**/*.jsonl files.",
+            help="可选的 rollout .jsonl 路径。默认扫描最新的 ~/.codex/sessions/**/*.jsonl。",
         )
         extract_codex_image.add_argument(
             "--force",
             action="store_true",
-            help="Overwrite output if it already exists.",
+            help="如果输出文件已存在则覆盖。",
         )
         extract_codex_image.set_defaults(func=cmd_extract_codex_imagegen_result)
 
         token_audit = sub.add_parser(
             "token-audit",
-            help="Read real Codex session token usage and group it by Paopao pipeline stage",
+            help="读取真实 Codex 会话 token 用量，并按 Paopao 流水线阶段分组",
         )
         token_audit.add_argument(
             "--session",
             default="",
-            help="Rollout jsonl path or session id substring. Defaults to recent ~/.codex/sessions logs.",
+            help="rollout jsonl 路径或 session id 片段。默认读取最近的 ~/.codex/sessions 日志。",
         )
         token_audit.add_argument(
             "--recent",
             type=int,
             default=1,
-            help="Number of recent sessions to scan when --session is omitted.",
+            help="未提供 --session 时，扫描最近多少个会话。",
         )
-        token_audit.add_argument("--output", default="", help="Optional Markdown report path")
-        token_audit.add_argument("--json", default="", help="Optional JSON report path")
+        token_audit.add_argument("--output", default="", help="可选的 Markdown 报告输出路径")
+        token_audit.add_argument("--json", default="", help="可选的 JSON 报告输出路径")
         token_audit.add_argument(
             "--fail-on-waste",
             action="store_true",
-            help="Exit non-zero when the session contains large outputs, failed commands, or repeated commands.",
+            help="当会话存在大输出、失败命令或重复命令时，以非零状态退出。",
         )
         token_audit.set_defaults(func=cmd_token_audit)
 
         register_image2 = sub.add_parser(
             "register-image2-reference",
-            help="Register one generated Image2 reference with locked prompt-sha provenance",
+            help="登记一张带锁定 prompt-sha 来源追踪的 Image2 参考图",
         )
         register_image2.add_argument("--task-dir", required=True)
         register_image2.add_argument("--slide", type=int, required=True)
@@ -11669,29 +11672,29 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
         register_image2.add_argument(
             "--generation-request",
             required=True,
-            help="Locked generation_request_XX.json whose prompt_text was used exactly for image generation.",
+            help="用于实际出图的锁定版 generation_request_XX.json，要求 prompt_text 完全一致。",
         )
         register_image2.add_argument("--generated-prompt-sha256", required=True)
         register_image2.add_argument(
             "--source",
             required=True,
             choices=sorted(IMAGE2_ALLOWED_SOURCE_KINDS),
-            help="Provenance source for the selected reference; local screenshots/previews are rejected.",
+            help="所选参考图的来源类型；本地截图和预览图不被接受。",
         )
         register_image2.add_argument(
             "--tool-call-id",
             required=True,
-            help="Non-empty image generation tool call, job, or artifact id used for provenance audit.",
+            help="用于来源审计的非空出图 tool call、job 或 artifact id。",
         )
         register_image2.add_argument(
             "--controlled-generation",
             default="",
-            help="Controlled generation JSON from start-image2-generation. Defaults to image2/controlled_generation_XX.json.",
+            help="来自 start-image2-generation 的 controlled generation JSON。默认使用 image2/controlled_generation_XX.json。",
         )
         register_image2.add_argument(
             "--session",
             default="",
-            help="Optional Codex rollout .jsonl for verifying the actual built-in image_gen prompt.",
+            help="可选的 Codex rollout .jsonl，用于核对真实使用的内置 image_gen prompt。",
         )
         register_image2.set_defaults(func=cmd_register_image2_reference)
 
@@ -11719,7 +11722,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
     if include_lab:
         run_task = sub.add_parser(
             "run-task",
-            help="Report the single allowed next step for a Paopao task; final delivery still requires finalize-delivery",
+            help="报告当前 Paopao 任务唯一允许执行的下一步；真正交付仍需 finalize-delivery",
         )
         run_task.add_argument("--task-dir", required=True)
         run_task.add_argument("--pages", type=int, default=None)
@@ -11735,34 +11738,34 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
     next_cmd.set_defaults(func=cmd_next)
 
     if include_lab:
-        audit = sub.add_parser("audit-task", help="Run a full task audit and summarize blockers before delivery")
+        audit = sub.add_parser("audit-task", help="执行整项任务审计，并汇总交付前阻塞项")
         audit.add_argument("--task-dir", required=True)
         audit.add_argument("--pages", type=int, default=None)
-        audit.add_argument("--pptx", default="", help="Optional PPTX path to audit")
+        audit.add_argument("--pptx", default="", help="可选的待审计 PPTX 路径")
         audit.set_defaults(func=cmd_audit_task)
 
-        cleanup = sub.add_parser("cleanup-delivery", help="Remove prompt Markdown artifacts before delivery")
+        cleanup = sub.add_parser("cleanup-delivery", help="在交付前清理提示词相关 Markdown 产物")
         cleanup.add_argument("--task-dir", required=True)
         cleanup.add_argument(
             "--keep-private-prompts",
             action="store_true",
-            help="Debug only: move prompt artifacts under qa/private_prompts instead of deleting them from task output",
+            help="仅调试时使用：把提示词产物移到 qa/private_prompts，而不是直接从任务输出中删除。",
         )
         cleanup.set_defaults(func=cmd_cleanup)
 
-        publish = sub.add_parser("publish-delivery", help="Publish user-facing delivery files")
+        publish = sub.add_parser("publish-delivery", help="发布面向用户的交付文件")
         publish.add_argument("--task-dir", required=True)
         publish.add_argument("--pptx", default="")
         publish.add_argument("--output-dir", default="")
         publish.add_argument(
             "--include-html",
             action="store_true",
-            help="Also publish one combined delivery/deck.html. Off by default.",
+            help="同时发布合并版 delivery/deck.html。默认关闭。",
         )
         publish.add_argument(
             "--include-slide-images",
             action="store_true",
-            help="Also publish delivery/images slide PNG previews. Off by default.",
+            help="同时发布 delivery/images 下的页面 PNG 预览。默认关闭。",
         )
         publish.set_defaults(func=cmd_publish_delivery)
 
@@ -11775,17 +11778,17 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
     finalize.add_argument(
         "--keep-private-prompts",
         action="store_true",
-        help="Debug only: move prompt artifacts under qa/private_prompts instead of deleting them",
+        help="仅调试时使用：把提示词产物移到 qa/private_prompts，而不是直接删除。",
     )
     finalize.add_argument(
         "--include-html",
         action="store_true",
-        help="Also publish one combined delivery/deck.html. Off by default.",
+        help="同时发布合并版 delivery/deck.html。默认关闭。",
     )
     finalize.add_argument(
         "--include-slide-images",
         action="store_true",
-        help="Also publish delivery/images slide PNG previews. Off by default.",
+        help="同时发布 delivery/images 下的页面 PNG 预览。默认关闭。",
     )
     finalize.set_defaults(func=cmd_finalize_delivery)
 

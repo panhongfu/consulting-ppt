@@ -40,6 +40,24 @@ class LocalPipelineTests(unittest.TestCase):
         self.assertIn("make-deck 新建任务时必须提供 --name", combined)
         self.assertNotIn("make-deck requires --name", combined)
 
+        with tempfile.TemporaryDirectory(prefix="paopao-localize-finalize-") as tmp:
+            finalize = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "finalize-delivery",
+                    "--task-dir",
+                    tmp,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(finalize.returncode, 0)
+        finalize_combined = f"{finalize.stdout}\n{finalize.stderr}"
+        self.assertIn("缺少预期页数", finalize_combined)
+        self.assertNotIn("Missing expected page count", finalize_combined)
+
     def test_cli_help_is_localized_for_primary_commands(self) -> None:
         top = subprocess.run(
             ["python3", str(RUNNER), "--help"],
@@ -50,7 +68,9 @@ class LocalPipelineTests(unittest.TestCase):
         self.assertEqual(top.returncode, 0, msg=top.stderr)
         self.assertIn("本地咨询风 PPT", top.stdout)
         self.assertIn("创建任务目录", top.stdout)
+        self.assertIn("显示帮助并退出", top.stdout)
         self.assertNotIn("Create a Paopao task folder", top.stdout)
+        self.assertNotIn("show this help message and exit", top.stdout)
 
         check_help = subprocess.run(
             ["python3", str(RUNNER), "check", "--help"],
@@ -64,6 +84,7 @@ class LocalPipelineTests(unittest.TestCase):
         self.assertIn("可选参数", check_help.stdout)
         self.assertNotIn("Pipeline stage to validate", check_help.stdout)
         self.assertNotIn("optional arguments", check_help.stdout)
+        self.assertNotIn("show this help message and exit", check_help.stdout)
 
     def test_make_deck_and_next_work_without_remote_shell(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-local-pipeline-") as tmp:

@@ -232,8 +232,8 @@ def _task_controller_status_impl(
         "completed_stages": [stage["id"] for stage in stage_results if stage.get("ok")],
         "stage_results": stage_results,
         "policy": (
-            "Paopao tasks are not deliverable by agent judgment. Delivery is valid only through "
-            "finalize-delivery and a current qa/final_delivery_pass.json."
+            "Paopao 任务不能靠 agent 自行判断为可交付。只有执行 finalize-delivery，"
+            "且存在当前有效的 qa/final_delivery_pass.json，才算真正完成交付。"
         ),
     }
 
@@ -243,7 +243,7 @@ def _cmd_run_task_impl(ctx: object, args: object) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = args.pages or expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+        raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
     pptx = Path(args.pptx).resolve() if args.pptx else None
     status = _task_controller_status_impl(ctx, task_dir, expected, pptx)
     out = task_dir / "qa" / "task_controller_status.json"
