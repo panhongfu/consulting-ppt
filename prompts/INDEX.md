@@ -15,6 +15,7 @@
 | `05A_pain_point_cards.md` | `thesis_risk_action_summary` | 用主判断三段论 + 风险栏 + 动作卡，把机会判断或总结建议收束成一页 |
 | `05B_landscape_zone_grid.md` | `landscape_zone_grid` | 三栏竞争地图：范围轴、画像分布、格局分区 |
 | `05C_three_growth_engines.md` | `three_growth_engines` | 三列增长引擎 / 战略支柱页，适合底盘+新增量+放大器结构 |
+| `05D_application_priority_cards.md` | `application_priority_cards` | 3-4 个应用场景 / 研究方向并列展示，并明确优先级与下一步动作 |
 | `06E_strategic_options_quadrant.md` | `strategic_options_quadrant` | 2x2 选项矩阵 + 右侧决策栏，适合优先级、原型、进入路径选择 |
 | `07A_executive_summary_scr.md` | `executive_summary_scr` | 用情境 / 冲突 / 解决三段式做整份演示稿的执行摘要 |
 | `07B_value_chain_layer_map.md` | `value_chain_layer_map` | 用分层价值链 + 角色说明 + 右侧判断讲清产业链、利润层与切入点 |
@@ -29,6 +30,10 @@
 | `14H_dual_chart_synthesis_dashboard.md` | `dual_chart_synthesis_dashboard` | 用两张互补图表 + 综合解读带支撑同一结论 |
 | `15A_company_performance_board.md` | `company_performance_board` | 用 KPI + 趋势图 + 解读卡讲清公司业绩变化及其经营逻辑 |
 | `16A_pricing_status_table.md` | `pricing_status_table` | 用顶部价格状态卡 + 中部宽表，把定价、折扣、渠道层级或产品分层讲清楚 |
+| `16B_company_entry_map.md` | `company_entry_map` | 按角色或链条位置把入口公司分组，适合检索入口地图和玩家分层页 |
+| `16C_expert_role_map.md` | `expert_role_map` | 把专家画像拆成角色卡，明确“为什么问”与“怎么找” |
+| `17A_cover_title_statement.md` | `cover_title_statement` | 研究类封面 / 开场页，交代主题、用途、边界与阅读预期 |
+| `17B_agenda_pathway_overview.md` | `agenda_pathway_overview` | 路径式目录页，把整份 deck 压成 4-6 个阅读模块并说明顺序 |
 | `19A_center_framework_satellite.md` | `center_framework_satellite` | 用中心框架 + 外围卫星说明 + 底部判断讲清机制、能力协同或转型操作系统 |
 | `20A_procurement_decision_sheet.md` | `procurement_decision_sheet` | 站在采购/决策视角整理筛选标准、风险点和下一步动作的高管判断页 |
 

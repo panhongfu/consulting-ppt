@@ -1990,10 +1990,21 @@ PROMPT_TEMPLATE_KEYWORD_BONUSES = [
     (re.compile(r"定义|分类|口径|分层|definition|taxonomy|tier", re.IGNORECASE), "12A_definition_classification_pyramid.md", 30),
     (re.compile(r"产业链|供应链|链路|value chain|supply chain", re.IGNORECASE), "07B_value_chain_layer_map.md", 30),
     (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "16A_pricing_status_table.md", 18),
+    (re.compile(r"价格机制|表价|折扣|审批|经销|终端价|成交价|pricing mechanism|discount", re.IGNORECASE), "16A_pricing_status_table.md", 180),
+    (re.compile(r"封面|开场|扫盲简报|访谈准备|cover|opener|title page", re.IGNORECASE), "17A_cover_title_statement.md", 220),
+    (re.compile(r"目录|议程|阅读路径|本简报按|章节路径|agenda|contents|pathway", re.IGNORECASE), "17B_agenda_pathway_overview.md", 200),
     (re.compile(r"左右对比|双栏|对照|前后|a/b|vs\\.?|versus|mirror|比较两种|路径对比", re.IGNORECASE), "01F_dual_column_comparison.md", 120),
+    (re.compile(r"执行摘要|总判断|总论|优先级结论|executive summary|summary", re.IGNORECASE), "07A_executive_summary_scr.md", 150),
     (re.compile(r"中心框架|卫星|主框架|框架图|framework|satellite|hub and spoke|network", re.IGNORECASE), "19A_center_framework_satellite.md", 150),
+    (re.compile(r"应用场景|应用线|场景优先级|优先级|三条应用|application priority|triage", re.IGNORECASE), "05D_application_priority_cards.md", 160),
+    (re.compile(r"竞争格局|替代边界|主流方案|进口品牌|白名单|品牌主导|landscape|battlefield|zone", re.IGNORECASE), "05B_landscape_zone_grid.md", 120),
+    (re.compile(r"替代方案|主流泵型|竞争泵型|对照|占位|alternative|competing pump", re.IGNORECASE), "04C_comparison_table_with_summary.md", 120),
     (re.compile(r"拆解|测算|桥接|瀑布|sizing|bridge|waterfall|decomposition|ebitda", re.IGNORECASE), "11F_decomposition_sizing_bridge.md", 140),
     (re.compile(r"业绩|财务|营收|利润|利润率|毛利|订单|收入|performance|financial|revenue|margin|profit", re.IGNORECASE), "15A_company_performance_board.md", 130),
+    (re.compile(r"公司地图|入口公司|公司清单|角色分组|检索入口|company map|entry map", re.IGNORECASE), "16B_company_entry_map.md", 180),
+    (re.compile(r"专家画像|角色画像|该找谁|怎么找|expert map|expert profile|role map", re.IGNORECASE), "16C_expert_role_map.md", 190),
+    (re.compile(r"行动路线|阶段推进|访谈路径|研究路径|roadmap|action path|phased plan", re.IGNORECASE), "09A_recommendation_roadmap.md", 150),
+    (re.compile(r"总结建议|收束|统一口径|closing|final takeaway|next steps", re.IGNORECASE), "05A_pain_point_cards.md", 150),
     (re.compile(r"采购|筛选|关注点|决策要点|vendor|supplier|procurement|decision|selection criteria|buying", re.IGNORECASE), "20A_procurement_decision_sheet.md", 140),
 ]
 PROMPT_RENDER_RISK_PENALTY_BY_TEMPLATE = {
@@ -2978,6 +2989,10 @@ def prompt_layout_bucket(entry: dict[str, object]) -> str:
     archetype = str(entry.get("visual_archetype", "") or "").lower()
     when = str(entry.get("when_to_use", "") or "").lower()
     text = " ".join([component, template, layout_name, layout_class, family, grammar, archetype, when])
+    if family == "divider-cover":
+        return re.sub(r"[^a-z0-9]+", "_", f"{template or layout_name}_section_break").strip("_")
+    if family == "pyramid-funnel":
+        return "hierarchy_build"
     if layout_class and layout_class != component:
         return layout_class
     if "waterfall" in text or "bridge" in text:
@@ -3004,6 +3019,18 @@ def prompt_layout_repetition_class(entry: dict[str, object]) -> str:
     archetype = str(entry.get("visual_archetype", "") or prompt_visual_archetype(entry)).lower()
     when = str(entry.get("when_to_use", "") or "").lower()
     text = " ".join([component, template, layout_name, layout_class, family, grammar, archetype, when])
+    if family == "divider-cover":
+        return "section_break"
+    if family == "pyramid-funnel":
+        return "hierarchy_build"
+    if template == "05b_landscape_zone_grid.md":
+        return "landscape_map"
+    if template == "04c_comparison_table_with_summary.md":
+        return "comparison_matrix"
+    if template == "16b_company_entry_map.md":
+        return "grouped_company_map"
+    if template == "16c_expert_role_map.md":
+        return "role_grid"
     if re.search(r"strategic_options_quadrant|capital_archetypes|quadrant.*decision|decision.*quadrant", text):
         return "decision_quadrant"
     if re.search(r"roadmap|timeline|journey|pathway|path|stage|steps|flow|loop|chain|chevron|swimlane", text):
@@ -3331,6 +3358,48 @@ def prompt_candidate_score(
     ):
         score -= 360
         reasons.append("company_performance_not_closing_page=-360")
+    if template == "16C_expert_role_map.md" and not re.search(
+        r"画像|角色|搜人|怎么找|样本池|expert profile|role map|who to interview",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 420
+        reasons.append("expert_role_map_non_interview_page=-420")
+    if template == "16B_company_entry_map.md" and not re.search(
+        r"公司地图|入口公司|玩家地图|公司清单|company map|entry map|supplier landscape|sample pool",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 380
+        reasons.append("company_entry_map_non_company_mapping_page=-380")
+    if template == "17A_cover_title_statement.md" and not re.search(
+        r"封面|开场|简报|kickoff|cover|title page|opener",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 600
+        reasons.append("cover_template_non_opening_page=-600")
+    if template == "17B_agenda_pathway_overview.md" and not re.search(
+        r"目录|议程|阅读路径|章节|agenda|contents|pathway",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 600
+        reasons.append("agenda_template_non_navigation_page=-600")
+    if template == "05D_application_priority_cards.md" and not re.search(
+        r"应用场景|应用线|优先级|三条应用|priority|triage|application",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 320
+        reasons.append("application_priority_non_scan_page=-320")
+    if template == "09A_recommendation_roadmap.md" and not re.search(
+        r"行动|路线|阶段|下一步|roadmap|path|agenda|访谈路径|推进",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 360
+        reasons.append("roadmap_template_non_action_page=-360")
     if native_component == "dense_exhibit_mosaic" and not explicit_native_component:
         score -= 160
         reasons.append("fallback_dense_mosaic=-160")
@@ -3485,18 +3554,30 @@ def explicit_story_template_hint(story: dict[str, str]) -> str:
     if not text.strip():
         return ""
     explicit_map = [
+        (("封面", "cover", "title page", "cover_title_statement"), "17A_cover_title_statement.md"),
+        (("目录", "议程", "agenda", "contents", "agenda_pathway_overview"), "17B_agenda_pathway_overview.md"),
+        (("执行摘要", "executive summary", "总论页"), "07A_executive_summary_scr.md"),
+        (("定义分类", "definition_classification", "概念定义"), "12A_definition_classification_pyramid.md"),
         (("scr_dashboard_thesis_rail", "executive_summary_scr", "07a_executive_summary_scr"), "07A_executive_summary_scr.md"),
         (("archetype_matrix_decision_rail", "strategic_options_quadrant", "06e_strategic_options_quadrant"), "06E_strategic_options_quadrant.md"),
         (("render_market_status_page", "single_chart_insight_rail", "market_status"), "14G_single_chart_insight_rail.md"),
+        (("方案对比", "左右镜像", "双栏对比"), "01F_dual_column_comparison.md"),
         (("render_user_reference_02_market_dual_panel_page", "dual_column_comparison", "dual column comparison"), "01F_dual_column_comparison.md"),
+        (("应用场景扫描", "应用线", "application priority", "application_priority_cards"), "05D_application_priority_cards.md"),
+        (("竞争格局", "landscape_zone_grid", "battlefield", "landscape"), "05B_landscape_zone_grid.md"),
+        (("替代方案对照", "主流泵型", "comparison_table_with_summary", "alternative"), "04C_comparison_table_with_summary.md"),
         (("render_user_reference_06_ebitda_bridge_page", "decomposition_sizing_bridge", "sizing bridge"), "11F_decomposition_sizing_bridge.md"),
         (("kpi_chart_dashboard", "chart_insight_cards", "headline_metrics_with_charts"), "14D_headline_metrics_with_charts.md"),
         (("dashboard_insight_rail", "dashboard insight rail", "right-side insight rail"), "14D_headline_metrics_with_charts.md"),
         (("implementation_agenda_grid", "implementation agenda", "chevron_with_detail_rows", "initiative_rollout_matrix"), "09A_recommendation_roadmap.md"),
+        (("公司地图", "入口公司", "company entry map"), "16B_company_entry_map.md"),
+        (("专家画像", "expert role map", "该找谁", "怎么找"), "16C_expert_role_map.md"),
         (("evaluation_matrix_summary", "assessment_matrix", "cross_tab_matrix", "comparison_table_with_summary"), "04C_comparison_table_with_summary.md"),
         (("render_ref_coffee_penetration_dashboard_page", "company_performance_board", "performance board"), "15A_company_performance_board.md"),
         (("render_ref_sapiens_growth_indicator_network_page", "center_framework_satellite", "framework satellite"), "19A_center_framework_satellite.md"),
         (("render_decision_memo_page", "procurement_decision_sheet", "decision sheet"), "20A_procurement_decision_sheet.md"),
+        (("行动路线", "research path", "action path", "recommendation_roadmap"), "09A_recommendation_roadmap.md"),
+        (("总结建议", "closing summary", "统一口径", "thesis_risk_action_summary"), "05A_pain_point_cards.md"),
         (("market_bubble_opportunity_map", "bubble opportunity", "growth profit map"), "01E_sensitivity_driver_analysis.md"),
         (("render_policy_impact_page", "maturity_stage_landscape", "stage landscape", "value pool maturity", "stage_evolution"), "10B_policy_timeline_impact.md"),
         (("driver_decomposition_tree", "revenue_decomposition", "cost_driver_decomposition", "driver tree"), "11E_revenue_decomposition.md"),
