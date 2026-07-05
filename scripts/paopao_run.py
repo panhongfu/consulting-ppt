@@ -28,13 +28,6 @@ import time
 import zipfile
 from pathlib import Path
 
-import paopao_auth
-from paopao_file_manifest import (
-    PUBLIC_SHELL_FILES,
-    PUBLIC_SKILL_STUB,
-    PUBLIC_SOURCE_OVERRIDES,
-    WORKFLOW_DESTINATION_RELS,
-)
 from paopao_delivery_safety import (
     PROMPT_ARCHIVE_DEV_ENV,
     PROMPT_ARCHIVE_ENV,
@@ -70,6 +63,11 @@ _PAOPAO_CACHE = Path(os.getenv("PAOPAO_CONFIG_DIR", Path.home() / ".paopao")) / 
 RENDERER = _PAOPAO_CACHE / "renderer.py"
 SYSTEM_PROMPT = PLUGIN_ROOT / "prompts" / "SYSTEM_PROMPT.md"
 PROMPT_LIBRARY_DIR = PLUGIN_ROOT / "prompts"
+LOCAL_WORKFLOW_DESTINATION_RELS = {
+    "SYSTEM_PROMPT.md": Path("prompts/SYSTEM_PROMPT.md"),
+    "deck_frame.py": Path("scripts/deck_frame.py"),
+    "direct_pptx_guide.md": Path("reference/direct_pptx_guide.md"),
+}
 
 
 PROMPT_REQUIRED_MARKERS = ["TITLE", "BOTTOM", "Source", "DESIGN"]
@@ -2029,147 +2027,15 @@ ICON_CLASS_EDGE_HINTS = (
 )
 
 
-def auth_should_run() -> bool:
-    if os.getenv("PAOPAO_LOCAL_DEV") == "1":
-        return True
-    if os.getenv("PAOPAO_AUTH_REQUIRED") == "1":
-        return True
-    if open_preview_enabled() and not has_local_license():
-        return False
-    return (
-        bool(os.getenv("PAOPAO_AUTH_URL"))
-        or paopao_auth.LICENSE_PATH.exists()
-    )
-
-
-def open_preview_enabled() -> bool:
-    return os.getenv("PAOPAO_OPEN_PREVIEW", "1") != "0"
-
-
-def free_max_slides() -> int:
-    raw = os.getenv("PAOPAO_FREE_MAX_SLIDES", "8").strip()
-    try:
-        return max(0, int(raw))
-    except ValueError:
-        return 8
-
-
-def starter_direction_deck_message(requested: int, limit: int) -> str:
-    return (
-        f"先按同一结构完成 {limit} 页方向版。"
-    )
-
-
-def free_preview_page_limit_for_current_access() -> int:
-    if os.getenv("PAOPAO_LOCAL_DEV") == "1":
-        return 0
-    limit = free_max_slides()
-    if limit <= 0:
-        return 0
-    try:
-        data = paopao_auth.read_license()
-    except Exception:
-        data = {}
-    token = str(data.get("token", "") or "")
-    license_data = data.get("license", {}) if isinstance(data.get("license", {}), dict) else {}
-    plan = str(license_data.get("plan", "") or "").strip()
-    if plan == "free_preview":
-        return limit
-    if token and plan and plan != "free_preview":
-        return 0
-    if not token and open_preview_enabled():
-        return limit
-    return 0
-
-
 def cap_pages_for_free_preview(requested: int | None) -> tuple[int | None, dict[str, object] | None]:
-    if requested is None:
-        return None, None
-    limit = free_preview_page_limit_for_current_access()
-    if limit <= 0 or requested <= limit:
-        return requested, None
-    notice = {
-        "access_mode": "free_preview",
-        "requested_pages": requested,
-        "effective_pages": limit,
-        "free_preview_page_limit": limit,
-        "longer_version_available": True,
-        "message": starter_direction_deck_message(requested, limit),
-    }
-    return limit, notice
-
-
-def has_local_license() -> bool:
-    try:
-        data = paopao_auth.read_license()
-    except Exception:
-        return False
-    return bool(data.get("token") and data.get("server_url"))
+    return requested, None
 
 
 def workflow_destinations() -> dict[str, Path]:
     return {
         name: PLUGIN_ROOT / rel
-        for name, rel in WORKFLOW_DESTINATION_RELS.items()
+        for name, rel in LOCAL_WORKFLOW_DESTINATION_RELS.items()
     }
-
-
-def fetch_workflow_file(name: str, destination: Path) -> None:
-    try:
-        result = paopao_auth.fetch_workflow_file(name)
-    except paopao_auth.AuthError as exc:
-        raise SystemExit(str(exc)) from exc
-    content = str(result.get("content", "")).strip()
-    if not content:
-        raise SystemExit(f"Workflow file is empty: {name}")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(content + "\n", encoding="utf-8")
-
-
-def fetch_workflow_bundle(names: list[str]) -> list[str]:
-    if not names:
-        return []
-    try:
-        result = paopao_auth.fetch_workflow_bundle(names)
-    except paopao_auth.AuthError as exc:
-        raise SystemExit(str(exc)) from exc
-    written: list[str] = []
-    for item in result.get("files", []):
-        name = str(item.get("name", "")).strip()
-        content = str(item.get("content", "")).strip()
-        if not content:
-            raise SystemExit(f"Workflow file is empty: {name}")
-        destinations = workflow_destinations()
-        if name in destinations:
-            destination = destinations[name]
-        elif name.endswith(".md") and "/" not in name and "\\" not in name and ".." not in name:
-            destination = PROMPT_LIBRARY_DIR / name
-        else:
-            raise SystemExit(f"Unknown workflow file: {name}")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(content + "\n", encoding="utf-8")
-        try:
-            label = str(destination.relative_to(PLUGIN_ROOT))
-        except ValueError:
-            label = str(destination)
-        written.append(label)
-    return written
-
-
-def fetch_authorized_prompt_templates(*, full_library: bool = False) -> list[str]:
-    try:
-        catalog = paopao_auth.fetch_prompt_catalog()
-    except paopao_auth.AuthError as exc:
-        raise SystemExit(str(exc)) from exc
-    names: list[str] = []
-    for item in catalog.get("prompts", []):
-        name = str(item.get("template", "")).strip()
-        if not name.endswith(".md") or "/" in name or "\\" in name or ".." in name:
-            continue
-        if not full_library and not item.get("free"):
-            continue
-        names.append(name)
-    return fetch_workflow_bundle(names)
 
 
 def summarize_paths(paths: list[str], sample_size: int = 12) -> dict[str, object]:
@@ -2185,90 +2051,12 @@ def ensure_workflow_file(name: str, max_age_seconds: int = 86400) -> Path:
     if name not in destinations:
         raise SystemExit(f"Unknown workflow file: {name}")
     path = destinations[name]
-    if os.getenv("PAOPAO_OFFLINE_WORKFLOW") == "1" and path.exists() and path.stat().st_size >= 80:
-        return path
-    needs_fetch = not path.exists() or path.stat().st_size < 80
-    if not needs_fetch and max_age_seconds > 0:
-        age = time.time() - path.stat().st_mtime
-        if age > max_age_seconds:
-            needs_fetch = True
-    if needs_fetch:
-        try:
-            fetch_workflow_file(name, path)
-        except SystemExit:
-            if path.exists() and path.stat().st_size >= 80:
-                pass
-            else:
-                raise
+    if not path.exists() or path.stat().st_size < 80:
+        raise SystemExit(
+            f"Missing local workflow asset: {path}. "
+            "This local-zh build does not fetch runtime files from a server."
+        )
     return path
-
-
-def cmd_fetch_workflow(args: argparse.Namespace) -> int:
-    destinations = workflow_destinations()
-    names = list(destinations) if args.all else [args.name]
-    for name in names:
-        if name not in destinations:
-            raise SystemExit(f"Unknown workflow file: {name}")
-    written = fetch_workflow_bundle(names)
-    if args.all:
-        written.extend(fetch_authorized_prompt_templates(full_library=bool(getattr(args, "full_library", False))))
-    print(json.dumps({
-        "ok": True,
-        "library_mode": "full" if getattr(args, "full_library", False) else "quick",
-        "written": summarize_paths(written),
-    }, ensure_ascii=False, indent=2))
-    return 0
-
-
-def cmd_update(args: argparse.Namespace) -> int:
-    updater = _load_sibling_module("paopao_update")
-    return updater.main(full_library=bool(getattr(args, "full_library", False)))
-
-
-def reserve_quota(task_dir: Path, pages: int) -> str:
-    if os.getenv("PAOPAO_LOCAL_DEV") == "1":
-        try:
-            result = paopao_auth.reserve(job_id=f"{task_dir.name}-{int(time.time())}", pages=pages)
-        except paopao_auth.AuthError as exc:
-            raise SystemExit(str(exc)) from exc
-        return str(result.get("reservation_id", ""))
-    free_limit = free_max_slides()
-    if not has_local_license():
-        if open_preview_enabled():
-            try:
-                paopao_auth.ensure_preview_access()
-            except paopao_auth.AuthError as exc:
-                raise SystemExit(str(exc)) from exc
-            if has_local_license():
-                return reserve_quota(task_dir, pages)
-        if open_preview_enabled() and free_limit == 0:
-            return ""
-        if free_limit and pages <= free_limit:
-            return ""
-        if auth_should_run() or free_limit:
-            if free_limit == 0:
-                raise SystemExit(
-                    "Paopao requires an active license. "
-                    "Activate with scripts/paopao_auth.py activate before rendering."
-                )
-            raise SystemExit(
-                f"请先生成 {free_limit} 页方向版，完成后再继续扩展。"
-            )
-    if not auth_should_run():
-        return ""
-    job_id = f"{task_dir.name}-{int(time.time())}"
-    try:
-        result = paopao_auth.reserve(job_id=job_id, pages=pages)
-    except paopao_auth.AuthError as exc:
-        raise SystemExit(str(exc)) from exc
-    return str(result.get("reservation_id", ""))
-
-
-def finish_quota(reservation_id: str, succeeded: bool) -> None:
-    if not reservation_id:
-        return
-    command = "commit" if succeeded else "cancel"
-    paopao_auth.finish_reservation(command, reservation_id)
 
 
 def slugify(name: str) -> str:
@@ -4205,24 +3993,18 @@ def cmd_fill_prompt_template(args: argparse.Namespace) -> int:
             "provided_zones": list(fills.keys()),
         }, ensure_ascii=False, indent=2), file=sys.stderr)
         return 1
-    try:
-        result = paopao_auth.fill_prompt_template(template_name, fills)
-        content = str(result.get("filled_content", "") if isinstance(result, dict) else result).strip()
-    except paopao_auth.AuthError as exc:
-        zone_blocks = []
-        for zone, value in fills.items():
-            zone_blocks.append(f"{zone}:\nFILLED_CONTENT:\n{value}".strip())
-        layout_name = str(entry.get("layout_name", "")) if isinstance(entry, dict) else Path(template_name).stem
-        content = "\n\n".join([
-            f"PROMPT_TEMPLATE: {template_name}",
-            f"LAYOUT_NAME: {layout_name}",
-            "COMPACT CONSULTING VISUAL STYLE: polished executive consulting slide, dense but legible hierarchy, restrained Paopao palette, editable text/shapes, no decorative clutter.",
-            *zone_blocks,
-            "DESIGN:\nUse the filled content exactly. Preserve all required zones and create an editable PowerPoint-ready HTML layout.",
-        ]).strip()
-        fallback_reason = str(exc)
-    else:
-        fallback_reason = ""
+    zone_blocks = []
+    for zone, value in fills.items():
+        zone_blocks.append(f"{zone}:\nFILLED_CONTENT:\n{value}".strip())
+    layout_name = str(entry.get("layout_name", "")) if isinstance(entry, dict) else Path(template_name).stem
+    content = "\n\n".join([
+        f"PROMPT_TEMPLATE: {template_name}",
+        f"LAYOUT_NAME: {layout_name}",
+        "COMPACT CONSULTING VISUAL STYLE: polished executive consulting slide, dense but legible hierarchy, restrained consulting palette, editable text/shapes, no decorative clutter.",
+        *zone_blocks,
+        "DESIGN:\nUse the filled content exactly. Preserve all required zones and create an editable PowerPoint-ready HTML layout.",
+    ]).strip()
+    fallback_reason = "local_fill"
     if not content:
         raise SystemExit("Prompt fill returned empty content.")
     if not PROMPT_TEMPLATE_RE.search(content):
@@ -11585,37 +11367,16 @@ def cmd_package(args: argparse.Namespace) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         out.unlink()
-    if args.include_private_assets:
-        base = out.parent / out.name.removesuffix(".zip")
-        shutil.make_archive(str(base), "zip", root_dir=str(src.parent), base_dir=src.name)
-        built = Path(str(base) + ".zip")
-        if built != out:
-            built.replace(out)
-        print(out)
-        return 0
-
-    with tempfile.TemporaryDirectory(prefix="paopao-public-package-") as tmp:
-        root = Path(tmp) / src.name
-        for rel in PUBLIC_SHELL_FILES:
-            if rel == "skills/paopao-ppt/SKILL.md":
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(src.rglob("*")):
+            if not path.is_file():
                 continue
-            override = PUBLIC_SOURCE_OVERRIDES.get(rel)
-            source = src / override if override else src / rel
-            if not source.exists():
+            rel = path.relative_to(src)
+            if ".git" in rel.parts or "__pycache__" in rel.parts:
                 continue
-            dest = root / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, dest)
-        skill_dest = root / "skills" / "paopao-ppt" / "SKILL.md"
-        skill_dest.parent.mkdir(parents=True, exist_ok=True)
-        skill_dest.write_text(PUBLIC_SKILL_STUB, encoding="utf-8")
-
-        with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-            for path in sorted(root.rglob("*")):
-                if path.is_file():
-                    zf.write(path, path.relative_to(Path(tmp)))
-        print(out)
-        return 0
+            zf.write(path, Path(src.name) / rel)
+    print(out)
+    return 0
 
 
 def cmd_doctor(_: argparse.Namespace) -> int:
@@ -11669,38 +11430,6 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
     make_deck.add_argument("--focus", default="")
     make_deck.add_argument("--pipeline-mode", default=PIPELINE_MODE_DIRECT_PPTX, choices=pipeline_mode_choices)
     make_deck.set_defaults(func=cmd_make_deck)
-
-    fetch_workflow = sub.add_parser(
-        "fetch-workflow",
-        help="Fetch Paopao workflow files from the server into this plugin installation",
-    )
-    fetch_workflow.add_argument(
-        "--all",
-        action="store_true",
-        help="Fetch all authorized workflow/runtime files for this installation",
-    )
-    fetch_workflow.add_argument(
-        "--full-library",
-        action="store_true",
-        help="Also fetch every authorized prompt template",
-    )
-    fetch_workflow.add_argument(
-        "--name",
-        default="SKILL.md",
-        choices=sorted(workflow_destinations().keys()),
-    )
-    fetch_workflow.set_defaults(func=cmd_fetch_workflow)
-
-    update = sub.add_parser(
-        "update",
-        help="Incrementally update the public Paopao plugin files",
-    )
-    update.add_argument(
-        "--full-library",
-        action="store_true",
-        help="Also refresh every authorized prompt template",
-    )
-    update.set_defaults(func=cmd_update)
 
     plan_prompts = sub.add_parser(
         "plan-prompts",

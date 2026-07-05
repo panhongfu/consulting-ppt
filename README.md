@@ -1,73 +1,55 @@
-# paopao
+# 本地咨询风 PPT 工具
 
-paopao is a local plugin for creating editable consulting-style
-PPTX decks from PDFs, papers, reports, and reference images.
+这是一个基于原版 `paopao-ppt` 做减法的本地化副本。
 
-This MVP does not run a web app and does not call Paopao-owned model APIs. The
-user's local AI workspace performs the reasoning workflow, while Paopao's
-service gates the private runtime and prompt access.
+目标不是复刻它的商业外壳，而是保留最有价值的本地产线能力：
 
-## What Is Included
+- 读取源材料
+- 形成分析结果
+- 自动决定页面结构
+- 用本地页面框架生成可编辑 PPTX
+- 在交付前执行本地 QA
 
-- `skills/paopao-ppt/SKILL.md`: the local deck workflow.
-- `scripts/paopao_run.py`: task initialization, workflow validation, rendering, and packaging helper.
-- `scripts/pptx_qa.py`: mechanical PPTX validation and renderer-safety checks.
-- `prompts/INDEX.md`: public prompt catalog index. Full templates and runtime files are fetched through the authorized workflow service.
+## 能力范围
 
-## Quality Gates
+当前副本重点保留这些部分：
 
-The plugin enforces the commercial delivery path with local checks:
+- `scripts/deck_frame.py`：本地页面框架与页面组件
+- `scripts/paopao_run.py`：产线主入口
+- `scripts/paopao_pipeline_state.py`：阶段机与下一步控制
+- `scripts/paopao_delivery_*`：交付清理与交付检查
+- `reference/direct_pptx_guide.md`：直接构建 PPTX 的规则说明
 
-- The default production path is direct editable PPTX built from locked workflow packets and the authorized runtime.
-- HTML rendering is a legacy path for explicit browser/HTML requests, not the default PPTX path.
-- Screenshot-cropped icon PNGs are checked for opaque corner backgrounds. Use `python3 scripts/paopao_run.py clean-icon-crop --image <reference> --box x,y,w,h --output <asset.png>` to expand the crop, remove the detected background, trim to the real icon, and export a transparent PNG.
-- Final QA must inspect real PPTX previews rather than relying on code success alone.
-- PowerPoint QA must confirm actual PPTX opening, visible text/numbers/icons, layout match, and no overlap.
-- Delivery cleanup rejects exposed prompt Markdown files.
-- Delivery cleanup rejects multiple top-level PPTX drafts; only the final PPTX should remain visible.
+当前副本准备删除或替换这些部分：
 
-## Quick Test
+- 远端授权
+- 配额控制
+- 更新与远端 runtime 拉取
+- 私有 prompt 分发依赖
 
-```bash
-python3 scripts/paopao_run.py doctor
-python3 scripts/paopao_run.py init --name demo --pages 3 --language English --pipeline-mode direct_pptx
-python3 scripts/paopao_run.py next --task-dir output/demo
-```
+## 快速开始
 
-## Access
+当前还处于“本地精简改造”阶段。
 
-Paopao can be used immediately without entering an activation code. The service
-creates starter access automatically, then fetches the runtime and prompt access
-available to that installation.
-
-Starter access:
-
-- First run automatically creates an access token while `PAOPAO_OPEN_PREVIEW=1`.
-- Users do not enter an activation code to start.
-- Set `PAOPAO_OPEN_PREVIEW=0` only if you want to disable automatic starter access.
-
-Access codes:
-
-- Private deployments can use an activation code.
-
-Activate an access code:
+先运行仓库验证器，确认入口文档与目录状态是否符合目标：
 
 ```bash
-PAOPAO_AUTH_URL=https://your-render-service.onrender.com \
-python3 scripts/paopao_auth.py activate --code PAOPAO-PLAN-XXXX
+python3 scripts/validate_local_zh_repo.py
 ```
 
-Check status:
+后续本地版跑通后，会统一以中文命令说明为准。
 
-```bash
-python3 scripts/paopao_auth.py status
-```
+## 目录说明
 
-When `PAOPAO_AUTH_REQUIRED=1` is enabled, rendering reserves access before
-generation. Successful jobs commit the reservation; failed jobs cancel it.
+- `SKILL.md`：顶层使用说明
+- `skills/paopao-ppt/SKILL.md`：原始工作流说明，后续会逐步替换为本地版说明
+- `scripts/`：本地产线脚本
+- `prompts/`：当前公开提示模板与索引
+- `reference/`：构建与排版参考
 
-For local development only, set:
+## 当前原则
 
-```bash
-PAOPAO_LOCAL_DEV=1
-```
+- 不直接修改原版目录
+- 所有改造只发生在这个副本里
+- 除代码外，能中文化的地方尽量中文化
+- 优先保留原版已有的本地能力，再删去外围壳子
