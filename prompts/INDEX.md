@@ -10,9 +10,11 @@
 |------|--------|----------|
 | `02D_flow_diagram_with_detail_panels.md` | `flow_diagram_with_detail_panels` | 上部讲流程 / 价值链，下部用两个细节面板补竞争格局、规模或战略含义 |
 | `04C_comparison_table_with_summary.md` | `comparison_table_with_summary` | 多个竞争者 / 方案做宽表对比，并在下方提炼战略分组结论 |
-| `05A_pain_point_cards.md` | `pain_point_cards` | 并列展示 3 个结构性痛点 / 风险，并为后续方案页铺垫 |
+| `05A_pain_point_cards.md` | `thesis_risk_action_summary` | 用主判断三段论 + 风险栏 + 动作卡，把机会判断或总结建议收束成一页 |
 | `07A_executive_summary_scr.md` | `executive_summary_scr` | 用情境 / 冲突 / 解决三段式做整份演示稿的执行摘要 |
+| `09A_recommendation_roadmap.md` | `recommendation_roadmap` | 用行动主线 + 条件说明 + 判断栏，收束成一页总结建议或实施路径 |
 | `14D_headline_metrics_with_charts.md` | `headline_metrics_with_charts` | 用头部 KPI + 趋势图做高管仪表盘页面 |
+| `16A_pricing_status_table.md` | `pricing_status_table` | 用顶部价格状态卡 + 中部宽表，把定价、折扣、渠道层级或产品分层讲清楚 |
 
 ## 使用提醒
 

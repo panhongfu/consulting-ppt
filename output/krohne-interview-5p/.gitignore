@@ -1,0 +1,6 @@
+# Paopao build workspace: internal by default.
+# The user-facing artifacts are published under delivery/ after final QA.
+*
+!.gitignore
+!delivery/
+!delivery/**
