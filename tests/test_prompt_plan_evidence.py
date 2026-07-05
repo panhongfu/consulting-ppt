@@ -914,6 +914,80 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertNotIn("补充矩阵区块说明", slide9_text)
             self.assertNotIn("补充决策含义", slide9_text)
 
+    def test_medical_longdeck_dual_comparison_page_uses_native_compare_language_without_overlay_leak(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-compare-semantic-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide5_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[4].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+
+            self.assertIn("设备液冷", slide5_text)
+            self.assertIn("制药输送", slide5_text)
+            self.assertIn("采购方差异", slide5_text)
+            self.assertIn("认证门槛差异", slide5_text)
+            self.assertNotIn("区块1", slide5_text)
+            self.assertNotIn("决策1", slide5_text)
+            self.assertNotIn("市场规模与增长", slide5_text)
+            self.assertNotIn("增长驱动解析", slide5_text)
+            self.assertNotIn("市场预测", slide5_text)
+            self.assertNotIn("品类结构", slide5_text)
+
+            crossing_shapes = []
+            for shape in prs.slides[4].shapes:
+                top = float(getattr(shape, "top", 0) or 0) / 914400
+                bottom = (float(getattr(shape, "top", 0) or 0) + float(getattr(shape, "height", 0) or 0)) / 914400
+                if top < 6.60 and bottom > 6.60:
+                    crossing_shapes.append((round(top, 2), round(bottom, 2), paopao_run._pptx_shape_text(shape)))
+            self.assertEqual(
+                crossing_shapes,
+                [],
+                msg=f"slide 5 content intrudes into bottom chrome band: {crossing_shapes}",
+            )
+
     def test_medical_longdeck_company_expert_and_roadmap_pages_use_source_driven_text(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-late-semantic-") as tmp:
             task_dir = Path(tmp)

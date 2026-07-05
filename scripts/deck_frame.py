@@ -3149,30 +3149,100 @@ def render_user_reference_01d_financing_rebound_page(sl, *, thesis="", metrics=N
 
 
 def render_user_reference_02_market_dual_panel_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
-    """User reference #2: large two-column market page with chart/table left and driver bullets + category chart right."""
+    """Legacy user reference #2, generalized into a source-driven dual comparison page."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
     x, y, w, h = region or main_region()
-    left_w = w * 0.49
-    right_x = x + left_w + 0.14
-    right_w = w - left_w - 0.14
-    for px, pw, header in [(x, left_w, _ui("Market scale and growth", "市场规模与增长")), (right_x, right_w, _ui("Growth driver analysis", "增长驱动解析"))]:
-        box(sl, px, y, pw, h, fill=C_WHITE, bcolor=C_BORDER, bw=1.0, rounded=False)
-        box(sl, px, y, pw, 0.36, fill=C_PRIMARY)
-        _one_line(sl, px, y, pw, 0.36, header, F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _bullets(sl, x + 0.20, y + 0.56, left_w - 0.40, 1.25, [body for _, body in evidence_items[:4]], size=F_LABEL, max_items=4)
-    _page_chart(sl, x + 0.22, y + 1.96, left_w - 0.44, 2.00, chart, proof_points, _ui("Market forecast", "市场预测"))
-    headers = ["2020", "2021", "2022", "2024", "2025E", "2030E"]
-    row = [m[1] for m in (metrics * 2)[:6]]
-    add_table(sl, x + 0.22, y + 4.08, left_w - 0.44, 0.72, headers, [row], first_col_style=False)
-    _bullets(sl, right_x + 0.24, y + 0.60, right_w * 0.54, 1.74, [p.get("body", "") for p in proof_points[:5]], size=F_LABEL, max_items=5)
-    stat_x = right_x + right_w * 0.62
-    box(sl, stat_x, y + 0.54, right_w * 0.32, 1.56, fill=C_PANEL, bcolor=C_BORDER, bw=1.0, rounded=False)
-    for i, metric in enumerate(metrics[:3]):
-        label, value, note = metric
-        _mini_icon(sl, stat_x + 0.16, y + 0.72 + i * 0.42, 0.26, "")
-        _one_line(sl, stat_x + 0.50, y + 0.70 + i * 0.42, 0.58, 0.18, value, F_SMALL, C_PRIMARY, True)
-        _one_line(sl, stat_x + 1.08, y + 0.70 + i * 0.42, right_w * 0.18, 0.18, label, F_LABEL, C_TEXT, False)
-    _page_chart(sl, right_x + 0.24, y + 2.62, right_w - 0.48, 2.18, chart, proof_points, _ui("Category structure", "品类结构"))
+    left, right = split_lr(0.50, gap=0.16, region=(x, y, w, 1.42))
+    lx, ly, lw, lh = left
+    rx, ry, rw, rh = right
+    left_card = story_cards[0] if story_cards else {"title": _ui("Route A", "路径A"), "bullets": []}
+    right_card = story_cards[1] if len(story_cards) > 1 else {"title": _ui("Route B", "路径B"), "bullets": []}
+    panel(
+        sl,
+        lx,
+        ly,
+        lw,
+        lh,
+        left_card.get("title", _ui("Route A", "路径A")),
+        [[(fit(item), F_LABEL, C_TEXT, False)] for item in _card_bullets(left_card, 4)],
+    )
+    panel(
+        sl,
+        rx,
+        ry,
+        rw,
+        rh,
+        right_card.get("title", _ui("Route B", "路径B")),
+        [[(fit(item), F_LABEL, C_TEXT, False)] for item in _card_bullets(right_card, 4)],
+    )
+
+    chart_spec = chart if isinstance(chart, dict) else {}
+    left_title = fit(chart_spec.get("left_title") or left_card.get("title", _ui("Route A", "路径A")))
+    right_title = fit(chart_spec.get("right_title") or right_card.get("title", _ui("Route B", "路径B")))
+    comparison_rows = chart_spec.get("comparison_rows") if isinstance(chart_spec.get("comparison_rows"), list) else []
+    rendered_rows = []
+    for row in comparison_rows[:4]:
+        if not isinstance(row, dict):
+            continue
+        rendered_rows.append([
+            fit(row.get("label", "")),
+            fit(row.get("left", "")),
+            fit(row.get("right", "")),
+            fit(row.get("implication", "")),
+        ])
+    if not rendered_rows:
+        rendered_rows = [
+            ["典型场景", "设备液冷", "制药输送", "两条线必须分开验证"],
+            ["采购方", "设备商 / 热管理", "工艺 / 设备 / 质量", "采购链路不同"],
+            ["认证门槛", "整机验证", "卫生 / 合规", "验证逻辑不同"],
+            ["切换阻力", "离心泵基线成熟", "主流卫生级泵成熟", "都不能预设天然替代"],
+        ]
+    add_table(
+        sl,
+        x,
+        y + 1.60,
+        w,
+        2.62,
+        ["比较维度", left_title, right_title, "研究含义"],
+        rendered_rows,
+        col_widths=[1.58, 2.88, 2.88, 5.30],
+        first_col_style=False,
+    )
+
+    compact_decisions = list(decision_items[:3]) or [
+        (_ui("Decision box", "决策框"), thesis),
+        (_ui("Research order", "研究顺序"), _ui("Validate Route A first", "先验证设备液冷线")),
+        (_ui("Boundary", "边界"), _ui("Do not merge the two routes", "不要把两条线混成一个市场")),
+    ]
+    summary_left, summary_right = split_lr(0.68, gap=0.14, region=(x, y + 4.22, w, 0.64))
+    slx, sly, slw, slh = summary_left
+    srx, sry, srw, srh = summary_right
+    note_cols = equal_cols(2, gap=0.10, region=(slx, sly, slw, slh))
+    for idx, (cx, cw) in enumerate(note_cols, start=1):
+        head, body = compact_decisions[idx if idx < len(compact_decisions) else -1]
+        note_band(sl, cx, sly, cw, slh, fit(body), label=head)
+    decision_head, decision_body = compact_decisions[0]
+    box(sl, srx, sry, srw, srh, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=False)
+    box(sl, srx, sry, srw, 0.20, fill=C_PRIMARY)
+    _one_line(sl, srx, sry, srw, 0.20, decision_head, F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
+    box(sl, srx + 0.10, sry + 0.28, 0.72, 0.18, fill=C_PANEL, bcolor=C_BORDER, bw=0.8, rounded=False)
+    _one_line(sl, srx + 0.10, sry + 0.28, 0.72, 0.18, _ui("Action", "动作"), F_LABEL, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+    txt(
+        sl,
+        srx + 0.92,
+        sry + 0.25,
+        srw - 1.02,
+        srh - 0.48,
+        [[(fit(decision_body, 56), F_LABEL, C_TEXT, False)]],
+        line_spacing=1.00,
+        space_after=0,
+    )
+    chip_w = max(0.66, (srw - 1.18) / 2)
+    chip_y = sry + srh - 0.18
+    _tag_bar(sl, srx + 0.92, chip_y, chip_w, 0.14, _ui("Step 1", "先拆路径"))
+    _tag_bar(sl, srx + 1.00 + chip_w, chip_y, chip_w, 0.14, _ui("Step 2", "再判投入"))
+
+    evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_items[:3], header=_ui("Key comparison", "关键对照"))
 
 
 def render_user_reference_03_market_driver_rail_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

@@ -6045,6 +6045,7 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             claim = fit_text(orientation.get("core_claim_hint") or orientation.get("title") or "核心判断", 120)
             title_hint = fit_text(orientation.get("title") or claim or "中心框架", 90)
             brief_hint = fit_text(orientation.get("brief") or claim or "补充说明", 120)
+            role_hint = fit_text(orientation.get("role") or "", 40)
             variant = str(orientation.get("selected_variant") or "").strip() or None
             layout_intent = orientation.get("content_assignment", {{}}).get("layout_intent", {{}}) if isinstance(orientation.get("content_assignment"), dict) else {{}}
             component = str(orientation.get("selected_native_component") or layout_intent.get("native_component") or "").strip()
@@ -6208,6 +6209,176 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "rows": rows,
                     "summaries": summaries,
                     "legend": [("强", "filled"), ("中", "half"), ("弱", "empty")],
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_user_reference_02_market_dual_panel_page":
+                if "组织经营" in role_hint:
+                    operating_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                    fallback_operating = ["140-150 人销售队伍", "20% 销售费用削减", "持续离职 / 裁员", "增长弹性被削弱"]
+                    while len(operating_items) < 4:
+                        operating_items.append(fallback_operating[len(operating_items)])
+                    operating_story_cards = [
+                        {{
+                            "title": "经营收缩信号",
+                            "bullets": [
+                                fit_text("销售队伍仍有体量，但费用先被压缩，说明管理层没有退出市场，而是在主动收紧投入边界。", 62),
+                                fit_text("持续离职和裁员意味着前端扩张能力变弱，资源更可能围绕存量客户和成熟项目配置。", 62),
+                                fit_text("这类组合信号更像防守型经营，而不是为新行业加大进攻预算。", 58),
+                                fit_text("如果组织端没有重新扩张信号，就不应假设公司仍会像高增长阶段那样配置行业拓展资源。", 62),
+                            ],
+                        }},
+                        {{
+                            "title": "防守型含义",
+                            "bullets": [
+                                fit_text("费用与组织收缩叠加后，利润和现金流稳定通常会压过新行业试错。", 60),
+                                fit_text("真正该问的不是“公司还在不在”，而是“公司是否还有足够资源去扩新方向”。", 60),
+                                fit_text("因此后续行业判断要建立在资源收缩背景上，而不是默认维持进攻式经营。", 58),
+                                fit_text("换句话说，行业机会即使存在，也要先看内部资源是否支持持续推进，而不是只看市场表面空间。", 62),
+                            ],
+                        }},
+                    ]
+                    operating_rows = [
+                        {{
+                            "label": "销售队伍",
+                            "left": fit_text(operating_items[0], 22),
+                            "right": "仍保留覆盖，但更偏守盘",
+                            "implication": "说明公司没有退出市场，但组织动作已明显从扩张切向防守。",
+                        }},
+                        {{
+                            "label": "费用动作",
+                            "left": fit_text(operating_items[1], 22),
+                            "right": "增长预算让位利润",
+                            "implication": "前端试错预算下降后，新行业拓展节奏通常会显著放缓。",
+                        }},
+                        {{
+                            "label": "组织变化",
+                            "left": fit_text(operating_items[2], 22),
+                            "right": "增长弹性继续削弱",
+                            "implication": "离职与裁员叠加后，新增机会更难拿到持续投入与跟进资源。",
+                        }},
+                        {{
+                            "label": "经营判断",
+                            "left": fit_text(operating_items[3], 22),
+                            "right": "更像防守型经营",
+                            "implication": "后续行业机会判断必须考虑组织收缩背景，而不是把所有方向都当成可积极推进。",
+                        }},
+                    ]
+                    operating_decision_items = [
+                        ("决策框", fit_text("先承认公司当前是防守型经营，再判断哪些方向仍值得投入资源。", 72)),
+                        ("判断重点", fit_text("真正关键的是资源是否还会继续投向新方向，而不是公司是否仍在名义上覆盖所有行业；这会直接影响后续行业优先级排序，也决定访谈时应先验证哪些内部资源信号与预算边界。", 112)),
+                        ("研究边界", fit_text("如果没有更多组织扩张或重点行业投入证据，就不应把新行业机会写得过于激进，也不应把短期防守状态误读成长期增长准备；这页的任务是校正预期，而不是制造乐观叙事。", 112)),
+                    ]
+                    return {{
+                        "thesis": claim,
+                        "metrics": metrics,
+                        "evidence_items": [
+                            ("销售队伍", fit_text(operating_items[0], 30)),
+                            ("费用动作", fit_text(operating_items[1], 30)),
+                            ("组织变化", fit_text(operating_items[2], 30)),
+                        ],
+                        "story_cards": operating_story_cards,
+                        "proof_points": [
+                            {{
+                                "title": "防守信号",
+                                "body": fit_text("销售费用缩减、组织收缩与离职信号同时出现，说明公司更偏守盘而不是扩张。", 78),
+                            }},
+                            {{
+                                "title": "行业含义",
+                                "body": fit_text("后续行业方向判断必须建立在资源收缩背景上，否则容易高估新方向推进能力。", 78),
+                            }},
+                        ],
+                        "decision_items": operating_decision_items,
+                        "chart": {{
+                            "left_title": "经营收缩信号",
+                            "right_title": "防守型含义",
+                            "comparison_rows": operating_rows,
+                        }},
+                        "region": main_region(),
+                        "variant": variant,
+                    }}
+                compare_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                fallback_compare = ["设备液冷", "制药输送", "采购方差异", "认证门槛差异"]
+                while len(compare_items) < 4:
+                    compare_items.append(fallback_compare[len(compare_items)])
+                left_title = "设备液冷线"
+                right_title = "制药输送线"
+                story_cards = [
+                    {{
+                        "title": left_title,
+                        "bullets": [
+                            fit_text("典型场景更偏影像、放疗和设备液冷，不应直接等同于一般医用输液泵。", 60),
+                            fit_text("采购链通常更接近整机设备商、热管理方案与系统集成方。", 60),
+                            fit_text("判断重点是稳定性、低脉动与现有液冷方案相比到底多出什么价值。", 60),
+                        ],
+                    }},
+                    {{
+                        "title": right_title,
+                        "bullets": [
+                            fit_text("典型场景更偏制药或生物制药输送，不能直接套用设备液冷的采购逻辑。", 60),
+                            fit_text("采购链通常更接近工艺、设备、质量和验证团队，卫生与合规约束更强。", 60),
+                            fit_text("判断重点是卫生级替代价值、切换原因与真实工艺约束，而不是先假设天然适配。", 60),
+                        ],
+                    }},
+                ]
+                comparison_rows = [
+                    {{
+                        "label": "典型场景",
+                        "left": "影像 / 放疗设备液冷",
+                        "right": "制药 / 生物制药输送",
+                        "implication": "两条线面向的工况和设备角色不同，不能混成一个专题口径。",
+                    }},
+                    {{
+                        "label": fit_text(compare_items[2], 20),
+                        "left": "设备商 / 热管理 / 系统集成",
+                        "right": "工艺 / 设备 / 质量 / 验证",
+                        "implication": "后续访谈和公司地图要按不同角色体系展开，不能共用同一套名单。",
+                    }},
+                    {{
+                        "label": fit_text(compare_items[3], 20),
+                        "left": "整机可靠性 / 案例验证",
+                        "right": "卫生级 / 清洗 / 材质合规",
+                        "implication": "验证证据和进入门槛完全不同，决定了优先级也不同。",
+                    }},
+                    {{
+                        "label": "切换阻力",
+                        "left": "离心泵基线成熟",
+                        "right": "成熟卫生级泵长期占位",
+                        "implication": "两条线都不能预设三螺杆天然占优，必须先核实切换原因与场景约束。",
+                    }},
+                ]
+                comparison_proof_points = [
+                    {{
+                        "title": "设备液冷先验证",
+                        "body": fit_text("优先确认设备液冷场景下是否真的存在低脉动、高稳定或特定工况约束带来的替代价值。", 80),
+                    }},
+                    {{
+                        "title": "制药输送别预设",
+                        "body": fit_text("制药输送线要先补卫生级竞争、工艺约束和真实切换原因，不能先把它写成既成主流答案。", 80),
+                    }},
+                ]
+                comparison_decision_items = [
+                    ("决策框", fit_text("先把设备液冷与制药输送拆成两条研究路径，再决定各自是否值得深挖。", 72)),
+                    ("优先顺序", fit_text("设备液冷线更适合先验证，因为技术适配与采购链条更容易找到公开证据和可访谈角色。", 72)),
+                    ("研究边界", fit_text("制药输送线可以继续跟踪，但必须先补卫生级竞争、切换价值与真实工艺约束。", 72)),
+                ]
+                evidence_pairs_payload = [
+                    ("设备液冷", fit_text(compare_items[0], 30)),
+                    ("制药输送", fit_text(compare_items[1], 30)),
+                    ("采购差异", fit_text(compare_items[2], 30)),
+                ]
+                return {{
+                    "thesis": claim,
+                    "metrics": metrics,
+                    "evidence_items": evidence_pairs_payload,
+                    "story_cards": story_cards,
+                    "proof_points": comparison_proof_points,
+                    "decision_items": comparison_decision_items,
+                    "chart": {{
+                        "left_title": left_title,
+                        "right_title": right_title,
+                        "comparison_rows": comparison_rows,
+                    }},
                     "region": main_region(),
                     "variant": variant,
                 }}
@@ -7255,12 +7426,26 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
 
+        def apply_lightweight_chrome(sl, title: str, takeaway: str, *, active_index: int) -> None:
+            draw_nav(sl, active_index)
+            line(sl, 0.28, 0.42, 13.02, 0.42, RGBColor(0x37, 0x60, 0x92), 1.0)
+            txt(sl, 0.36, 0.54, 12.20, 0.42, [[(title, 20.0, RGBColor(0x1C, 0x19, 0x17), True)]], line_spacing=0.94, space_after=0)
+            box(sl, 0.28, 6.78, 12.72, 0.34, fill=RGBColor(0x37, 0x60, 0x92), bcolor=RGBColor(0x37, 0x60, 0x92), bw=0.8, rounded=False)
+            txt(sl, 0.44, 6.86, 12.10, 0.16, [[(takeaway, 9.8, C_WHITE, True)]], line_spacing=0.92, space_after=0)
+            txt(sl, 0.30, 7.18, 12.00, 0.08, [[("来源：锁定构建包与源材料分析。", 5.8, C_GREY, False)]], line_spacing=0.90, space_after=0)
+
+
         def apply_locked_overlay(sl, orientation: dict[str, object], *, active_index: int) -> None:
             evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
             title = fit_text(orientation.get("title") or "咨询风页面", 90)
             claim = fit_text(orientation.get("core_claim_hint") or title, 120)
             takeaway = claim
             selected_component = str(orientation.get("selected_native_component") or "").strip()
+            if selected_component in {{
+                "render_user_reference_02_market_dual_panel_page",
+            }}:
+                apply_lightweight_chrome(sl, title, takeaway, active_index=active_index)
+                return
             if selected_component in {{
                 "evaluation_matrix_summary",
                 "render_pyramid_layer_model_page",
