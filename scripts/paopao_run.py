@@ -39,6 +39,13 @@ from paopao_delivery_safety import (
 )
 
 
+class LocalizedArgumentParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._positionals.title = "位置参数"
+        self._optionals.title = "可选参数"
+
+
 def _module_context() -> object:
     return sys.modules.get(__name__) or argparse.Namespace(**globals())
 
@@ -11404,11 +11411,11 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 
 def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="paopao helper")
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser = LocalizedArgumentParser(description="本地咨询风 PPT 产线工具")
+    sub = parser.add_subparsers(dest="command", required=True, title="可用命令", parser_class=LocalizedArgumentParser)
     pipeline_mode_choices = sorted(PIPELINE_MODE_VALUES) if include_lab else [PIPELINE_MODE_DIRECT_PPTX, PIPELINE_MODE_HTML_SOURCE_ONLY]
 
-    init = sub.add_parser("init", help="Create a Paopao task folder")
+    init = sub.add_parser("init", help="创建任务目录")
     init.add_argument("--name", required=True)
     init.add_argument("--output-root", default="output")
     init.add_argument("--pages", type=int, default=None)
@@ -11419,7 +11426,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     make_deck = sub.add_parser(
         "make-deck",
-        help="Initialize or continue a task through the direct PPTX pipeline",
+        help="初始化任务，或继续推进直接 PPTX 产线",
     )
     make_deck.add_argument("--task-dir", default="")
     make_deck.add_argument("--name", default="")
@@ -11433,7 +11440,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     plan_prompts = sub.add_parser(
         "plan-prompts",
-        help="Select prompt-library layout patterns for every slide before fill-prompt-template/build",
+        help="为每页选择页面骨架与本地提示模板",
     )
     plan_prompts.add_argument("--task-dir", required=True)
     plan_prompts.add_argument("--pages", type=int, default=None)
@@ -11442,14 +11449,14 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     layout_variants = sub.add_parser(
         "layout-variants",
-        help="Report available native layout variants for diversity planning",
+        help="查看当前可用的原生页型变体",
     )
     layout_variants.add_argument("--brief", action="store_true")
     layout_variants.set_defaults(func=cmd_layout_variants)
 
     evidence_pool = sub.add_parser(
         "extract-evidence-pool",
-        help="Extract source facts into analysis/evidence_pool.json for downstream context isolation",
+        help="抽取源材料事实到 analysis/evidence_pool.json",
     )
     evidence_pool.add_argument("--task-dir", required=True)
     evidence_pool.add_argument("--max-facts", type=int, default=DEFAULT_EVIDENCE_POOL_MAX_FACTS)
@@ -11467,14 +11474,14 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     direct_packets = sub.add_parser(
         "prepare-direct-build-packets",
-        help="Lock visual system, page structures, and analysis context into direct build packets",
+        help="锁定视觉系统、页型和分析上下文到直接构建包",
     )
     direct_packets.add_argument("--task-dir", required=True)
     direct_packets.set_defaults(func=cmd_prepare_direct_build_packets)
 
     pptx_previews = sub.add_parser(
         "render-pptx-previews",
-        help="Render the actual PPTX to qa/pptx_actual slide images for mandatory Co work pixel review",
+        help="把真实 PPTX 渲染成预览图，供像素复核使用",
     )
     pptx_previews.add_argument("--task-dir", required=True)
     pptx_previews.add_argument("--pptx", default="")
@@ -11685,7 +11692,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
         )
         register_image2.set_defaults(func=cmd_register_image2_reference)
 
-    check = sub.add_parser("check", help="Validate Paopao pipeline stage invariants")
+    check = sub.add_parser("check", help="校验当前任务在各阶段的约束与产物")
     check.add_argument("--task-dir", required=True)
     check.add_argument("--pages", type=int, default=None)
     check.add_argument(
@@ -11696,13 +11703,13 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
             else ["analysis", "pptx", "all", "pipeline", "delivery"]
         ),
         default="all",
-        help="Pipeline stage to validate. Later stages include earlier checks.",
+        help="要校验的阶段；后面的阶段会自动包含前面的检查。",
     )
-    check.add_argument("--pptx", default="", help="Optional PPTX path for stage=pptx/all")
+    check.add_argument("--pptx", default="", help="可选的 PPTX 路径；用于 stage=pptx/all")
     check.add_argument(
         "--brief",
         action="store_true",
-        help="Print a compact result for token-sensitive runs; omit for full debugging details.",
+        help="输出精简结果；不加这个参数则输出完整调试信息。",
     )
     check.set_defaults(func=cmd_check)
 
@@ -11718,7 +11725,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     next_cmd = sub.add_parser(
         "next",
-        help="Pipeline controller: reports the single next step the agent must perform",
+        help="查看当前任务下一步必须执行的动作",
     )
     next_cmd.add_argument("--task-dir", required=True)
     next_cmd.add_argument("--pages", type=int, default=None)
@@ -11758,7 +11765,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
 
     finalize = sub.add_parser(
         "finalize-delivery",
-        help="Run final pipeline checks, cleanup, publish, and delivery checks in one required release step",
+        help="执行最终检查、清理、发布与交付校验",
     )
     finalize.add_argument("--task-dir", required=True)
     finalize.add_argument("--pptx", default="")
@@ -11828,7 +11835,7 @@ def build_parser(*, include_lab: bool = False) -> argparse.ArgumentParser:
         )
         package.set_defaults(func=cmd_package)
 
-    doctor = sub.add_parser("doctor", help="Check local plugin files")
+    doctor = sub.add_parser("doctor", help="检查本地技能文件和运行环境")
     doctor.set_defaults(func=cmd_doctor)
     return parser
 

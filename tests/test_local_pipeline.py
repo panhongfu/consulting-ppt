@@ -10,6 +10,31 @@ RUNNER = ROOT / "scripts" / "paopao_run.py"
 
 
 class LocalPipelineTests(unittest.TestCase):
+    def test_cli_help_is_localized_for_primary_commands(self) -> None:
+        top = subprocess.run(
+            ["python3", str(RUNNER), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(top.returncode, 0, msg=top.stderr)
+        self.assertIn("本地咨询风 PPT", top.stdout)
+        self.assertIn("创建任务目录", top.stdout)
+        self.assertNotIn("Create a Paopao task folder", top.stdout)
+
+        check_help = subprocess.run(
+            ["python3", str(RUNNER), "check", "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(check_help.returncode, 0, msg=check_help.stderr)
+        self.assertIn("校验", check_help.stdout)
+        self.assertIn("阶段", check_help.stdout)
+        self.assertIn("可选参数", check_help.stdout)
+        self.assertNotIn("Pipeline stage to validate", check_help.stdout)
+        self.assertNotIn("optional arguments", check_help.stdout)
+
     def test_make_deck_and_next_work_without_remote_shell(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-local-pipeline-") as tmp:
             tmp_path = Path(tmp)
