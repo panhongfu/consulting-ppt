@@ -4143,6 +4143,59 @@ def render_ref_green_finance_hotspot_grid_page(sl, *, thesis="", metrics=None, e
             group_notes.append(("最适合补足真实项目名单与场景触达入口", "重点问设备型号、项目案例、终端客户与谁真正发起选型。"))
         else:
             group_notes.append(("补充入口组", "用于补足公司地图与访谈触达路径。"))
+    parsed_rows = []
+    for idx, line_text in enumerate(group_lines[:4]):
+        point = proof_points[idx] if idx < len(proof_points) and isinstance(proof_points[idx], dict) else {}
+        body = str(point.get("body", "")).strip()
+        priority = ""
+        ask = ""
+        expand = ""
+        for part in [segment.strip(" 。") for segment in re.split(r"[；;]", body) if segment.strip()]:
+            if part.startswith("优先补谁："):
+                priority = part.split("：", 1)[1].strip()
+            elif part.startswith("先问什么："):
+                ask = part.split("：", 1)[1].strip()
+            elif part.startswith("扩名单动作："):
+                expand = part.split("：", 1)[1].strip()
+        if not priority:
+            if "冷却" in line_text:
+                priority = "系统商 / 方案交叉接口人"
+            elif "热管理" in line_text:
+                priority = "方案架构 / 温控定义人"
+            elif "泵" in line_text:
+                priority = "泵应用 / 选型判断人"
+            else:
+                priority = "项目经理 / 设备集成交叉岗位"
+        if not ask:
+            if "冷却" in line_text:
+                ask = "系统位置 / 客户 / 采购触发点"
+            elif "热管理" in line_text:
+                ask = "接口要求 / 温控目标 / 冗余设计"
+            elif "泵" in line_text:
+                ask = "泵型边界 / 替代关系 / 品牌进入门槛"
+            else:
+                ask = "设备型号 / 项目案例 / 终端客户"
+        if not expand:
+            if "冷却" in line_text:
+                expand = "沿项目 / 客户 / 岗位继续扩"
+            elif "热管理" in line_text:
+                expand = "沿系统方案 / 模组 / 冗余配置继续扩"
+            elif "泵" in line_text:
+                expand = "沿品牌白名单 / 工艺场景 / 替换案例继续扩"
+            else:
+                expand = "沿项目 / 客户 / 系统接口人继续扩"
+        parsed_rows.append((line_text, priority, ask, expand))
+    rail_steps = decision_items[:4] if len(decision_items) >= 4 else [
+        ("先看系统商", "先锁定系统位置、客户类型与采购触发点。"),
+        ("再看方案商", "再核实接口要求、温控目标与冗余设计。"),
+        ("再看泵厂商", "再验证泵位边界、替代关系与品牌进入门槛。"),
+        ("最后补交叉点", "沿项目 / 客户 / 岗位继续扩，把名单落到真实接口人。"),
+    ]
+    takeaway_lines = [
+        ("先锁", "系统位置与采购触发点"),
+        ("再核", "接口要求与温控目标"),
+        ("再验", "泵位边界与替代门槛"),
+    ]
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     _one_line(sl, 0.22, 0.56, 12.70, 0.46, fit(thesis), 21, C_TEXT, True)
     line(sl, 0.22, 1.12, 13.10, 1.12, C_PRIMARY, 1.2)
@@ -4154,44 +4207,39 @@ def render_ref_green_finance_hotspot_grid_page(sl, *, thesis="", metrics=None, e
     ]
     for i, (letter, head, bullets) in enumerate(grid_cards):
         x0 = 0.24 + (i % 2) * 4.80
-        y0 = 1.36 + (i // 2) * 1.98
-        box(sl, x0, y0, 4.60, 1.84, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
-        box(sl, x0, y0, 4.60, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
+        y0 = 1.36 + (i // 2) * 1.92
+        box(sl, x0, y0, 4.60, 1.74, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
+        box(sl, x0, y0, 4.60, 0.44, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
         oval(sl, x0 + 0.14, y0 + 0.08, 0.30, fill=C_WHITE, bcolor=C_WHITE, bw=0.5)
         _one_line(sl, x0 + 0.14, y0 + 0.17, 0.30, 0.08, letter, 11, C_PRIMARY, True, align=PP_ALIGN.CENTER)
         _one_line(sl, x0 + 0.78, y0 + 0.13, 3.12, 0.16, fit(head), 12.2, C_WHITE, True, align=PP_ALIGN.CENTER)
         _one_line(sl, x0 + 0.42, y0 + 0.72, 0.90, 0.34, ["♧", "▣", "▥", "▤"][i], 28, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        line(sl, x0 + 1.66, y0 + 0.62, x0 + 1.66, y0 + 1.52, C_BORDER, 0.8)
-        _bullets(sl, x0 + 1.92, y0 + 0.66, 2.30, 0.92, bullets, size=8.1, max_items=4)
-    box(sl, 10.16, 1.36, 2.92, 3.74, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=True)
+        line(sl, x0 + 1.66, y0 + 0.58, x0 + 1.66, y0 + 1.44, C_BORDER, 0.8)
+        _bullets(sl, x0 + 1.92, y0 + 0.60, 2.30, 0.86, bullets, size=7.9, max_items=4)
+    box(sl, 10.16, 1.36, 2.92, 3.60, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=True)
     box(sl, 10.16, 1.36, 2.92, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 10.34, 1.46, 2.56, 0.28, [[("入口公司地图\n先看谁、问什么", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
-    steps = [("先看系统商", "最容易连接真实装机场景与采购链"), ("再看方案商", "最容易讲清接口、温控与冗余要求"), ("再看泵厂商", "最容易验证产品边界和替代关系"), ("最后补交叉点", "用客户、岗位与场景把名单串起来")]
-    for i, (head, body) in enumerate(steps):
-        y0 = 2.20 + i * 0.70
+    txt(sl, 10.34, 1.46, 2.56, 0.28, [[("入口公司地图\n优先顺序与动作", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
+    for i, (head, body) in enumerate(rail_steps[:4]):
+        y0 = 2.16 + i * 0.66
         oval(sl, 10.36, y0, 0.48, fill=None, bcolor=C_PRIMARY, bw=1.0)
         _one_line(sl, 11.02, y0 + 0.05, 1.10, 0.14, head, 10.5, C_PRIMARY, True)
         txt(sl, 11.02, y0 + 0.28, 1.46, 0.24, [[(body, 7.2, C_TEXT, False)]], line_spacing=0.90, space_after=0)
         if i < 3:
-            line(sl, 10.28, y0 + 0.62, 12.78, y0 + 0.62, C_BORDER, 0.5)
+            line(sl, 10.28, y0 + 0.58, 12.78, y0 + 0.58, C_BORDER, 0.5)
     add_table(
         sl,
         0.22,
-        5.34,
+        5.16,
         12.90,
-        0.98,
-        ["入口组", "先问什么", "这组的价值"],
-        [
-            [group_lines[0], "系统位置 / 客户 / 采购触发点", group_notes[0][0]],
-            [group_lines[1], "接口要求 / 温控目标 / 方案边界", group_notes[1][0]],
-            [group_lines[2], "泵型边界 / 替代关系 / 品牌进入门槛", group_notes[2][0]],
-        ],
-        col_widths=[2.10, 4.10, 6.70],
+        1.18,
+        ["入口组", "优先补谁", "先问什么", "扩名单动作"],
+        parsed_rows,
+        col_widths=[2.10, 2.70, 3.30, 4.80],
         alt_fill=C_PANEL,
         first_col_style=True,
     )
-    evidence_bar(sl, 0.22, 6.62, 12.90, 0.56, evidence_items[:3], header="Key takeaway")
-    _one_line(sl, 0.22, 7.28, 10.60, 0.10, "来源：源材料分析、公司入口地图判断与锁定构建包。", 5.8, C_GREY, False)
+    evidence_bar(sl, 0.22, 6.52, 12.90, 0.42, takeaway_lines, header="核心收束")
+    _one_line(sl, 0.22, 7.10, 10.60, 0.10, "来源：源材料分析、公司入口地图判断与锁定构建包。", 5.8, C_GREY, False)
 
 
 def render_ref_green_finance_three_stage_timeline_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

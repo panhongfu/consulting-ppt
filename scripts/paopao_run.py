@@ -6721,9 +6721,10 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 while len(company_groups) < 4:
                     company_groups.append(["冷却系统商", "热管理方案商", "泵供应商", "设备集成商 / 客户侧入口"][len(company_groups)])
                 decision_rows = [
-                    ("优先入口", "先从冷却系统商和热管理方案商入手，最容易碰到真实液冷/热管理项目。"),
-                    ("第二入口", "再补泵供应商与设备集成侧，验证泵位边界、项目名单和客户触达路径。"),
-                    ("执行提醒", "公司地图不是名单墙；每一组都要说明为什么值得问、问什么、怎么继续扩名单。"),
+                    ("先看系统商", "先锁定系统位置、客户类型与采购触发点，最容易碰到真实液冷/热管理项目。"),
+                    ("再看方案商", "再核实接口要求、温控目标与冗余设计，避免只停留在产品描述。"),
+                    ("再看泵厂商", "再验证泵位边界、替代关系与品牌进入门槛，判断是不是现实切入点。"),
+                    ("最后补交叉点", "沿项目 / 客户 / 岗位继续扩，把名单落到真实接口人，而不是停在公司名。"),
                 ]
                 return {{
                     "thesis": title_hint,
@@ -6738,7 +6739,24 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                             ],
                         }}
                     ],
-                    "proof_points": [{{"title": item, "body": fit_text(f"围绕“{{item}}”补项目、岗位和客户线索。", 44)}} for item in company_groups],
+                    "proof_points": [
+                        {{
+                            "title": company_groups[0],
+                            "body": "优先补谁：系统商 / 方案交叉接口人；先问什么：系统位置、客户与采购触发点；扩名单动作：沿项目 / 客户 / 岗位继续扩。",
+                        }},
+                        {{
+                            "title": company_groups[1],
+                            "body": "优先补谁：方案架构 / 温控定义人；先问什么：接口要求、温控目标与冗余设计；扩名单动作：沿系统方案 / 模组 / 冗余配置继续扩。",
+                        }},
+                        {{
+                            "title": company_groups[2],
+                            "body": "优先补谁：泵应用 / 选型判断人；先问什么：泵型边界、替代关系与进入门槛；扩名单动作：沿品牌白名单 / 工艺场景 / 替换案例继续扩。",
+                        }},
+                        {{
+                            "title": company_groups[3],
+                            "body": "优先补谁：项目经理 / 设备集成交叉岗位；先问什么：设备型号、项目案例与终端客户；扩名单动作：沿项目 / 客户 / 系统接口人继续扩。",
+                        }},
+                    ],
                     "decision_items": decision_rows,
                     "chart": {{"title": "入口组", "categories": company_groups[:3], "series": [("优先级", [3, 2, 2][:len(company_groups[:3])])], "chart_type": "bar"}},
                     "region": main_region(),
