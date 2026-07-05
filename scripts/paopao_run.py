@@ -3424,6 +3424,13 @@ def prompt_candidate_score(
     ):
         score -= 360
         reasons.append("company_performance_not_closing_page=-360")
+    if template == "06E_strategic_options_quadrant.md" and not re.search(
+        r"象限|矩阵|优先级|筛选|取舍|对比路径|总结建议|收束|打法|启示|聚焦|突破|recommend|strategy|next|closing|quadrant|matrix|priority|trade.?off|archetype",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 320
+        reasons.append("strategy_quadrant_non_matrix_page=-320")
     if template == "16C_expert_role_map.md" and not re.search(
         r"画像|角色|搜人|怎么找|样本池|expert profile|role map|who to interview",
         story_text,
@@ -3459,6 +3466,27 @@ def prompt_candidate_score(
     ):
         score -= 320
         reasons.append("application_priority_non_scan_page=-320")
+    if template == "05B_landscape_zone_grid.md" and not re.search(
+        r"竞争格局|替代边界|主流方案|进口品牌|白名单|品牌主导|公司地图|玩家地图|landscape|battlefield|zone|map",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 340
+        reasons.append("landscape_grid_non_competition_page=-340")
+    if template == "14G_single_chart_insight_rail.md" and re.search(
+        r"机会判断|值得跟踪|市场仍小|价格敏感|门槛并不高|新机会|机会赛道|opportunity|worth tracking",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score += 180
+        reasons.append("single_chart_opportunity_bonus=180")
+    if template == "10B_policy_timeline_impact.md" and not re.search(
+        r"政策|阶段|时间线|演进|里程碑|timeline|stage|policy|pathway|journey",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 360
+        reasons.append("policy_timeline_non_stage_page=-360")
     if template == "09A_recommendation_roadmap.md" and not re.search(
         r"行动|路线|阶段|下一步|roadmap|path|agenda|访谈路径|推进",
         story_text,

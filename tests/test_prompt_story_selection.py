@@ -1,5 +1,8 @@
 import importlib.util
+import json
 import sys
+import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -15,6 +18,104 @@ spec.loader.exec_module(paopao_run)
 
 
 class PromptStorySelectionTests(unittest.TestCase):
+    def _krohne_ten_page_story(self) -> list[dict[str, object]]:
+        return [
+            {"slide": 1, "role": "综述", "title": "科隆中国区电磁流量计业务仍具规模，但经营重心已从增长转向防守", "brief": "先交代规模、组织和战略姿态。", "core_claim": "科隆中国区仍是外资主流玩家，但经营重点已转向守规模和守毛利。"},
+            {"slide": 2, "role": "组织经营", "title": "连续下滑、费用削减与组织收缩叠加，说明科隆当前更像防守型经营", "brief": "单独拆开经营与组织状态，不和产品结构混在一页。", "core_claim": "组织收缩和费用压缩正在削弱增长弹性。"},
+            {"slide": 3, "role": "产品结构", "title": "销售额仍高度集中于 4300、4050、2050 三个主力型号", "brief": "单独解释型号贡献结构。", "core_claim": "少数主力型号决定了电磁业务的主要收入底盘。"},
+            {"slide": 4, "role": "定价机制", "title": "真实价格分层更多由配置组合决定，而不是由口径本身决定", "brief": "讲电极、衬里、防爆、协议和安装形式。", "core_claim": "配置型差异比标准型号差异更影响成交价。"},
+            {"slide": 5, "role": "价格机制", "title": "官方表价已基本失真，真实成交价由折扣审批、渠道层级和毛利要求共同塑造", "brief": "解释表价、经销价和终端价。", "core_claim": "真实成交价不是表价折算，而是多重审批与渠道规则的结果。"},
+            {"slide": 6, "role": "渠道治理", "title": "代理体系的核心作用更像风险转移与毛利管控，而不是积极扩张新行业", "brief": "单独讲内外销售、授权和渠道管理。", "core_claim": "科隆当前对渠道的治理目标偏向守风险和守毛利。"},
+            {"slide": 7, "role": "应用结构", "title": "船舶与数据中心是相对明确的方向，但其他行业机会并不均衡", "brief": "拆开行业方向，不只讲数据中心。", "core_claim": "公司当前真正点名的突破方向并不多，行业投入相对聚焦。"},
+            {"slide": 8, "role": "机会判断", "title": "数据中心液冷值得跟踪，但市场仍小、价格敏感且门槛并不高", "brief": "保留克制判断。", "core_claim": "数据中心是新机会，但还不是高确定性高门槛赛道。"},
+            {"slide": 9, "role": "竞争格局", "title": "白名单格局仍以进口品牌为主导，国产品牌开始进入但位置尚不稳固", "brief": "单独讲数据中心品牌格局。", "core_claim": "进口品牌仍占主导，国产替代处于进入阶段。"},
+            {"slide": 10, "role": "总结建议", "title": "在价格走低和组织收缩背景下，科隆更应聚焦高配置场景与少数明确行业突破口", "brief": "收束全篇。", "core_claim": "真正的策略重点应是高配置高毛利场景，而不是泛行业低价铺量。"},
+        ]
+
+    def _krohne_ten_page_plan(self) -> dict[str, object]:
+        slides = self._krohne_ten_page_story()
+
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-story-") as tmp:
+            task_dir = Path(tmp)
+            analysis_dir = task_dir / "analysis"
+            analysis_dir.mkdir(parents=True, exist_ok=True)
+            (task_dir / "paopao_task.json").write_text(
+                json.dumps(
+                    {
+                        "task_name": "krohne-10p-temp",
+                        "page_count": 10,
+                        "language": "zh",
+                        "pipeline_mode": "direct_pptx",
+                        "status": "initialized",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            (analysis_dir / "slide_story.json").write_text(
+                json.dumps({"language": "zh", "slides": slides}, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            (analysis_dir / "analysis_report.md").write_text(
+                textwrap.dedent(
+                    """
+                    ## 一、完整阅读
+                    - 已完整阅读专家访谈纪要全文，并按经营状态、产品结构、配置定价、渠道治理、行业方向和数据中心机会重组分析。
+
+                    ## 二、证据地图
+                    - 公司整体营收约 14 亿元，电磁业务约 7-8 亿多元，销售约 140-150 人。
+                    - 4300、4050、2050 三大主力型号贡献 60%-70% 销售额。
+                    - 电极、衬里、防爆、协议、安装形式共同决定配置型价格分层。
+                    - 常规折扣约 4-5 折，市场低价项目可到三几折，终端价约为经销商拿货价 1.2 倍。
+                    - 内外销售约五五开，代理体系承担回款与坏账风险，渠道支持体系偏弱。
+                    - 船舶与数据中心是相对明确方向，数据中心口径主要在 DN150-DN700。
+                    - 白名单仍以科隆、E+H、罗斯蒙特/艾默生、西门子等进口品牌为主，国产品牌开始进入。
+
+                    ## 三、核心判断
+                    - 这份材料的真正价值不是证明科隆仍有规模，而是说明其经营逻辑、价格机制与渠道治理都已进入偏防守阶段。
+                    - 如果把产品结构、配置定价、价格审批、渠道治理和数据中心机会压在 5 页里，很多关键机制会被挤掉。
+                    - 因此 10 页版本应把经营状态、产品结构、定价机制、渠道逻辑、行业方向、机会判断和竞争格局分开。
+
+                    ## 四、逐页证据规划
+                    ### 第 8 页：机会判断
+                    应包含的证据：
+                    - DN150-DN700
+                    - 测水可用 2000 系列
+                    - 科隆两三千万级收入
+                    - 两亿元级市场讨论
+                    ### 第 9 页：竞争格局
+                    应包含的证据：
+                    - 进口品牌主导白名单
+                    - 国产品牌开始进入
+                    - 技术门槛不高
+
+                    ## 五、限制与边界
+                    - 单一专家访谈不等于市场终局事实。
+                    """
+                ).strip()
+                + "\n",
+                encoding="utf-8",
+            )
+
+            return paopao_run.select_prompt_plan(task_dir, expected=10, topic="科隆电磁流量计专家访谈纪要")
+
+    def test_krohne_ten_page_competition_story_prefers_landscape_grid_over_roadmap(self) -> None:
+        plan = self._krohne_ten_page_plan()
+        slide9 = plan["slides"][8]
+
+        self.assertEqual(slide9["role"], "竞争格局")
+        self.assertEqual(slide9["selected_template"], "05B_landscape_zone_grid.md")
+        self.assertEqual(slide9["native_component"], "render_user_reference_04_landscape_zones_page")
+
+    def test_krohne_ten_page_opportunity_story_avoids_policy_timeline_template(self) -> None:
+        plan = self._krohne_ten_page_plan()
+        slide8 = plan["slides"][7]
+
+        self.assertEqual(slide8["role"], "机会判断")
+        self.assertNotEqual(slide8["selected_template"], "10B_policy_timeline_impact.md")
+        self.assertEqual(slide8["selected_template"], "14G_single_chart_insight_rail.md")
+
     def test_prompt_story_text_keeps_title_and_core_claim(self) -> None:
         story = {
             "role": "总结建议",
