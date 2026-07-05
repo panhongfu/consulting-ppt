@@ -20,14 +20,17 @@
 | `07B_value_chain_layer_map.md` | `value_chain_layer_map` | 用分层价值链 + 角色说明 + 右侧判断讲清产业链、利润层与切入点 |
 | `09A_recommendation_roadmap.md` | `recommendation_roadmap` | 用行动主线 + 条件说明 + 判断栏，收束成一页总结建议或实施路径 |
 | `10B_policy_timeline_impact.md` | `policy_timeline_impact` | 用时间轴 / 阶段带 + 影响说明讲清政策变化、监管节点或行业演进 |
+| `11F_decomposition_sizing_bridge.md` | `decomposition_sizing_bridge` | 用桥接/瀑布/拆解结构讲清市场 sizing、收入池、利润池或增量机会测算 |
 | `12A_definition_classification_pyramid.md` | `definition_classification_pyramid` | 用定义区 + 分层模型 + 分类说明统一口径并建立理解框架 |
 | `14D_headline_metrics_with_charts.md` | `headline_metrics_with_charts` | 用头部 KPI + 趋势图做高管仪表盘页面 |
 | `14E_company_overview_dashboard.md` | `company_overview_dashboard` | 主体画像 + KPI + 双图 + 右侧能力卡的高密度公司综述页 |
 | `14F_supply_demand_dashboard.md` | `supply_demand_dashboard` | 供需双证据 + 机会卡的 dashboard 页面 |
 | `14G_single_chart_insight_rail.md` | `single_chart_insight_rail` | 用单主图 + 右侧判断栏 + 底部证据层做单图洞察页 |
 | `14H_dual_chart_synthesis_dashboard.md` | `dual_chart_synthesis_dashboard` | 用两张互补图表 + 综合解读带支撑同一结论 |
+| `15A_company_performance_board.md` | `company_performance_board` | 用 KPI + 趋势图 + 解读卡讲清公司业绩变化及其经营逻辑 |
 | `16A_pricing_status_table.md` | `pricing_status_table` | 用顶部价格状态卡 + 中部宽表，把定价、折扣、渠道层级或产品分层讲清楚 |
 | `19A_center_framework_satellite.md` | `center_framework_satellite` | 用中心框架 + 外围卫星说明 + 底部判断讲清机制、能力协同或转型操作系统 |
+| `20A_procurement_decision_sheet.md` | `procurement_decision_sheet` | 站在采购/决策视角整理筛选标准、风险点和下一步动作的高管判断页 |
 
 ## 使用提醒
 

@@ -1939,8 +1939,16 @@ PROMPT_ROLE_FAMILY_PREFERENCES = [
         {"process-flow": 34, "four-quadrant": 20, "row-stack": 14, "dashboard": 12, "center-radial": 4, "waterfall": -18},
     ),
     (
+        re.compile(r"拆解|测算|桥接|瀑布|sizing|bridge|waterfall|decomposition|ebitda|revenue bridge|cost bridge", re.IGNORECASE),
+        {"waterfall": 42, "dashboard": 18, "large-grid": 12, "full-table": 8},
+    ),
+    (
         re.compile(r"细分|赛道|品类|对比|segment|category|compare|matrix", re.IGNORECASE),
         {"full-table": 38, "large-grid": 28, "three-column": 18, "dashboard": 10},
+    ),
+    (
+        re.compile(r"业绩|财务|营收|利润|利润率|毛利|订单|收入|performance|financial|revenue|margin|profit|orders?", re.IGNORECASE),
+        {"kpi-hero": 40, "dashboard": 34, "large-grid": 16, "waterfall": 10},
     ),
     (
         re.compile(r"机会落点|产业链|供应链|链路|主体|value chain|supply chain|winners?|map", re.IGNORECASE),
@@ -1957,6 +1965,10 @@ PROMPT_ROLE_FAMILY_PREFERENCES = [
     (
         re.compile(r"框架|主框架|卫星|系统图|框架图|framework|satellite|hub and spoke|hub-spoke|network", re.IGNORECASE),
         {"complex-argument": 44, "two-column": 18, "process-flow": 12},
+    ),
+    (
+        re.compile(r"采购|筛选|关注点|决策要点|vendor|supplier|procurement|decision|selection criteria|buying", re.IGNORECASE),
+        {"complex-argument": 40, "two-column": 22, "four-quadrant": 18, "three-column": 12},
     ),
     (
         re.compile(r"革命|阶段|跃迁|时间|演化|revolution|phase|timeline", re.IGNORECASE),
@@ -1980,6 +1992,9 @@ PROMPT_TEMPLATE_KEYWORD_BONUSES = [
     (re.compile(r"细分|赛道|品类|segment|category", re.IGNORECASE), "16A_pricing_status_table.md", 18),
     (re.compile(r"左右对比|双栏|对照|前后|a/b|vs\\.?|versus|mirror|比较两种|路径对比", re.IGNORECASE), "01F_dual_column_comparison.md", 120),
     (re.compile(r"中心框架|卫星|主框架|框架图|framework|satellite|hub and spoke|network", re.IGNORECASE), "19A_center_framework_satellite.md", 150),
+    (re.compile(r"拆解|测算|桥接|瀑布|sizing|bridge|waterfall|decomposition|ebitda", re.IGNORECASE), "11F_decomposition_sizing_bridge.md", 140),
+    (re.compile(r"业绩|财务|营收|利润|利润率|毛利|订单|收入|performance|financial|revenue|margin|profit", re.IGNORECASE), "15A_company_performance_board.md", 130),
+    (re.compile(r"采购|筛选|关注点|决策要点|vendor|supplier|procurement|decision|selection criteria|buying", re.IGNORECASE), "20A_procurement_decision_sheet.md", 140),
 ]
 PROMPT_RENDER_RISK_PENALTY_BY_TEMPLATE = {
     "13D_hub_spoke_ecosystem.md": 120,
@@ -3295,6 +3310,13 @@ def prompt_candidate_score(
     if family == "divider-cover" and not re.search(r"封面|章节|section|cover|divider", story_text, re.IGNORECASE):
         score -= 5000
         reasons.append("body_section_break_forbidden=-5000")
+    if template == "15A_company_performance_board.md" and re.search(
+        r"总结建议|收束|打法|启示|聚焦|突破|recommend|strategy|next|roadmap|closing",
+        story_text,
+        re.IGNORECASE,
+    ):
+        score -= 360
+        reasons.append("company_performance_not_closing_page=-360")
     if native_component == "dense_exhibit_mosaic" and not explicit_native_component:
         score -= 160
         reasons.append("fallback_dense_mosaic=-160")
@@ -3453,11 +3475,14 @@ def explicit_story_template_hint(story: dict[str, str]) -> str:
         (("archetype_matrix_decision_rail", "strategic_options_quadrant", "06e_strategic_options_quadrant"), "06E_strategic_options_quadrant.md"),
         (("render_market_status_page", "single_chart_insight_rail", "market_status"), "14G_single_chart_insight_rail.md"),
         (("render_user_reference_02_market_dual_panel_page", "dual_column_comparison", "dual column comparison"), "01F_dual_column_comparison.md"),
+        (("render_user_reference_06_ebitda_bridge_page", "decomposition_sizing_bridge", "sizing bridge"), "11F_decomposition_sizing_bridge.md"),
         (("kpi_chart_dashboard", "chart_insight_cards", "headline_metrics_with_charts"), "14D_headline_metrics_with_charts.md"),
         (("dashboard_insight_rail", "dashboard insight rail", "right-side insight rail"), "14D_headline_metrics_with_charts.md"),
         (("implementation_agenda_grid", "implementation agenda", "chevron_with_detail_rows", "initiative_rollout_matrix"), "09A_recommendation_roadmap.md"),
         (("evaluation_matrix_summary", "assessment_matrix", "cross_tab_matrix", "comparison_table_with_summary"), "04C_comparison_table_with_summary.md"),
+        (("render_ref_coffee_penetration_dashboard_page", "company_performance_board", "performance board"), "15A_company_performance_board.md"),
         (("render_ref_sapiens_growth_indicator_network_page", "center_framework_satellite", "framework satellite"), "19A_center_framework_satellite.md"),
+        (("render_decision_memo_page", "procurement_decision_sheet", "decision sheet"), "20A_procurement_decision_sheet.md"),
         (("market_bubble_opportunity_map", "bubble opportunity", "growth profit map"), "01E_sensitivity_driver_analysis.md"),
         (("render_policy_impact_page", "maturity_stage_landscape", "stage landscape", "value pool maturity", "stage_evolution"), "10B_policy_timeline_impact.md"),
         (("driver_decomposition_tree", "revenue_decomposition", "cost_driver_decomposition", "driver tree"), "11E_revenue_decomposition.md"),

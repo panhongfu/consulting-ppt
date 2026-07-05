@@ -98,6 +98,60 @@ class PromptStorySelectionTests(unittest.TestCase):
 
         self.assertGreater(quadrant_score, driver_rail_score)
 
+    def test_summary_priority_story_still_prefers_strategy_quadrant_over_company_performance_board(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "总结建议",
+            "brief": "收束前文，给出渠道、竞争与行业打法启示。",
+            "title": "在价格走低与组织收缩并存的背景下，科隆更应聚焦高配置场景与明确突破行业",
+            "core_claim": "科隆更应守住高配置与高毛利场景，并围绕少数明确行业突破口推进。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        quadrant_score, _ = paopao_run.prompt_candidate_score(
+            by_template["06E_strategic_options_quadrant.md"],
+            story_text,
+            5,
+            5,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        performance_score, _ = paopao_run.prompt_candidate_score(
+            by_template["15A_company_performance_board.md"],
+            story_text,
+            5,
+            5,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(quadrant_score, performance_score)
+
     def test_strategy_quadrant_is_not_bucketed_as_generic_cellular_grid(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
         by_template = {item["template"]: item for item in catalog}
@@ -152,6 +206,27 @@ class PromptStorySelectionTests(unittest.TestCase):
                 },
                 "19A_center_framework_satellite.md",
             ),
+            (
+                {
+                    "role": "拆解测算",
+                    "brief": "请用 render_user_reference_06_ebitda_bridge_page 做市场拆解与桥接测算。",
+                },
+                "11F_decomposition_sizing_bridge.md",
+            ),
+            (
+                {
+                    "role": "公司业绩",
+                    "brief": "更接近 render_ref_coffee_penetration_dashboard_page 的业绩分析页。",
+                },
+                "15A_company_performance_board.md",
+            ),
+            (
+                {
+                    "role": "采购决策",
+                    "brief": "请用 render_decision_memo_page 做采购关注点与决策要点页。",
+                },
+                "20A_procurement_decision_sheet.md",
+            ),
         ]
 
         catalog = paopao_run.load_prompt_catalog()
@@ -163,10 +238,10 @@ class PromptStorySelectionTests(unittest.TestCase):
                 self.assertEqual(hinted, expected)
                 self.assertIn(hinted, templates)
 
-    def test_prompt_catalog_expands_to_twenty_core_templates(self) -> None:
+    def test_prompt_catalog_expands_to_twenty_three_core_templates(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
 
-        self.assertGreaterEqual(len(catalog), 20)
+        self.assertGreaterEqual(len(catalog), 23)
 
     def test_compare_story_prefers_dual_column_comparison_over_table_summary(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
@@ -276,6 +351,168 @@ class PromptStorySelectionTests(unittest.TestCase):
 
         self.assertGreater(framework_score, engines_score)
 
+    def test_decomposition_story_prefers_sizing_bridge_over_pricing_table(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "拆解测算",
+            "brief": "需要把市场规模由装机量、单机点位、更新周期和ASP逐层拆开，并写清核心假设，不适合只做价格宽表。",
+            "title": "目标市场规模可以拆解为装机基础、替换频率与单点价值三层驱动，其中更新周期决定弹性",
+            "core_claim": "先把总量拆解路径与假设写清，比直接报一个市场规模数字更有说服力。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        bridge_score, _ = paopao_run.prompt_candidate_score(
+            by_template["11F_decomposition_sizing_bridge.md"],
+            story_text,
+            3,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        table_score, _ = paopao_run.prompt_candidate_score(
+            by_template["16A_pricing_status_table.md"],
+            story_text,
+            3,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(bridge_score, table_score)
+
+    def test_company_performance_story_prefers_performance_board_over_company_overview(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "公司业绩",
+            "brief": "需要展示收入、利润率和订单变化，并解释业绩承压来自哪些经营因素，不是公司概览页。",
+            "title": "公司近两年营收仍有韧性，但利润率承压说明增长质量正在被价格与费用结构侵蚀",
+            "core_claim": "真正需要解释的不是规模本身，而是收入、利润和订单背后的经营逻辑变化。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        performance_score, _ = paopao_run.prompt_candidate_score(
+            by_template["15A_company_performance_board.md"],
+            story_text,
+            2,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        overview_score, _ = paopao_run.prompt_candidate_score(
+            by_template["14E_company_overview_dashboard.md"],
+            story_text,
+            2,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(performance_score, overview_score)
+
+    def test_procurement_decision_story_prefers_decision_sheet_over_thesis_risk_summary(self) -> None:
+        catalog = paopao_run.load_prompt_catalog()
+        by_template = {item["template"]: item for item in catalog}
+        story = {
+            "role": "采购决策",
+            "brief": "需要站在采购方角度整理筛选标准、风险点和下一步动作，让读者知道该怎么判断供应商，不是一般总结页。",
+            "title": "从采购决策角度看，真正决定是否推进合作的是认证门槛、交付稳定性与总拥有成本",
+            "core_claim": "应先围绕筛选标准和风险对应关系做决策梳理，再决定是否进入商务推进。",
+        }
+        story_text = paopao_run.prompt_story_text(story, "")
+
+        procurement_score, _ = paopao_run.prompt_candidate_score(
+            by_template["20A_procurement_decision_sheet.md"],
+            story_text,
+            5,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+        summary_score, _ = paopao_run.prompt_candidate_score(
+            by_template["05A_pain_point_cards.md"],
+            story_text,
+            5,
+            6,
+            {},
+            set(),
+            set(),
+            {},
+            set(),
+            set(),
+            {},
+            "",
+            "",
+            "",
+            0,
+            1,
+            2,
+            1,
+        )
+
+        self.assertGreater(procurement_score, summary_score)
+
     def test_new_templates_expose_shared_component_contracts(self) -> None:
         catalog = paopao_run.load_prompt_catalog()
         by_template = {item["template"]: item for item in catalog}
@@ -287,6 +524,18 @@ class PromptStorySelectionTests(unittest.TestCase):
         self.assertEqual(
             by_template["19A_center_framework_satellite.md"]["shared_components"],
             ["C02", "C04", "C06"],
+        )
+        self.assertEqual(
+            by_template["11F_decomposition_sizing_bridge.md"]["shared_components"],
+            ["C02", "C06"],
+        )
+        self.assertEqual(
+            by_template["15A_company_performance_board.md"]["shared_components"],
+            ["C01", "C06"],
+        )
+        self.assertEqual(
+            by_template["20A_procurement_decision_sheet.md"]["shared_components"],
+            ["C03", "C06"],
         )
 
     def test_value_chain_template_gets_base_component_variant(self) -> None:
