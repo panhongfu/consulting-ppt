@@ -10536,22 +10536,22 @@ def check_pptx_actual_previews(
     try:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        issues.append(f"qa/pptx_actual_manifest.json cannot be parsed: {exc}")
+        issues.append(f"qa/pptx_actual_manifest.json 无法解析：{exc}")
         return None
     if data.get("schema") != PPTX_ACTUAL_PREVIEW_MANIFEST_SCHEMA:
-        issues.append(f"qa/pptx_actual_manifest.json schema must be {PPTX_ACTUAL_PREVIEW_MANIFEST_SCHEMA}")
+        issues.append(f"qa/pptx_actual_manifest.json 的 schema 必须是 {PPTX_ACTUAL_PREVIEW_MANIFEST_SCHEMA}")
     if data.get("expected_pages") != expected:
-        issues.append("qa/pptx_actual_manifest.json expected_pages does not match current task")
+        issues.append("qa/pptx_actual_manifest.json 的 expected_pages 与当前任务不一致")
     if pptx is not None:
         recorded_pptx = _resolve_task_path(task_dir, data.get("source_pptx"))
         if recorded_pptx is None or not recorded_pptx.exists():
-            issues.append("qa/pptx_actual_manifest.json source_pptx is missing or invalid")
+            issues.append("qa/pptx_actual_manifest.json 的 source_pptx 缺失或无效")
         elif recorded_pptx.resolve() != pptx.resolve():
-            issues.append("qa/pptx_actual_manifest.json source_pptx must match the checked PPTX")
+            issues.append("qa/pptx_actual_manifest.json 的 source_pptx 必须与当前检查的 PPTX 一致")
         elif data.get("pptx_sha256") != sha256_file(pptx):
-            issues.append("qa/pptx_actual_manifest.json pptx_sha256 does not match the current PPTX")
+            issues.append("qa/pptx_actual_manifest.json 的 pptx_sha256 与当前 PPTX 不一致")
         if not file_is_after_path(manifest_path, pptx):
-            issues.append("qa/pptx_actual_manifest.json is older than the checked PPTX; rerender actual previews")
+            issues.append("qa/pptx_actual_manifest.json 早于当前检查的 PPTX；请重新渲染真实预览图")
     slides = data.get("slides")
     if not isinstance(slides, list) or len(slides) != expected:
         found = len(slides) if isinstance(slides, list) else 0
@@ -10783,17 +10783,17 @@ def check_delivery_files(
         ]
         if len(pptx_delivery) != 1:
             issues.append(
-                "delivery directory must contain exactly one user-facing PPTX: "
+                "delivery 目录中必须恰好有 1 个面向用户的 PPTX："
                 + str(delivery_dir)
             )
         if not html_source_only and not direct_pptx and len(image_delivery) != expected:
             issues.append(
-                f"delivery directory must contain exactly {expected} user-facing slide image(s) under delivery/images; "
-                f"found {len(image_delivery)}"
+                f"delivery/images 下必须恰好有 {expected} 张面向用户的页面图片；"
+                f"当前只找到 {len(image_delivery)} 张"
             )
         if forbidden_delivery:
             issues.append(
-                "delivery directory contains internal or temporary files: "
+                "delivery 目录中包含内部文件或临时文件："
                 + ", ".join(str(p.relative_to(delivery_dir)) for p in forbidden_delivery)
             )
     if require_final_pass:
@@ -10898,9 +10898,9 @@ def write_pipeline_pass(
         "pptx_sha256": sha256_file(pptx),
         "pipeline_counts": pipeline_counts,
         "policy": (
-            "Delivery publishing is allowed only after the declared production path passes its checks. "
-            "HTML-source-only delivery uses one-pass structural/render checks; deck_frame direct delivery uses "
-            "analysis/prompt selection plus PPTX structure checks; Image2 legacy paths still require visual review checks."
+            "只有声明的生产路径通过校验后，才允许发布交付物。"
+            "HTML-source-only 路径执行一次结构与渲染检查；deck_frame 直接交付路径执行"
+            " analysis / 页型选择 + PPTX 结构检查；旧版 Image2 路径仍要求视觉复核。"
         ),
     }
     path = pipeline_pass_path(task_dir)
@@ -10986,13 +10986,13 @@ def final_delivery_pass_issues(task_dir: Path, expected: int, pptx: Path | None)
     if pptx is not None:
         recorded_pptx = _resolve_task_path(task_dir, data.get("source_pptx"))
         if recorded_pptx is None or not recorded_pptx.exists():
-            issues.append("qa/final_delivery_pass.json source_pptx is missing or invalid")
+            issues.append("qa/final_delivery_pass.json 的 source_pptx 缺失或无效")
         elif recorded_pptx.resolve() != pptx.resolve():
-            issues.append("qa/final_delivery_pass.json source_pptx does not match the current PPTX")
+            issues.append("qa/final_delivery_pass.json 的 source_pptx 与当前 PPTX 不一致")
         elif data.get("pptx_sha256") != sha256_file(pptx):
-            issues.append("qa/final_delivery_pass.json pptx_sha256 does not match the current PPTX")
+            issues.append("qa/final_delivery_pass.json 的 pptx_sha256 与当前 PPTX 不一致")
     if not isinstance(data.get("delivery_files"), list):
-        issues.append("qa/final_delivery_pass.json delivery_files must be present")
+        issues.append("qa/final_delivery_pass.json 必须包含 delivery_files")
     return issues
 
 
@@ -11024,7 +11024,7 @@ def cmd_audit_task(args: argparse.Namespace) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = args.pages or expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+        raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
     pptx = _resolve_pptx_arg(task_dir, args.pptx)
 
     stage_results: dict[str, dict[str, object]] = {}
@@ -11124,7 +11124,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     task_dir = Path(args.task_dir).resolve()
     expected = args.pages or expected_pages_from_task(task_dir)
     if not expected:
-        raise SystemExit("Missing expected page count. Pass --pages or initialize task with --pages.")
+        raise SystemExit("缺少预期页数。请传入 --pages，或在初始化任务时提供 --pages。")
 
     stage = args.stage
     issues: list[str] = []

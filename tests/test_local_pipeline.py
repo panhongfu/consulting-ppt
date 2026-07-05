@@ -27,6 +27,16 @@ class LocalPipelineTests(unittest.TestCase):
         self.assertNotIn("only when explicitly requested", visibility_text)
         self.assertNotIn("short user-facing completion summary", visibility_text)
 
+        pipeline_state_text = (ROOT / "scripts" / "paopao_pipeline_state.py").read_text(encoding="utf-8")
+        self.assertNotIn("Continuation mode:", pipeline_state_text)
+        self.assertNotIn("the requested output language", pipeline_state_text)
+        self.assertNotIn("slides must be a list", pipeline_state_text)
+
+        runner_text = (ROOT / "scripts" / "paopao_run.py").read_text(encoding="utf-8")
+        self.assertNotIn("delivery directory must contain exactly one user-facing PPTX", runner_text)
+        self.assertNotIn("delivery_files must be present", runner_text)
+        self.assertNotIn("source_pptx is missing or invalid", runner_text)
+
     def test_doctor_and_make_deck_errors_are_localized(self) -> None:
         doctor = subprocess.run(
             ["python3", str(RUNNER), "doctor"],
@@ -74,6 +84,24 @@ class LocalPipelineTests(unittest.TestCase):
         finalize_combined = f"{finalize.stdout}\n{finalize.stderr}"
         self.assertIn("缺少预期页数", finalize_combined)
         self.assertNotIn("Missing expected page count", finalize_combined)
+
+        with tempfile.TemporaryDirectory(prefix="paopao-localize-check-") as tmp:
+            check_cmd = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "check",
+                    "--task-dir",
+                    tmp,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(check_cmd.returncode, 0)
+        check_combined = f"{check_cmd.stdout}\n{check_cmd.stderr}"
+        self.assertIn("缺少预期页数", check_combined)
+        self.assertNotIn("Missing expected page count", check_combined)
 
     def test_public_release_guard_no_longer_crashes_on_removed_manifest(self) -> None:
         guard = subprocess.run(

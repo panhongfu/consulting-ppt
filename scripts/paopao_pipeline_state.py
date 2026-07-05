@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Direct-PPTX pipeline state and next-step controller for Paopao tasks."""
+"""Paopao 直接 PPTX 产线的阶段状态与下一步控制器。"""
 
 from __future__ import annotations
 
@@ -12,10 +12,8 @@ try:
 except Exception:
     def user_progress_contract() -> str:
         return (
-            "User-visible progress contract: progress updates may say only plain outcomes such as reading "
-            "materials, preparing the deck, building the editable PPT, or checking quality. Do not expose "
-            "internal mechanics, filenames, source-reading fallbacks, QA artifacts, runtime assets, templates, "
-            "prompts, or pipeline details."
+            "用户可见进度合同：进度更新只能说普通结果，例如读材料、整理页面、生成可编辑 PPT 或检查质量。"
+            "不要暴露内部机制、文件名、读源补偿手段、质检产物、运行时资产、模板、提示词或流水线细节。"
         )
 
 DIRECT_PPTX_MODE = "direct_pptx"
@@ -45,7 +43,7 @@ def _task_language(task_dir: Path) -> str:
         data = json.loads((task_dir / "paopao_task.json").read_text(encoding="utf-8"))
     except Exception:
         data = {}
-    return str(data.get("language", "") or "").strip() or "the requested output language"
+    return str(data.get("language", "") or "").strip() or "用户要求的输出语言"
 
 
 def _continuation_instruction(task_dir: Path) -> str:
@@ -62,9 +60,9 @@ def _continuation_instruction(task_dir: Path) -> str:
     if previous <= 0 or end < start:
         return ""
     return (
-        f"Continuation mode: this is the same task, not a new deck. Preserve slides 1-{previous} and all "
-        f"existing work for those pages. Extend only slides {start}-{end}. Do not rewrite earlier analysis, "
-        "prompt selections, direct build packets, or PPTX pages unless a concrete QA issue requires a surgical fix.\n"
+        f"续写模式：这还是同一个任务，不是新建演示稿。请保留 1-{previous} 页，以及这些页面现有的全部成果。"
+        f"这次只补第 {start}-{end} 页。除非有某条具体质检问题要求精修，否则不要改前面的分析、"
+        "页型选择、direct build packet 或 PPTX 页面。\n"
     )
 
 
@@ -97,28 +95,28 @@ def _direct_packet_refresh_issues(task_dir: Path, expected: int) -> list[str]:
     issues: list[str] = []
     current_contract_sha = sha256_text(DIRECT_BUILD_OUTPUT_CONTRACT)
     if data.get("schema") != "paopao.direct_build_prompt_manifest.v1":
-        issues.append("qa/direct_build_prompt_manifest.json was created by an unsupported packet format")
+        issues.append("qa/direct_build_prompt_manifest.json 使用了当前不支持的 packet 格式")
     if data.get("expected_pages") != expected:
         issues.append(
-            f"qa/direct_build_prompt_manifest.json page count is stale: expected {expected}, found {data.get('expected_pages')}"
+            f"qa/direct_build_prompt_manifest.json 页数已过期：预期 {expected} 页，实际记录 {data.get('expected_pages')} 页"
         )
     if data.get("output_contract_sha256") != current_contract_sha:
         issues.append(
-            "qa/direct_build_prompt_manifest.json was created with older Paopao build rules; refresh packets for this same task"
+            "qa/direct_build_prompt_manifest.json 使用的是旧版 Paopao 构建规则；请在当前任务上刷新 packets"
         )
 
     slides = data.get("slides")
     if not isinstance(slides, list):
-        issues.append("qa/direct_build_prompt_manifest.json slides must be a list")
+        issues.append("qa/direct_build_prompt_manifest.json 的 slides 必须是列表")
         return issues
     if len(slides) != expected:
-        issues.append(f"qa/direct_build_prompt_manifest.json slides are stale: expected {expected}, found {len(slides)}")
+        issues.append(f"qa/direct_build_prompt_manifest.json 的 slides 已过期：预期 {expected} 页，实际记录 {len(slides)} 页")
     for entry in slides:
         if not isinstance(entry, dict):
             continue
         idx = entry.get("slide")
         if isinstance(idx, int) and entry.get("output_contract_sha256") != current_contract_sha:
-            issues.append(f"qa/direct_build_prompt_manifest.json slide {idx}: packet uses older Paopao build rules")
+            issues.append(f"qa/direct_build_prompt_manifest.json 第 {idx} 页 packet 使用了旧版 Paopao 构建规则")
         if isinstance(idx, int) and not str(entry.get("selected_native_component") or "").strip():
             issues.append(f"qa/direct_build_prompt_manifest.json 第 {idx} 页缺少选中的原生页型；请刷新 packets")
     return issues
