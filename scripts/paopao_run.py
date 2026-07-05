@@ -11077,7 +11077,8 @@ def _pptx_text_density_units(text: str) -> int:
     return int(round(len(text) + (PPTX_CJK_DENSITY_WEIGHT - 1.0) * cjk_chars))
 
 
-SUPPORTED_SHARED_COMPONENT_QA_IDS = {"C01", "C02", "C03", "C06"}
+SUPPORTED_SHARED_COMPONENT_QA_IDS = {"C01", "C02", "C03", "C04", "C06"}
+LOGIC_BAND_MARKER_RE = re.compile(r"^(?:S\d+|模块\d+|区块\d+|说明\d+|决策\d+|路径\d+|阶段\d+)$", re.IGNORECASE)
 
 
 def _pptx_shape_region(shape: object, slide_w: int, slide_h: int) -> dict[str, float]:
@@ -11102,6 +11103,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
     upper_ribbon_headings = 0
     upper_ribbon_bodies = 0
     bottom_footer = False
+    logic_band_positions: list[tuple[float, float]] = []
     right_rail_headings = 0
     right_rail_bodies = 0
     right_rail_text_chars = 0
@@ -11142,6 +11144,14 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
             and region["h"] <= 0.08
         ):
             bottom_footer = True
+
+        if (
+            text
+            and 0.14 <= region["y"] <= 0.55
+            and 0.02 <= region["h"] <= 0.08
+            and LOGIC_BAND_MARKER_RE.fullmatch(text)
+        ):
+            logic_band_positions.append((region["x"], region["y"]))
 
         is_right_side = (
             region["x"] >= 0.66
@@ -11188,6 +11198,11 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
         upper_ribbon_headings >= 2
         and (upper_ribbon_bodies >= 2 or upper_ribbon_headings >= 3)
     )
+    logic_bands = False
+    if len(logic_band_positions) >= 2:
+        xs = [x for x, _ in logic_band_positions]
+        ys = [y for _, y in logic_band_positions]
+        logic_bands = (max(xs) - min(xs) >= 0.20) or (max(ys) - min(ys) >= 0.12 and len(logic_band_positions) >= 3)
     right_thesis_rail = (
         right_rail_text_chars >= 40
         and right_rail_headings >= 1
@@ -11210,6 +11225,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
         "C01": top_kpi_ribbon,
         "C02": right_thesis_rail,
         "C03": decision_box,
+        "C04": logic_bands,
         "C06": bottom_footer,
     }
 
