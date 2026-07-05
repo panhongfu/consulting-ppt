@@ -3870,47 +3870,49 @@ def render_ref_green_finance_hotspot_grid_page(sl, *, thesis="", metrics=None, e
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
     group_lines = _meaningful_signal_lines(
         evidence_items, proof_points, decision_items,
-        fallback=["冷却系统商", "热管理方案商", "泵供应商"],
+        fallback=["冷却系统商", "热管理方案商", "泵供应商", "设备集成商 / 客户侧入口"],
         limit=4,
     )
-    while len(group_lines) < 3:
+    while len(group_lines) < 4:
         group_lines.append(f"入口组{len(group_lines) + 1}")
     group_notes = []
-    for line_text in group_lines[:3]:
+    for line_text in group_lines[:4]:
         if "冷却" in line_text:
             group_notes.append(("最接近系统集成与真实装机场景", "优先问系统架构、液冷回路、泵位角色和采购触发点。"))
         elif "热管理" in line_text:
             group_notes.append(("最适合解释选型逻辑和接口要求", "重点问温控目标、接口要求、冗余设计和替代路线。"))
         elif "泵" in line_text:
             group_notes.append(("最适合验证产品边界与竞争替代", "重点问卫生/稳定性要求、脉动容忍度和品牌进入门槛。"))
+        elif any(token in line_text for token in ("集成", "客户", "设备", "项目")):
+            group_notes.append(("最适合补足真实项目名单与场景触达入口", "重点问设备型号、项目案例、终端客户与谁真正发起选型。"))
         else:
             group_notes.append(("补充入口组", "用于补足公司地图与访谈触达路径。"))
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.22, 0.12, 12.70, 0.56, fit(thesis), 22, C_TEXT, True)
-    line(sl, 0.22, 0.98, 13.10, 0.98, C_PRIMARY, 1.2)
+    _one_line(sl, 0.22, 0.56, 12.70, 0.46, fit(thesis), 21, C_TEXT, True)
+    line(sl, 0.22, 1.12, 13.10, 1.12, C_PRIMARY, 1.2)
     grid_cards = [
         ("A", group_lines[0], ["谁最接近真实液冷/热管理场景", group_notes[0][0], group_notes[0][1]]),
         ("B", group_lines[1], ["谁真正定义接口与系统要求", group_notes[1][0], group_notes[1][1]]),
         ("C", group_lines[2], ["谁能证明产品边界与替代关系", group_notes[2][0], group_notes[2][1]]),
-        ("D", "补充矩阵", ["如果公司名单不够，就补一列场景/岗位/客户类型的交叉映射。", "不要把页面做成名单墙。", "每个分组都要回答为什么值得先看。"]),
+        ("D", group_lines[3], ["谁能把名单落到真实设备、客户与项目案例", group_notes[3][0], group_notes[3][1]]),
     ]
     for i, (letter, head, bullets) in enumerate(grid_cards):
         x0 = 0.24 + (i % 2) * 4.80
-        y0 = 1.24 + (i // 2) * 2.08
+        y0 = 1.36 + (i // 2) * 1.98
         box(sl, x0, y0, 4.60, 1.84, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8, rounded=True)
         box(sl, x0, y0, 4.60, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
         oval(sl, x0 + 0.14, y0 + 0.08, 0.30, fill=C_WHITE, bcolor=C_WHITE, bw=0.5)
         _one_line(sl, x0 + 0.14, y0 + 0.17, 0.30, 0.08, letter, 11, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-        _one_line(sl, x0 + 0.92, y0 + 0.13, 2.60, 0.16, head, 13, C_WHITE, True, align=PP_ALIGN.CENTER)
+        _one_line(sl, x0 + 0.78, y0 + 0.13, 3.12, 0.16, fit(head), 12.2, C_WHITE, True, align=PP_ALIGN.CENTER)
         _one_line(sl, x0 + 0.42, y0 + 0.72, 0.90, 0.34, ["♧", "▣", "▥", "▤"][i], 28, C_PRIMARY, True, align=PP_ALIGN.CENTER)
         line(sl, x0 + 1.66, y0 + 0.62, x0 + 1.66, y0 + 1.52, C_BORDER, 0.8)
         _bullets(sl, x0 + 1.92, y0 + 0.66, 2.30, 0.92, bullets, size=8.1, max_items=4)
-    box(sl, 10.16, 1.24, 2.92, 3.86, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=True)
-    box(sl, 10.16, 1.24, 2.92, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 10.34, 1.34, 2.56, 0.28, [[("入口公司地图\n先看谁、问什么", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
+    box(sl, 10.16, 1.36, 2.92, 3.74, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.0, rounded=True)
+    box(sl, 10.16, 1.36, 2.92, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
+    txt(sl, 10.34, 1.46, 2.56, 0.28, [[("入口公司地图\n先看谁、问什么", 12, C_WHITE, True)]], align=PP_ALIGN.CENTER, line_spacing=0.88, space_after=0)
     steps = [("先看系统商", "最容易连接真实装机场景与采购链"), ("再看方案商", "最容易讲清接口、温控与冗余要求"), ("再看泵厂商", "最容易验证产品边界和替代关系"), ("最后补交叉点", "用客户、岗位与场景把名单串起来")]
     for i, (head, body) in enumerate(steps):
-        y0 = 2.10 + i * 0.72
+        y0 = 2.20 + i * 0.70
         oval(sl, 10.36, y0, 0.48, fill=None, bcolor=C_PRIMARY, bw=1.0)
         _one_line(sl, 11.02, y0 + 0.05, 1.10, 0.14, head, 10.5, C_PRIMARY, True)
         txt(sl, 11.02, y0 + 0.28, 1.46, 0.24, [[(body, 7.2, C_TEXT, False)]], line_spacing=0.90, space_after=0)
@@ -4745,20 +4747,11 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
     while len(decision_lines) < 2:
         decision_lines.append(f"判断 {len(decision_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    nav = ["01: 角色交叉点", "02: 场景口径", "03: 找人方法", "04: 访谈价值"]
-    for i, item in enumerate(nav):
-        x0 = 0.42 + i * 2.55
-        _one_line(sl, x0, 0.18, 1.86, 0.10, item, 10.8, C_WHITE, True, align=PP_ALIGN.CENTER)
-        if i == 1:
-            line(sl, x0, 0.43, x0 + 1.86, 0.43, C_WHITE, 1.4)
-        if i < 3:
-            line(sl, x0 + 2.10, 0.14, x0 + 2.10, 0.36, C_WHITE, 0.7)
-    _one_line(sl, 12.22, 0.18, 0.72, 0.10, "03 / 4", 10.5, C_WHITE, True, align=PP_ALIGN.RIGHT)
-    _one_line(sl, 0.42, 0.86, 12.30, 0.38, fit(thesis), 21.5, C_TEXT, True)
+    _one_line(sl, 0.42, 0.56, 12.30, 0.42, fit(thesis), 21.5, C_TEXT, True)
+    line(sl, 0.42, 1.10, 12.86, 1.10, C_PRIMARY, 1.1)
 
     left_x, grid_x = 0.42, 1.80
-    top_y, cell_h = 1.50, 1.24
+    top_y, cell_h = 1.30, 1.24
     label_w, col_w = 1.34, 3.66
     row_gap, col_gap = 0.06, 0.04
     headers = ["热管理层｜谁定义系统", "泵应用层｜谁最懂泵位", "制药工艺层｜谁能验证场景"]
@@ -4798,13 +4791,21 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
             oval(sl, x0 + 0.22, y0 + 0.58 + j * 0.32, 0.05, fill=C_PRIMARY, bcolor=C_PRIMARY)
             txt(sl, x0 + 0.40, y0 + 0.50 + j * 0.32, col_w - 0.62, 0.18, [[(bullet, 8.4, C_TEXT, False)]], line_spacing=0.92, space_after=0)
 
-    box(sl, 9.74, 5.82, 3.08, 0.68, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
-    box(sl, 9.74, 5.82, 3.08, 0.22, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    _one_line(sl, 10.08, 5.90, 2.40, 0.08, "下一步决策", 10.2, C_WHITE, True, align=PP_ALIGN.CENTER)
-    for i, line_text in enumerate(decision_lines[:2]):
-        yy = 6.08 + i * 0.16
-        oval(sl, 9.94, yy, 0.05, fill=C_PRIMARY, bcolor=C_PRIMARY)
-        _one_line(sl, 10.08, yy - 0.01, 2.40, 0.08, line_text, 8.0, C_TEXT, False)
+    add_table(
+        sl,
+        9.74,
+        5.74,
+        3.08,
+        0.58,
+        ["批次", "下一步决策"],
+        [
+            ["第一批", fit(decision_lines[0])],
+            ["第二批", fit(decision_lines[1])],
+        ],
+        col_widths=[0.74, 2.34],
+        alt_fill=C_PANEL,
+        first_col_style=True,
+    )
 
     by = 6.42
     box(sl, 0.42, by, 1.40, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY)

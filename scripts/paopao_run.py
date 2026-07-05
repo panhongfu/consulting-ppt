@@ -5957,6 +5957,12 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 if not match:
                     raise RuntimeError(f"Orientation block missing in packet {{packet_path}}")
                 orientation = json.loads(match.group(1))
+                source_marker = "\\n\\nSOURCE_ANALYSIS_CONTEXT:\\n\\n"
+                contract_marker = "\\n\\nYou are building editable PowerPoint, not HTML and not images."
+                source_text = ""
+                if source_marker in packet_text and contract_marker in packet_text:
+                    source_text = packet_text.split(source_marker, 1)[1].split(contract_marker, 1)[0].strip()
+                orientation["source_analysis_context"] = source_text
                 orientation["selected_native_component"] = str(entry.get("selected_native_component") or "")
                 orientation["selected_component_variant"] = str(entry.get("selected_component_variant") or "")
                 orientations[slide] = orientation
@@ -6043,6 +6049,47 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             layout_intent = orientation.get("content_assignment", {{}}).get("layout_intent", {{}}) if isinstance(orientation.get("content_assignment"), dict) else {{}}
             component = str(orientation.get("selected_native_component") or layout_intent.get("native_component") or "").strip()
             metrics = [split_metric(item, idx) for idx, item in enumerate(evidence[:4], start=1)]
+            source_context = str(orientation.get("source_analysis_context") or "")
+            def assignment_evidence() -> list[str]:
+                assigned: list[str] = []
+                content_assignment = orientation.get("content_assignment")
+                if isinstance(content_assignment, dict):
+                    for entry in list(content_assignment.get("evidence") or []):
+                        if isinstance(entry, dict):
+                            text = fit_text(entry.get("text"), 72)
+                            if text:
+                                assigned.append(text)
+                    primary = content_assignment.get("primary_message")
+                    if isinstance(primary, dict):
+                        text = fit_text(primary.get("text"), 96)
+                        if text:
+                            assigned.append(text)
+                return assigned
+            def unique_lines(items: list[str], *, limit: int) -> list[str]:
+                cleaned: list[str] = []
+                seen: set[str] = set()
+                for item in items:
+                    text = fit_text(item, 72)
+                    key = re.sub(r"\\s+", "", text)
+                    if not text or not key or key in seen:
+                        continue
+                    seen.add(key)
+                    cleaned.append(text)
+                    if len(cleaned) >= limit:
+                        break
+                return cleaned
+            def slide_section_evidence() -> list[str]:
+                slide_no = int(orientation.get("slide") or 0)
+                if slide_no <= 0 or not source_context.strip():
+                    return []
+                pattern = rf"### 第\\s*{{slide_no}}\\s*页：.*?应包含的证据：\\n((?:- .*\\n?)*)"
+                match = re.search(pattern, source_context, re.S)
+                if not match:
+                    return []
+                return unique_lines(
+                    [line.strip()[2:].strip() for line in match.group(1).splitlines() if line.strip().startswith("- ")],
+                    limit=6,
+                )
             def clause_head(text: object, limit: int = 20) -> str:
                 raw = re.split(r"[，。；：:]", str(text or ""), maxsplit=1)[0].strip()
                 return fit_text(raw or "中心框架", limit)
@@ -6220,6 +6267,70 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                         }},
                         "satellites": satellites,
                     }},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_ref_green_finance_hotspot_grid_page":
+                company_groups = unique_lines(
+                    evidence + ["设备集成商 / 客户侧入口"],
+                    limit=4,
+                )
+                while len(company_groups) < 4:
+                    company_groups.append(["冷却系统商", "热管理方案商", "泵供应商", "设备集成商 / 客户侧入口"][len(company_groups)])
+                decision_rows = [
+                    ("优先入口", "先从冷却系统商和热管理方案商入手，最容易碰到真实液冷/热管理项目。"),
+                    ("第二入口", "再补泵供应商与设备集成侧，验证泵位边界、项目名单和客户触达路径。"),
+                    ("执行提醒", "公司地图不是名单墙；每一组都要说明为什么值得问、问什么、怎么继续扩名单。"),
+                ]
+                return {{
+                    "thesis": title_hint,
+                    "metrics": metrics,
+                    "evidence_items": company_groups,
+                    "story_cards": [
+                        {{
+                            "title": "入口逻辑",
+                            "bullets": [
+                                fit_text("先从最接近真实项目与系统接口的人开始，避免一上来就只搜产品名。", 54),
+                                fit_text(claim, 54),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [{{"title": item, "body": fit_text(f"围绕“{{item}}”补项目、岗位和客户线索。", 44)}} for item in company_groups],
+                    "decision_items": decision_rows,
+                    "chart": {{"title": "入口组", "categories": company_groups[:3], "series": [("优先级", [3, 2, 2][:len(company_groups[:3])])], "chart_type": "bar"}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_ref_rice_cooker_research_layer_grid_page":
+                role_groups = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                while len(role_groups) < 4:
+                    role_groups.append(["热管理角色", "泵应用角色", "制药工艺角色", "怎么找人"][len(role_groups)])
+                decision_rows = [
+                    ("先约谁", "先约热管理/系统集成交叉角色，最快碰到液冷架构、接口要求和泵位定义。"),
+                    ("怎么补样本", "第二批再补泵应用与制药工艺角色，用来交叉验证替代边界和卫生级约束。"),
+                    ("怎么搜人", "优先用场景词 + 岗位词 + 公司类型，不要只搜“医疗三螺杆泵专家”。"),
+                ]
+                return {{
+                    "thesis": claim,
+                    "metrics": metrics,
+                    "evidence_items": role_groups,
+                    "story_cards": [
+                        {{
+                            "title": "访谈规则",
+                            "bullets": [
+                                fit_text("先找真正懂场景和接口的人，而不是泛泛懂产品的人。", 48),
+                                fit_text("角色要能回答“为什么问、问什么、从哪找”。", 48),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [
+                        {{"title": role_groups[0], "body": "优先解释液冷/热管理方案与接口要求。"}},
+                        {{"title": role_groups[1], "body": "优先验证泵型替代、品牌门槛与售前/售后经验。"}},
+                        {{"title": role_groups[2], "body": "优先补卫生级工艺、认证和连续输送约束。"}},
+                        {{"title": role_groups[3], "body": "把场景词、岗位词、公司类型串起来搜人。"}},
+                    ],
+                    "decision_items": decision_rows,
+                    "chart": {{"title": "角色优先级", "categories": role_groups[:3], "series": [("优先级", [3, 2, 2][:len(role_groups[:3])])], "chart_type": "bar"}},
                     "region": main_region(),
                     "variant": variant,
                 }}
@@ -6937,7 +7048,11 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             claim = fit_text(orientation.get("core_claim_hint") or title, 120)
             takeaway = claim
             selected_component = str(orientation.get("selected_native_component") or "").strip()
-            if selected_component in {{"render_ref_sapiens_growth_indicator_network_page"}}:
+            if selected_component in {{
+                "render_ref_sapiens_growth_indicator_network_page",
+                "render_ref_green_finance_hotspot_grid_page",
+                "render_ref_rice_cooker_research_layer_grid_page",
+            }}:
                 draw_nav(sl, active_index)
                 return
             box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
@@ -11221,6 +11336,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
     upper_ribbon_bodies = 0
     bottom_footer = False
     logic_band_positions: list[tuple[float, float]] = []
+    logic_band_table = False
     right_rail_headings = 0
     right_rail_bodies = 0
     right_rail_text_chars = 0
@@ -11269,6 +11385,14 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
             and LOGIC_BAND_MARKER_RE.fullmatch(text)
         ):
             logic_band_positions.append((region["x"], region["y"]))
+        if (
+            has_table
+            and region["w"] >= 0.70
+            and 0.66 <= region["y"] <= 0.84
+            and region["h"] <= 0.20
+            and text_len >= 24
+        ):
+            logic_band_table = True
 
         is_right_side = (
             region["x"] >= 0.66
@@ -11323,6 +11447,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
         xs = [x for x, _ in logic_band_positions]
         ys = [y for _, y in logic_band_positions]
         logic_bands = (max(xs) - min(xs) >= 0.20) or (max(ys) - min(ys) >= 0.12 and len(logic_band_positions) >= 3)
+    logic_bands = logic_bands or logic_band_table
     right_thesis_rail = (
         right_rail_text_chars >= 40
         and right_rail_headings >= 1

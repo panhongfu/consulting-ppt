@@ -887,24 +887,29 @@ class PromptPlanEvidenceTests(unittest.TestCase):
 
             prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
             slide10_text = "\n".join(
-                " ".join(shape.text.split())
+                " ".join(paopao_run._pptx_shape_text(shape).split())
                 for shape in prs.slides[9].shapes
-                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+                if paopao_run._pptx_shape_text(shape).strip()
             )
             slide11_text = "\n".join(
-                " ".join(shape.text.split())
+                " ".join(paopao_run._pptx_shape_text(shape).split())
                 for shape in prs.slides[10].shapes
-                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+                if paopao_run._pptx_shape_text(shape).strip()
             )
             slide12_text = "\n".join(
-                " ".join(shape.text.split())
+                " ".join(paopao_run._pptx_shape_text(shape).split())
                 for shape in prs.slides[11].shapes
-                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+                if paopao_run._pptx_shape_text(shape).strip()
             )
 
             self.assertIn("冷却系统商", slide10_text)
             self.assertIn("热管理方案商", slide10_text)
             self.assertIn("泵供应商", slide10_text)
+            self.assertIn("设备集成商 / 客户侧入口", slide10_text)
+            self.assertIn("最接近系统集成与真实装机场景", slide10_text)
+            self.assertNotIn("补充矩阵", slide10_text)
+            self.assertNotIn("区块1", slide10_text)
+            self.assertNotIn("补充矩阵区块说明", slide10_text)
             self.assertNotIn("green-finance", slide10_text.lower())
             self.assertNotIn("CNKI", slide10_text)
 
@@ -912,6 +917,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("泵应用角色", slide11_text)
             self.assertIn("制药工艺角色", slide11_text)
             self.assertIn("怎么找人", slide11_text)
+            self.assertIn("比直接搜‘三螺杆泵专家’更容易命中真实人", slide11_text)
+            self.assertIn("先约热管理/系统集成交叉角色", slide11_text)
+            self.assertNotIn("模块1", slide11_text)
+            self.assertNotIn("说明1", slide11_text)
+            self.assertNotIn("支撑本页核心判断", slide11_text)
             self.assertNotIn("电饭煲", slide11_text)
             self.assertNotIn("共研网", slide11_text)
 
