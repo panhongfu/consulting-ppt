@@ -1,39 +1,39 @@
-Create a Paopao compact consulting slide in the locked system style.
+以锁定后的系统风格，生成一页 Paopao 紧凑型咨询风页面。
 
 LAYOUT_NAME: executive_summary_scr
-WHEN_TO_USE: When the slide must frame the deck's central argument using the classic Situation-Complication-Resolution narrative structure. Pick this when (a) the audience needs context before diving into analysis, AND (b) the narrative arc matters more than individual data points, AND (c) the slide serves as a stand-alone summary of the entire deck.
+WHEN_TO_USE: 当页面需要用经典的 Situation-Complication-Resolution 叙事结构来框定整份 deck 的核心论点时使用。适用于：(a) 受众在进入分析前需要先获得上下文；(b) 叙事弧线比单一数据点更重要；(c) 这页要能作为整份 deck 的独立摘要页。
 DATA_REQUIRES: market_data
 
-TITLE: "[Insight-driven action title with key number or contrarian claim framing the resolution]"
+TITLE: "[结论式行动标题，最好带关键数字或一个反直觉判断，直接框定 resolution]"
 
-LAYOUT: Three horizontal bands stacked vertically, filling the full content body from title to takeaway strip. Pure narrative structure, no charts, but every band must contain structured visual elements rather than plain paragraphs.
+LAYOUT: 三段横向带状结构，从上到下填满标题下方到 takeaway 条带上方的全部正文。虽然是叙事页，但每一段都必须有结构化视觉元素，不能变成长段文字。
 
-NATIVE_DECK_FRAME_COMPONENT: Internal binding `scr_dashboard_thesis_rail()`. Treat this as an abstract editable-PPT structure only; do not copy or mention example industries, companies, source paths, or prior study content.
+NATIVE_DECK_FRAME_COMPONENT: 内部绑定 `scr_dashboard_thesis_rail()`。把它当成抽象的可编辑 PPT 结构即可；不要复制或提及示例行业、公司、源路径或历史研究内容。
 
 BAND 1 - SITUATION:
-- Bold section label "SITUATION", left-aligned.
-- 2-3 sentences establishing context: market size, current state, key facts. Specific numbers and named entities required.
-- Add a right-aligned fact capsule row with 2 compact KPI pills pulled from the situation evidence.
+- 左侧粗体 section label 写 “SITUATION”。
+- 用 2-3 句建立背景：市场规模、当前现状、关键事实。必须带具体数字和点名实体。
+- 右侧再补一个事实胶囊行，放 2 个紧凑 KPI pill，呼应 situation 的核心证据。
 
 BAND 2 - COMPLICATION:
-- Bold section label "COMPLICATION", left-aligned.
-- 2-3 sentences describing the tension, threat, or change that demands action.
-- 2 key metric callout boxes inline: each with large bold number and 1-line label. These highlight the most critical data points driving the complication.
-- Include a thin cause-to-effect connector line or arrow row linking the two metric callouts.
+- 左侧粗体 section label 写 “COMPLICATION”。
+- 用 2-3 句描述促使行动发生的 tension、威胁或变化。
+- 横向放 2 个关键指标大卡片，每个都有大数字和 1 句标签，突出推动 complication 的核心证据。
+- 两个指标卡之间要用一条细的因果连接线或箭头串起来。
 
 BAND 3 - RESOLUTION:
-- Bold section label "RESOLUTION", left-aligned.
-- 1-2 sentences framing the proposed response.
-- 3-4 action cards in a horizontal row: each card with header bar and 2-3 bullet action items.
-- Action cards must have equal height and include owner/timeframe/result fields.
+- 左侧粗体 section label 写 “RESOLUTION”。
+- 用 1-2 句框定建议回应。
+- 再横向放 3-4 张行动卡片，每张卡都要有标题条和 2-3 条动作 bullet。
+- 行动卡必须等高，并且写出 owner / timeframe / expected result。
 
 FULLNESS RULES:
-- Each band occupies roughly one third of the content body and stretches to its assigned height.
-- Do not vertically center small text blocks inside large empty bands.
-- If the narrative is short, use larger KPI pills, denser action cards, and section dividers to fill the space.
+- 三段大致各占正文三分之一，并且各自撑满自己的高度。
+- 不要把几行小字垂直居中放在一大块空白里。
+- 如果叙事内容偏短，就增大 KPI pill、做密一点的行动卡、补 section divider，而不是留空。
 
-BOTTOM: "Key takeaway: [cross-element synthesis linking the situation's context to the complication's urgency and the resolution's recommended path]"
+BOTTOM: "核心结论： [把 situation 的背景、complication 的紧迫性和 resolution 的建议路径串成一句综合判断]"
 
-Source: [Real report names with year, semicolon-separated]
+Source: [真实报告名 + 年份，使用分号分隔]
 
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 panel, #B4C7E7 border, #FFFFFF slide bg, #1C1917 text, #666666 grey. NO other colors. Arial font.
+DESIGN: #305496 主色、#4472C4 强调、#5B9BD5 次级、#D9EAF7 高亮、#EAF1F8 面板浅底、#B4C7E7 边框、#FFFFFF 页面背景、#1C1917 正文、#666666 灰字。不要用其他颜色。Arial 字体。

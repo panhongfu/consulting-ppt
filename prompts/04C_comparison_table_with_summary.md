@@ -1,35 +1,35 @@
-Create a Paopao compact consulting slide in the locked system style.
+以锁定后的系统风格，生成一页 Paopao 紧凑型咨询风页面。
 
 LAYOUT_NAME: comparison_table_with_summary
-WHEN_TO_USE: When (a) multiple competitors or options must be compared across 5+ evaluation attributes in a single wide table, (b) rows are grouped into 2-3 strategic clusters, and (c) a summary row below distills the strategic implication per cluster.
+WHEN_TO_USE: 当页面需要在一张宽表中对多个竞争者 / 方案进行 5 个以上维度的比较，并且要把行进一步归成 2-3 个战略分组，再在表下方提炼每组的战略含义时使用。
 DATA_REQUIRES: competitor_data
-NATIVE_DECK_FRAME_COMPONENT: Internal binding `evaluation_matrix_summary()`. Treat this as an abstract editable-PPT structure only; do not copy or mention example industries, companies, source paths, or prior study content.
+NATIVE_DECK_FRAME_COMPONENT: 内部绑定 `evaluation_matrix_summary()`。把它当成抽象的可编辑 PPT 结构即可；不要复制或提及示例行业、公司、源路径或历史研究内容。
 
-TITLE: "[Insight-driven action title naming the number of strategic groups, the key differentiator, and the positioning implication]"
+TITLE: "[结论式行动标题，要点明有几类战略分组、最大差异点是什么，以及这意味着怎样的定位判断]"
 
-LAYOUT: Dense benchmark page with two horizontal bands. The upper band holds a full-width grouped comparison table occupying 66-72% of the content body. The lower band holds summary cards occupying the remaining 28-34%. Content must fill the body down to the takeaway strip.
+LAYOUT: 高密度 benchmark 页面，上下两段结构。上段是全宽分组对比表，占正文 66-72%；下段是总结卡片，占剩余 28-34%。内容必须一直铺到 takeaway 条带上方。
 
 UPPER BAND - GROUPED COMPARISON TABLE:
-- Header row: first column for competitor/option name, remaining 5-7 columns for evaluation attributes.
-- 8-10 body rows grouped into 2-3 strategic clusters with colored separator bands between groups. Each row must include specific named entities and quantified metrics, not generic labels.
-- Each cell contains a short descriptor or rating (High/Medium/Low) with one supporting data point.
-- The column that most separates one group from another is visually highlighted.
-- Leader row uses a subtle accent to stand out.
-- Table must span at least 92% of usable slide width and use consistent row heights; do not shrink-wrap to text.
+- 表头第一列写竞争者 / 方案名，其余 5-7 列写评价维度。
+- 表体 8-10 行，分成 2-3 个战略群组，群组之间用有颜色但克制的分隔带区分。
+- 每个单元格都要写短描述或评级（例如高 / 中 / 低），并补一个支持数据点。
+- 最能拉开群组差异的那一列要被视觉强调。
+- 领先者所在行可以做轻度强调，但不要花哨。
+- 整张表至少占可用宽度的 92%，行高要统一，不能只跟着文字自然收缩。
 
 LOWER BAND - SUMMARY CARDS:
-- 2-3 inline cards, one per strategic group.
-- Each card contains: group name in bold, defining characteristic, representative player, and one key metric.
-- Color varies by group using palette colors.
-- Each summary card has a small top metric pill, two evidence chips, and a bottom implication sentence.
+- 2-3 张横向卡片，每张对应一个战略群组。
+- 每张卡都要包含：群组名、定义特征、代表玩家、以及一个关键指标。
+- 用调色板中的不同蓝色层次区分群组。
+- 每张卡内再补一个顶部 metric pill、两条 evidence chip、以及一句底部 implication。
 
 FULLNESS RULES:
-- Do not create a short table floating at the top. If fewer rows are available, increase row height and add evidence chips inside each row.
-- The lower summary band must touch the table band with only a normal gutter and extend close to the takeaway strip.
-- Blank body space greater than one normal row height is a failed slide.
+- 不要把表做成一小块浮在上方。如果数据行偏少，就拉高行高，并在行内补 evidence chip。
+- 下方总结带要紧贴表格，只留正常 gutter，并且一直延伸到 takeaway 条带附近。
+- 正文区域出现超过一行高的大留白，就算失败。
 
-BOTTOM: "Key takeaway: [cross-element synthesis naming which group wins on which dimension and the strategic implication for positioning]"
+BOTTOM: "核心结论： [综合指出哪一组在哪些维度占优，以及这意味着怎样的战略定位]"
 
-Source: [Real report names with year, semicolon-separated]
+Source: [真实报告名 + 年份，使用分号分隔]
 
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 panel, #B4C7E7 border, #FFFFFF slide bg, #1C1917 text, #666666 grey. NO other colors. Arial font.
+DESIGN: #305496 主色、#4472C4 强调、#5B9BD5 次级、#D9EAF7 高亮、#EAF1F8 面板浅底、#B4C7E7 边框、#FFFFFF 页面背景、#1C1917 正文、#666666 灰字。不要用其他颜色。Arial 字体。

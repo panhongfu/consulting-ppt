@@ -73,8 +73,8 @@ def _ensure_direct_mode(task_dir: Path, issues: list[str]) -> bool:
     if mode == DIRECT_PPTX_MODE:
         return True
     issues.append(
-        "This product runtime supports only the direct PPTX pipeline. "
-        "Start a new task with the current paopao_run.py make-deck flow."
+        "当前这个产品运行时只支持 direct PPTX 产线。"
+        "请使用当前的 paopao_run.py make-deck 流程重新创建任务。"
     )
     return False
 
@@ -92,7 +92,7 @@ def _direct_packet_refresh_issues(task_dir: Path, expected: int) -> list[str]:
     try:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"qa/direct_build_prompt_manifest.json cannot be parsed: {exc}"]
+        return [f"qa/direct_build_prompt_manifest.json 无法解析：{exc}"]
 
     issues: list[str] = []
     current_contract_sha = sha256_text(DIRECT_BUILD_OUTPUT_CONTRACT)
@@ -120,7 +120,7 @@ def _direct_packet_refresh_issues(task_dir: Path, expected: int) -> list[str]:
         if isinstance(idx, int) and entry.get("output_contract_sha256") != current_contract_sha:
             issues.append(f"qa/direct_build_prompt_manifest.json slide {idx}: packet uses older Paopao build rules")
         if isinstance(idx, int) and not str(entry.get("selected_native_component") or "").strip():
-            issues.append(f"qa/direct_build_prompt_manifest.json slide {idx}: missing selected native page structure; refresh packets")
+            issues.append(f"qa/direct_build_prompt_manifest.json 第 {idx} 页缺少选中的原生页型；请刷新 packets")
     return issues
 
 
@@ -130,9 +130,9 @@ def _direct_build_staleness_issues(task_dir: Path) -> list[str]:
     pptx = task_dir / "pptx" / "deck.pptx"
     issues: list[str] = []
     if build_script.exists() and not _file_is_after(build_script, manifest_path):
-        issues.append("build_deck.py is older than refreshed direct build packets; rebuild PPTX from the current packets")
+        issues.append("build_deck.py 早于最新的 direct build packets；请基于当前 packets 重建 PPTX")
     if pptx.exists() and build_script.exists() and not _file_is_after(pptx, build_script):
-        issues.append("pptx/deck.pptx is older than build_deck.py; rerun the build and render previews")
+        issues.append("pptx/deck.pptx 早于 build_deck.py；请重新 build 并重新渲染预览图")
     return issues
 
 
@@ -176,26 +176,26 @@ def _task_controller_status_impl(
     stages = [
         {
             "id": "analysis",
-            "label": "Analysis and full-prompt selection",
+            "label": "分析与页型选择",
             "next_action": (
-                "Read the full source, write a full-strength analysis_report with evidence map "
-                "and slide-by-slide evidence plan, run plan-prompts, then write the prompt selection audit. "
-                "For <=25 pages, plan-prompts must select unique layouts only. Run check --stage analysis."
+                "读完整份源材料，写足量的 analysis_report，补证据地图和逐页证据规划，"
+                "然后运行 plan-prompts，再写 prompt_selection_audit。"
+                "25 页及以下要尽量选择不重复的页型。最后运行 check --stage analysis。"
             ),
         },
         {
             "id": "pptx",
-            "label": "Direct PPTX structural QA",
+            "label": "直接 PPTX 结构与像素 QA",
             "next_action": (
-                "Run prepare-direct-build-packets, build only from locked packets with deck_frame, "
-                "then render-pptx-previews. Read every qa/pptx_actual/slide-*.jpg, fix at least one "
-                "review round if needed, and complete qa/powerpoint_review.json with per-slide evidence."
+                "运行 prepare-direct-build-packets，只基于锁定 packet 和 deck_frame 构建，"
+                "然后运行 render-pptx-previews。逐页查看 qa/pptx_actual/slide-*.jpg，"
+                "必要时至少修一轮，再补全 qa/powerpoint_review.json 的逐页证据。"
             ),
         },
         {
             "id": "delivery",
-            "label": "Final delivery",
-            "next_action": "Run finalize-delivery after the direct PPTX structural checks pass.",
+            "label": "最终交付",
+            "next_action": "直接 PPTX 结构检查通过后，再运行 finalize-delivery。",
         },
     ]
 
@@ -277,23 +277,21 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step_number"] = 1
         state["instruction"] = (
             continuation +
-            "Research + page-structure planning boundary: you must read the full PDF/source files yourself; "
-            "any extracted evidence index is optional and must not drive or replace your editorial reading. "
+            "研究与页型规划边界：你必须亲自读完整份 PDF / 源材料；任何抽取出来的证据索引都只是可选加速工具，"
+            "不能替代或主导你的编辑判断。"
             f"{user_progress_contract()} "
-            "Downstream build must not reopen PDF/source.\n"
-            f"Language contract: write full-strength analysis_report.md, slide_story.json, and "
-            f"prompt_selection_audit.md in {task_language}. Treat page blueprints as internal structure only, not user-facing content.\n"
-            "Produce direct PPTX planning artifacts:\n"
-            "  0. Optional speed aid only: paopao_run.py extract-evidence-pool --task-dir <dir>. Do not rely on it as the analysis source\n"
-            "  1. analysis/analysis_report.md — full source reading, dense evidence map, editorial judgment, "
-            "slide-by-slide evidence plan, limits/caveats, and enough detail to fill every slide; do not write a brief/condensed/simplified summary\n"
-            "  2. analysis/slide_story.json — one lightweight role/orientation per slide. Keep it as routing guidance only; "
-            "do not compress the report into narrow fill briefs or treat it as the downstream content source\n"
-            "  3. Run: paopao_run.py plan-prompts --task-dir <dir>\n"
-            "     This records the internal page structure for each page. For decks up to 25 pages, "
-            "page structures must stay visibly distinct; do not repeat the same visual morphology.\n"
-            "  4. analysis/prompt_selection_audit.md — source-backed note on why each page structure fits the slide argument; do not mention internal file names or structure names to the user\n"
-            "When done, run: paopao_run.py next --task-dir <dir>"
+            "后续 build 阶段不得重新打开 PDF / 源材料。\n"
+            f"语言合同：请用 {task_language} 写足量、可直接支撑建页的 analysis_report.md、slide_story.json 和 prompt_selection_audit.md。"
+            "页面蓝图只当内部结构使用，不是给用户看的内容。\n"
+            "请产出直接构建 PPTX 所需的规划产物：\n"
+            "  0. 仅作可选加速：paopao_run.py extract-evidence-pool --task-dir <dir>。不要把它当成真正的分析来源\n"
+            "  1. analysis/analysis_report.md：完整读源、整理高密度证据地图、编辑判断、逐页证据规划、限制与注意事项，"
+            "信息量要足够填满每一页；不要写成简版、缩写版或教学摘要\n"
+            "  2. analysis/slide_story.json：每页只写轻量的角色/方向提示。它只是路由提示，不是下游内容的唯一来源\n"
+            "  3. 运行：paopao_run.py plan-prompts --task-dir <dir>\n"
+            "     这一步会给每页记录内部页面骨架。25 页及以下的整份演示稿要尽量保持页型明显不同，不要重复同一视觉形态。\n"
+            "  4. analysis/prompt_selection_audit.md：基于源材料说明为什么这页骨架适合这页论证；不要把内部文件名或结构名直接告诉用户\n"
+            "完成后运行：paopao_run.py next --task-dir <dir>"
         )
         state["issues"] = analysis_issues
         return state
@@ -303,10 +301,10 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step"] = "prepare_direct_build_packets"
         state["step_number"] = 2
         state["instruction"] = (
-            "Run: paopao_run.py prepare-direct-build-packets --task-dir <dir>\n"
-            "This locks the approved visual system + selected internal page structure + analysis context + "
-            "the editable PPTX output contract into qa/direct_build_prompt_packets/direct_build_packet_XX.md. "
-            "Build must use those packets as the only page-generation input."
+            "运行：paopao_run.py prepare-direct-build-packets --task-dir <dir>\n"
+            "这一步会把已确认的视觉系统、选中的内部页型、分析上下文和可编辑 PPTX 输出约束锁进 "
+            "qa/direct_build_prompt_packets/direct_build_packet_XX.md。"
+            "build 阶段必须只使用这些 packet 作为页面生成输入。"
         )
         return state
 
@@ -315,10 +313,9 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step"] = "prepare_direct_build_packets"
         state["step_number"] = 2
         state["instruction"] = (
-            "This task can stay in place. Its locked build packets were created under older or mismatched "
-            "Paopao rules, so refresh them before building:\n"
+            "这个任务目录可以继续复用。只是当前锁定 packet 使用了旧版或不匹配的规则，所以 build 前要先刷新：\n"
             "  paopao_run.py prepare-direct-build-packets --task-dir <dir>\n"
-            "Then run next again. Do not ask the user to choose between old and new tasks."
+            "然后再运行 next。不要让用户在新旧任务之间做选择。"
         )
         state["issues"] = packet_refresh_issues
         return state
@@ -329,11 +326,11 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step_number"] = 3
         state["instruction"] = (
             continuation +
-            "The planning packets are current, but the generated PPTX artifacts are older than the current packet/build state. "
-            "Rebuild this same task from qa/direct_build_prompt_packets/direct_build_packet_XX.md only. Each slide must render "
-            "through the selected native page structure bound in qa/direct_build_prompt_manifest.json; do not hand-build body "
-            "layouts with local card/table/flow helpers. Save to pptx/deck.pptx, "
-            "then run: paopao_run.py render-pptx-previews --task-dir <dir> --pptx pptx/deck.pptx"
+            "当前规划 packet 是新的，但已经生成出来的 PPTX 产物落后于当前 packet / build 状态。"
+            "请只基于 qa/direct_build_prompt_packets/direct_build_packet_XX.md 重新构建这个任务。"
+            "每页都必须通过 qa/direct_build_prompt_manifest.json 里绑定的原生页型来渲染；"
+            "不要再用本地 card/table/flow helper 手工拼正文布局。保存为 pptx/deck.pptx，"
+            "然后运行：paopao_run.py render-pptx-previews --task-dir <dir> --pptx pptx/deck.pptx"
         )
         state["issues"] = build_staleness_issues
         return state
@@ -346,18 +343,16 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step_number"] = 3
         state["instruction"] = (
             continuation +
-            "Build employee context boundary: read only qa/direct_build_prompt_packets/direct_build_packet_XX.md "
-            "and deck_frame.py. Do not read PDF/source, analysis_report, SYSTEM_PROMPT.md, raw internal blueprints, "
-            "build scripts from earlier attempts, or prior drafts.\n"
-            "Each packet already contains the visual system + selected page structure + analysis context + "
-            "the deck_frame output contract. Execute the packet directly. build_deck.py must bind packet hashes from "
-            "qa/direct_build_prompt_manifest.json and call the selected native page structure for each slide. Do not define "
-            "local card/table/flow helpers or hand-build the body layout from low-level primitives. Use the full analysis context in the packet to fill modules proactively; "
-            "the slide orientation is only a hint and must not cap content density. Body modules must fill the full main band vertically, "
-            "ending close to the takeaway band with even spacing; do not leave a large blank lane above the takeaway. "
-            "Do not tell the user about templates, internal blueprints, renderer names, "
-            "or example industries from the structure library. Save the result to pptx/deck.pptx.\n"
-            "Then run: paopao_run.py render-pptx-previews --task-dir <dir> --pptx pptx/deck.pptx"
+            "Build 阶段的上下文边界：只读 qa/direct_build_prompt_packets/direct_build_packet_XX.md 和 deck_frame.py。"
+            "不要再读 PDF / source、analysis_report、SYSTEM_PROMPT.md、原始内部蓝图、旧 build 脚本或旧草稿。\n"
+            "每个 packet 已经包含视觉系统、选中的页型、分析上下文和 deck_frame 输出约束。请直接执行 packet。"
+            "build_deck.py 必须绑定 qa/direct_build_prompt_manifest.json 里的 packet hash，并为每页调用选中的原生页型。"
+            "不要自定义本地 card/table/flow helper，也不要用低层 primitive 手工重搭正文布局。"
+            "要主动使用 packet 里的完整分析上下文来填模块；slide orientation 只是提示，不应限制信息密度。"
+            "正文模块必须纵向尽量填满 main band，均匀落到 takeaway 上方附近，不要在 takeaway 上方留下长白带。"
+            "不要把模板名、内部蓝图名、renderer 名称或结构库里的示例行业告诉用户。"
+            "结果保存到 pptx/deck.pptx。\n"
+            "然后运行：paopao_run.py render-pptx-previews --task-dir <dir> --pptx pptx/deck.pptx"
         )
         return state
 
@@ -368,8 +363,9 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step_number"] = 3
         state["instruction"] = (
             continuation
-            + "Fix the direct PPTX structural issues below, then run next again. "
-            "If this is a continuation and earlier slides already exist, preserve those slides and add only the missing later slides unless a specific QA issue names an earlier page."
+            + "先修复下面这些直接 PPTX 结构问题，再重新运行 next。"
+            "如果这是续写任务，而且前面的页面已经存在，就保留已有页面，只补后面的缺失页；"
+            "除非某条具体 QA 问题明确点名要改前面的某一页。"
         )
         state["issues"] = pptx_issues
         return state
@@ -380,14 +376,14 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
         state["step"] = "powerpoint_review"
         state["step_number"] = 3
         state["instruction"] = (
-            "Co work pixel loop is mandatory. Run render-pptx-previews if qa/pptx_actual_manifest.json or slide JPGs "
-            "are missing/stale. Read every qa/pptx_actual/slide-*.jpg, assume defects until checked, and inspect "
-            "overlap, overflow, safe-band intrusion, spacing, contrast, residual placeholders, and large whitespace. "
-            "Complete at least one revise-and-rerender round if anything is off. Then open the current PPTX in "
-            "PowerPoint once and complete qa/powerpoint_review.json with pixel_review_completed=true, "
-            "reviewed_all_slides=true, revision_rounds_completed>=1, and concrete per-slide evidence. "
-            "If a slide feels sparse, add proof or secondary information; if crowded, trim content or shrink one font step.\n"
-            "Then run: paopao_run.py check --task-dir <dir> --stage pptx --pptx pptx/deck.pptx"
+            "Co work 像素复核循环是强制步骤。若 qa/pptx_actual_manifest.json 或 slide JPG 缺失 / 过期，"
+            "先运行 render-pptx-previews。逐页查看 qa/pptx_actual/slide-*.jpg，默认先假设有问题，再检查"
+            "重叠、溢出、安全区入侵、间距、对比度、残留占位词和过大留白。"
+            "只要发现问题，就至少完成一轮“修改后重渲染”。然后在 PowerPoint 里真正打开当前 PPTX 一次，"
+            "补全 qa/powerpoint_review.json，确保 pixel_review_completed=true、reviewed_all_slides=true、"
+            "revision_rounds_completed>=1，并写出逐页证据。"
+            "如果页面太稀，就补证据或第二层信息；如果太挤，就删内容或缩一档字号。\n"
+            "然后运行：paopao_run.py check --task-dir <dir> --stage pptx --pptx pptx/deck.pptx"
         )
         state["issues"] = pipeline_issues
         state["counts"] = pipeline_counts
@@ -401,13 +397,13 @@ def _pipeline_step_state_impl(ctx: object, task_dir: Path, expected: int) -> dic
     if delivery_pptx and final_delivery_pass_path(task_dir).exists() and not delivery_issues:
         state["step"] = "finalize"
         state["step_number"] = 99
-        state["instruction"] = "All checks passed. Delivery is ready."
+        state["instruction"] = "所有检查都已通过，可以交付。"
         return state
 
     state["step"] = "finalize"
     state["step_number"] = 4
     state["instruction"] = (
-        "Direct PPTX checks passed. Run:\n"
+        "直接 PPTX 检查已经通过。运行：\n"
         "  paopao_run.py finalize-delivery --task-dir <dir> --pptx pptx/deck.pptx"
     )
     return state

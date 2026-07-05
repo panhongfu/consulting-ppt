@@ -4334,23 +4334,23 @@ def prompt_selection_plan_issues(task_dir: Path, expected: int, selections: list
     issues: list[str] = []
     plan_path = prompt_selection_plan_path(task_dir)
     if not plan_path.exists():
-        issues.append("analysis/prompt_selection_plan.json missing; run plan-prompts before fill-prompt-template/build")
+        issues.append("analysis/prompt_selection_plan.json 缺失；请先运行 plan-prompts，再做 fill-prompt-template / build")
         return issues
     try:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"analysis/prompt_selection_plan.json cannot be parsed: {exc}"]
+        return [f"analysis/prompt_selection_plan.json 无法解析：{exc}"]
     if not isinstance(plan, dict):
-        return ["analysis/prompt_selection_plan.json must be a JSON object"]
+        return ["analysis/prompt_selection_plan.json 必须是一个 JSON 对象"]
     if plan.get("schema") != PROMPT_SELECTION_PLAN_SCHEMA:
-        issues.append(f"analysis/prompt_selection_plan.json schema must be {PROMPT_SELECTION_PLAN_SCHEMA}")
+        issues.append(f"analysis/prompt_selection_plan.json 的 schema 必须是 {PROMPT_SELECTION_PLAN_SCHEMA}")
     if int(plan.get("expected_pages", 0) or 0) != expected:
-        issues.append("analysis/prompt_selection_plan.json expected_pages does not match task page count")
+        issues.append("analysis/prompt_selection_plan.json 的 expected_pages 与任务页数不一致")
     if not plan.get("slide_story_path"):
-        issues.append("analysis/slide_story.json missing or not used; write lightweight per-slide orientation before running plan-prompts")
+        issues.append("analysis/slide_story.json 缺失或未被使用；请先写逐页轻量方向说明，再运行 plan-prompts")
     slides = plan.get("slides")
     if not isinstance(slides, list) or len(slides) != expected:
-        issues.append(f"analysis/prompt_selection_plan.json must contain exactly {expected} slide selections")
+        issues.append(f"analysis/prompt_selection_plan.json 必须精确包含 {expected} 页的选择结果")
         return issues
     selected_by_slide: dict[int, str] = {}
     seen_layout_signatures: dict[str, int] = {}
@@ -4434,24 +4434,24 @@ def direct_prompt_selection_plan_issues(task_dir: Path, expected: int) -> tuple[
     selections: list[tuple[int, str, str]] = []
     plan_path = prompt_selection_plan_path(task_dir)
     if not plan_path.exists():
-        issues.append("analysis/prompt_selection_plan.json missing; run plan-prompts before prepare-direct-build-packets")
+        issues.append("analysis/prompt_selection_plan.json 缺失；请先运行 plan-prompts，再做 prepare-direct-build-packets")
         return issues, selections
     try:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"analysis/prompt_selection_plan.json cannot be parsed: {exc}"], selections
+        return [f"analysis/prompt_selection_plan.json 无法解析：{exc}"], selections
     if not isinstance(plan, dict):
-        return ["analysis/prompt_selection_plan.json must be a JSON object"], selections
+        return ["analysis/prompt_selection_plan.json 必须是一个 JSON 对象"], selections
     if plan.get("schema") != PROMPT_SELECTION_PLAN_SCHEMA:
-        issues.append(f"analysis/prompt_selection_plan.json schema must be {PROMPT_SELECTION_PLAN_SCHEMA}")
+        issues.append(f"analysis/prompt_selection_plan.json 的 schema 必须是 {PROMPT_SELECTION_PLAN_SCHEMA}")
     if int(plan.get("expected_pages", 0) or 0) != expected:
-        issues.append("analysis/prompt_selection_plan.json expected_pages does not match task page count")
+        issues.append("analysis/prompt_selection_plan.json 的 expected_pages 与任务页数不一致")
     if not plan.get("slide_story_path"):
-        issues.append("analysis/slide_story.json missing or not used; write lightweight per-slide orientation before running plan-prompts")
+        issues.append("analysis/slide_story.json 缺失或未被使用；请先写逐页轻量方向说明，再运行 plan-prompts")
     slides = plan.get("slides")
     if not isinstance(slides, list) or len(slides) != expected:
         found = len(slides) if isinstance(slides, list) else 0
-        issues.append(f"analysis/prompt_selection_plan.json must contain exactly {expected} slide selections; found {found}")
+        issues.append(f"analysis/prompt_selection_plan.json 必须精确包含 {expected} 页的选择结果；当前只有 {found} 页")
         return issues, selections
     seen_true_layouts: dict[str, int] = {}
     seen_templates: dict[str, int] = {}
@@ -6890,7 +6890,7 @@ def analysis_report_full_strength_issues(text: str, expected: int) -> list[str]:
     for section, needles in required_sections.items():
         if not any(needle in lower for needle in needles):
             issues.append(
-                f"analysis_report.md missing {section}; full-strength analysis must include this before slide prompts."
+                f"analysis_report.md 缺少“{section}”部分；在进入页型与提示词阶段前，分析报告必须补上这部分。"
             )
     return issues
 
@@ -6909,19 +6909,19 @@ def check_analysis_files(
 
     analysis_text = read_text(analysis)
     if not analysis.exists():
-        issues.append("analysis_report.md missing")
+        issues.append("analysis_report.md 缺失")
     elif has_placeholder(analysis_text):
-        issues.append("analysis_report.md contains placeholder language")
+        issues.append("analysis_report.md 仍包含占位语句")
     else:
         issues.extend(analysis_report_full_strength_issues(analysis_text, expected))
 
     audit_text = read_text(audit)
     if not audit.exists():
-        issues.append("prompt_selection_audit.md missing")
+        issues.append("prompt_selection_audit.md 缺失")
     elif len(audit_text.strip()) < 500:
-        issues.append("prompt_selection_audit.md too short; must justify layout choices")
+        issues.append("prompt_selection_audit.md 过短；必须说明为什么这样选页型")
     elif has_placeholder(audit_text):
-        issues.append("prompt_selection_audit.md contains placeholder language")
+        issues.append("prompt_selection_audit.md 仍包含占位语句")
 
     if validate_prompt_plan:
         issues.extend(prompt_selection_plan_issues(task_dir, expected, prompt_selections or []))
@@ -6938,8 +6938,8 @@ def check_html_source_analysis_files(task_dir: Path, expected: int, issues: list
     custom_html_prompts = sorted((task_dir / "analysis").glob("html_prompt_*.md"))
     if custom_html_prompts:
         issues.append(
-            "html_prompt_XX.md is not allowed in HTML-source-only mode; "
-            "use Paopao prompt-library final_prompt_XX.md generated through plan-prompts/fill-prompt-template"
+            "HTML-source-only 模式下不允许出现 html_prompt_XX.md；"
+            "请使用 plan-prompts / fill-prompt-template 生成的 Paopao prompt-library final_prompt_XX.md"
         )
 
 

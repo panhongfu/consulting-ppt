@@ -12,6 +12,9 @@ README = ROOT / "README.md"
 SKILL = ROOT / "SKILL.md"
 INNER_SKILL = ROOT / "skills" / "paopao-ppt" / "SKILL.md"
 DIRECT_GUIDE = ROOT / "reference" / "direct_pptx_guide.md"
+PROMPT_INDEX = ROOT / "prompts" / "INDEX.md"
+SYSTEM_PROMPT = ROOT / "prompts" / "SYSTEM_PROMPT.md"
+PLUGIN_JSON = ROOT / ".codex-plugin" / "plugin.json"
 RUNNER = ROOT / "scripts" / "paopao_run.py"
 INSTALLED_SKILL_DIR = Path.home() / ".agents" / "skills" / "paopao-ppt-local-zh"
 
@@ -44,6 +47,23 @@ DIRECT_GUIDE_REQUIRED = [
     "## 目标函数",
     "## 工作流",
     "## 区域计算器",
+]
+
+PROMPT_INDEX_REQUIRED = [
+    "# 本地 Prompt 库索引",
+    "## 当前可用模板",
+    "02D_flow_diagram_with_detail_panels.md",
+]
+
+SYSTEM_PROMPT_REQUIRED = [
+    "# 本地系统提示词",
+    "## 每页最终提示词的包装结构",
+    "## 视觉语言",
+]
+
+PLUGIN_JSON_REQUIRED = [
+    "本地中文化咨询风 PPT 产线",
+    "把源材料转成可编辑的咨询风 PPTX",
 ]
 
 RUNNER_REQUIRED = [
@@ -106,6 +126,30 @@ def main() -> int:
         for snippet in DIRECT_GUIDE_REQUIRED:
             if snippet not in text:
                 issues.append(f"reference/direct_pptx_guide.md 缺少：{snippet}")
+
+    if not PROMPT_INDEX.exists():
+        issues.append("prompts/INDEX.md 缺失")
+    else:
+        text = PROMPT_INDEX.read_text(encoding="utf-8")
+        for snippet in PROMPT_INDEX_REQUIRED:
+            if snippet not in text:
+                issues.append(f"prompts/INDEX.md 缺少：{snippet}")
+
+    if not SYSTEM_PROMPT.exists():
+        issues.append("prompts/SYSTEM_PROMPT.md 缺失")
+    else:
+        text = SYSTEM_PROMPT.read_text(encoding="utf-8")
+        for snippet in SYSTEM_PROMPT_REQUIRED:
+            if snippet not in text:
+                issues.append(f"prompts/SYSTEM_PROMPT.md 缺少：{snippet}")
+
+    if not PLUGIN_JSON.exists():
+        issues.append(".codex-plugin/plugin.json 缺失")
+    else:
+        text = PLUGIN_JSON.read_text(encoding="utf-8")
+        for snippet in PLUGIN_JSON_REQUIRED:
+            if snippet not in text:
+                issues.append(f".codex-plugin/plugin.json 缺少：{snippet}")
 
     if not INSTALLED_SKILL_DIR.exists():
         issues.append(f"未安装到 ~/.agents/skills：{INSTALLED_SKILL_DIR}")

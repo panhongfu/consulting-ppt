@@ -1,31 +1,31 @@
-Create a Paopao compact consulting slide in the locked system style.
+以锁定后的系统风格，生成一页 Paopao 紧凑型咨询风页面。
 
 LAYOUT_NAME: pain_point_cards
-WHEN_TO_USE: When (a) 3 distinct structural pain points, risks, or problems must be presented at equal hierarchical weight, (b) each pain point requires quantified evidence and named entities, and (c) the slide sets up a subsequent "solution" or "opportunity" section.
+WHEN_TO_USE: 当页面需要以同等层级展示 3 个结构性痛点 / 风险 / 问题，并且每个痛点都要配定量证据与点名实体，同时这页又是在为后续“解决方案”或“机会点”铺垫时使用。
 DATA_REQUIRES: named_drivers
 
-TITLE: "[Insight-driven action title naming the number of pain points, the most severe one, and the aggregate impact]"
+TITLE: "[结论式行动标题，要写出有几个核心痛点、最严重的是哪一个、以及整体影响]"
 
-LAYOUT: Three equal-width columns side by side, each containing one pain point card. The three cards must fill the content body from below the title to the takeaway strip. This is NOT a plain text-card layout. Each card must have a visible data hierarchy and a small visual anchor.
+LAYOUT: 三等分横向卡片。三张卡并排，必须从标题下方一直铺到 takeaway 条带上方。这不是普通的 bullet 卡片布局，每张卡都要有清晰的数据层次和一个小型视觉锚点。
 
 CARD STRUCTURE (repeated for each of 3 cards):
-- Top header row: pain point name in bold + a large KPI pill on the right.
-- Visual anchor: a compact 3-step signal strip or mini-bar row immediately under the header. Use divs only. It should visualize severity / growth / gap using #305496, #4472C4, #5B9BD5, and #D9EAF7. Never leave the top half of the card empty.
-- Evidence block: 3 grouped bullets max. Each bullet has a bold lead-in and one data point. Avoid paragraph dumps.
-- Implication block: light-blue #EAF1F8 box with one sentence explaining why this matters. Keep it inside the card body above the global takeaway area.
-- Optional action cue: one short phrase inside the implication block only when space permits. Do not add a separate bottom-pinned action line.
-- Source annotation in #666666 may appear as a compact note inside the card body only if it does not compete with the global source line.
+- 顶部标题行：左侧是粗体痛点名，右侧是一个大 KPI pill。
+- 视觉锚点：标题下方立刻放一个紧凑的 3 步信号条或迷你 bar 行，只用 div 表达严重度 / 增长 / 缺口。不要让卡片上半部分空着。
+- 证据块：最多 3 组 bullet。每组都要有粗体 lead-in 和一个具体数据点，避免大段段落。
+- 含义块：卡片内部再放一个浅蓝色 #EAF1F8 的说明框，写一句“为什么这很重要”。它必须位于全局 takeaway 上方。
+- 可选行动提示：只有在空间允许时，才在含义块里再加一个很短的动作短句，不要额外再做一个底部 footer。
+- 来源注释：只有当不干扰全局 source 行时，才允许在卡片内部用 #666666 做紧凑注记。
 
 CARD DENSITY RULES:
-- The card body must start near the top, not vertically centered.
-- Each card must contain at least 4 visible blocks: header, visual anchor, evidence, and implication.
-- Do not create three large white boxes with only bullets. That is a failed slide.
-- If evidence is limited, use larger KPI pills and stronger visual strips rather than leaving blank space.
-- Cards must have equal height and stretch vertically; content coverage of each card should be at least 90%.
-- Do not create any card-level footer that competes with the global takeaway/source strip.
+- 卡片正文必须贴着上部开始，不能垂直居中。
+- 每张卡至少包含 4 个清晰可见的信息块：标题、视觉锚点、证据、含义。
+- 不要做成 3 个大白盒里只有 bullets；那样视为失败页面。
+- 如果证据偏少，就把 KPI pill 和视觉信号条做得更饱满，而不是留空。
+- 三张卡要等高，并且纵向尽量铺满；每张卡的信息覆盖率至少 90%。
+- 不要做会和全局 takeaway / source 条带竞争的卡片级 footer。
 
-BOTTOM: "Key takeaway: [cross-element synthesis connecting the three pain points to a single structural root cause and action priority]"
+BOTTOM: "核心结论： [把三个痛点串成一个共同的结构性根因，并指出动作优先级]"
 
-Source: [Real report names with year, semicolon-separated]
+Source: [真实报告名 + 年份，使用分号分隔]
 
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 panel, #B4C7E7 border, #FFFFFF slide bg, #1C1917 text, #666666 grey. NO other colors. Arial font.
+DESIGN: #305496 主色、#4472C4 强调、#5B9BD5 次级、#D9EAF7 高亮、#EAF1F8 面板浅底、#B4C7E7 边框、#FFFFFF 页面背景、#1C1917 正文、#666666 灰字。不要用其他颜色。Arial 字体。

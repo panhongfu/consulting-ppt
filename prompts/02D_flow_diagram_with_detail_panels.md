@@ -1,36 +1,36 @@
-Create a Paopao compact consulting slide in the locked system style.
+以锁定后的系统风格，生成一页 Paopao 紧凑型咨询风页面。
 
 LAYOUT_NAME: flow_diagram_with_detail_panels
-WHEN_TO_USE: When the slide must show a horizontal process or value-chain flow across the top, then provide structured detail in split panels below. Pick this when (a) the topic has 3-6 sequential or linked stages (e.g., upstream-midstream-downstream, or a multi-step process), (b) each stage has sub-functions or named players worth listing, and (c) the bottom panels add competitive, sizing, or strategic detail that does not fit inside the flow itself.
+WHEN_TO_USE: 当页面需要先在上半区展示一条横向流程 / 价值链，再在下半区用两个信息面板补充结构化细节时使用。适用于：(a) 主题本身有 3-6 个连续或相互衔接的阶段；(b) 每个阶段都有值得点名的子职能、参与者或环节；(c) 竞争格局、规模信息或战略含义放不进流程本体，需要在下方补充展开。
 DATA_REQUIRES: process_stages
 
-TITLE: "[Insight-driven title naming the chain and its key structural finding - e.g., 'Midstream contract manufacturers capture 35% of value but face margin compression from both ends']"
+TITLE: "[结论式标题，要点明这条链路及其最关键的结构性发现，例如：'中游代工环节贡献 35% 价值，但两端挤压下利润持续承压']"
 
-LAYOUT: Full-slide process diagnostic. Header/title area stays compact; the content body must be visually filled from just below the title to the takeaway strip. Use a horizontal flow diagram across the top 32-36% of the content body, then two dense detail panels side by side across the remaining 64-68%.
+LAYOUT: 整页流程诊断页。页眉 / 标题区保持紧凑，正文主体要从标题下方一直铺到 takeaway 条带上方。正文上部 32-36% 放一条横向流程图，下部 64-68% 放左右并列的两个高密度细节面板。
 
 TOP ZONE - HORIZONTAL FLOW:
-- 3-6 stage banners arranged left to right, connected by simple arrow connectors.
-- Each stage banner has: stage number badge, bold stage name, one metric or evidence tag, and a 1-line implication.
-- Below each banner, add 2 compact sub-function chips that name what happens at that stage. Chips must align vertically across stages.
-- Flow reads naturally left to right and spans at least 92% of usable slide width.
+- 3-6 个阶段横向排布，从左到右自然阅读，用简洁箭头连接。
+- 每个阶段横条都要包含：阶段编号、粗体阶段名、一个指标 / 证据标签、以及一句含义说明。
+- 每个横条下方再补 2 个紧凑的小 chip，写清这个阶段在做什么；不同阶段的小 chip 要纵向对齐。
+- 整条流程至少占到可用宽度的 92%，不能缩成一小段。
 
 BOTTOM ZONE LEFT - DETAIL PANEL:
-- Sub-header naming the analytical lens (e.g., "Competitive tiers" or "Player positioning").
-- 4 stacked rows. Each row has a left label badge, bold descriptor, named entities or data points, and a right-side implication tag.
-- Include one mini ranking strip or mini bar row inside the panel to prevent plain-text card output.
+- 子标题写清这一栏的分析视角，例如“竞争分层”“玩家定位”等。
+- 面板内做 4 条分层信息行。每一行都包含左侧标签、粗体描述、点名实体 / 数据点，以及右侧 implication 标签。
+- 面板中至少插入一个迷你排序条或迷你柱条，避免整块都变成纯文本卡片。
 
 BOTTOM ZONE RIGHT - DETAIL PANEL:
-- Sub-header naming the complementary lens (e.g., "Market landscape" or "Concentration metrics").
-- Key metric callout: one large number with context (e.g., "CR5 at 12% - highly fragmented").
-- 3 evidence bullets with named entities, exact numbers, and one strategic implication each.
-- Add a compact "so what" box inside this panel, above the global takeaway/source strip.
+- 子标题写清这个面板的补充视角，例如“市场格局”“集中度指标”等。
+- 放一个核心指标大数字并补上下文，例如“CR5 = 12%，高度分散”。
+- 再放 3 条证据 bullet，每条都要带点名实体、精确数字和一句战略含义。
+- 在这个面板内部、全局 takeaway / source 上方，再放一个紧凑的“so what”总结框。
 
 FULLNESS RULES:
-- The two bottom panels must have equal height and stretch to the takeaway strip.
-- Do not leave a blank horizontal band between the process flow and the bottom panels, or between the panels and the takeaway strip.
-- If evidence is limited, enlarge the metric tags, sub-function chips, and mini ranking strip rather than leaving white space.
+- 两个下方面板必须等高，并且一直拉伸到 takeaway 条带上方。
+- 流程图和下方面板之间、以及面板与 takeaway 条带之间，都不能留出一整条空白带。
+- 如果证据不够，就把指标标签、子功能 chip、迷你排序条做得更饱满，而不是留白。
 
-BOTTOM: "Key takeaway: [cross-element synthesis connecting the chain structure to the competitive reality in the detail panels]"
+BOTTOM: "核心结论： [把流程结构与下方面板揭示的竞争现实串起来，形成一句综合判断]"
 
-Source: [Real report names with year, semicolon-separated]
-DESIGN: #305496 primary, #4472C4 accent, #5B9BD5 secondary, #D9EAF7 highlight, #EAF1F8 panel, #B4C7E7 border, #FFFFFF slide bg, #1C1917 text, #666666 grey. NO other colors. Arial font.
+Source: [真实报告名 + 年份，使用分号分隔]
+DESIGN: #305496 主色、#4472C4 强调、#5B9BD5 次级、#D9EAF7 高亮、#EAF1F8 面板浅底、#B4C7E7 边框、#FFFFFF 页面背景、#1C1917 正文、#666666 灰字。不要用其他颜色。Arial 字体。

@@ -78,6 +78,11 @@ class LocalPipelineTests(unittest.TestCase):
             instruction = str(payload.get("instruction", ""))
             self.assertIn("我正在读材料", instruction)
             self.assertNotIn("I am reading the materials.", instruction)
+            self.assertIn("研究与页型规划边界", instruction)
+            self.assertNotIn("Research + page-structure planning boundary", instruction)
+            issues = payload.get("issues", [])
+            self.assertTrue(any("analysis_report.md 缺失" in str(item) for item in issues))
+            self.assertFalse(any("missing" in str(item) for item in issues))
 
 
 if __name__ == "__main__":
