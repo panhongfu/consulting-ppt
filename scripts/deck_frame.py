@@ -2620,15 +2620,17 @@ def render_pyramid_layer_model_page(sl, *, thesis="", metrics=None, evidence_ite
     pyramid_w = w * 0.62
     side_x = x + pyramid_w + 0.28
     side_w = w - pyramid_w - 0.28
+    table_h = 1.10
+    body_h = h - table_h - 0.16
     _one_line(sl, x, y, 0.72, h - 0.52, _ui("Value uplift", "价值提升"), F_SMALL, C_PRIMARY, True, align=PP_ALIGN.CENTER)
-    line(sl, x + 0.48, y + h - 0.70, x + 0.48, y + 0.36, C_PRIMARY, 1.5)
+    line(sl, x + 0.48, y + body_h - 0.28, x + 0.48, y + 0.36, C_PRIMARY, 1.5)
     levels = [
         (0.58, C_PRIMARY),
         (0.74, C_ACCENT),
         (0.90, C_SECOND),
         (1.00, C_PANEL),
     ]
-    layer_h = (h - 0.88) / 4
+    layer_h = (body_h - 0.28) / 4
     center_x = x + 0.70 + (pyramid_w - 0.90) / 2
     for i, (scale, fill) in enumerate(levels):
         ly = y + 0.20 + i * layer_h
@@ -2644,11 +2646,11 @@ def render_pyramid_layer_model_page(sl, *, thesis="", metrics=None, evidence_ite
         tc = C_WHITE if i < 2 else C_PRIMARY
         bc = C_WHITE if i < 2 else C_TEXT
         _one_line(sl, lx + 0.72, ly + 0.16, lw - 0.94, 0.24, card.get("title", f"Layer {i + 1}"), F_SMALL, tc, True)
-        body = " | ".join(_card_bullets(card, 2))
+        body = " | ".join(_card_bullets(card, 3))
         txt(sl, lx + 0.72, ly + 0.48, lw - 0.94, layer_h - 0.58,
             [[(fit(body), F_LABEL, bc, False)]], line_spacing=1.03, space_after=1)
     _one_line(sl, x, y + h - 0.38, 1.02, 0.22, _ui("Foundation", "基础支撑"), F_SMALL, C_PRIMARY, True)
-    rows = equal_rows(4, gap=0.10, region=(side_x, y + 0.20, side_w, h - 0.72))
+    rows = equal_rows(4, gap=0.10, region=(side_x, y + 0.20, side_w, body_h - 0.24))
     for i, (ry, rh) in enumerate(rows):
         proof = proof_points[i % len(proof_points)]
         box(sl, side_x, ry, side_w, rh, fill=C_WHITE, bcolor=C_BORDER, bw=1.0, rounded=False)
@@ -2656,7 +2658,54 @@ def render_pyramid_layer_model_page(sl, *, thesis="", metrics=None, evidence_ite
         _one_line(sl, side_x + 0.74, ry + 0.16, side_w - 0.90, 0.24, proof.get("title", f"Implication {i + 1}"), F_SMALL, C_PRIMARY, True)
         txt(sl, side_x + 0.74, ry + 0.46, side_w - 0.90, max(0.16, rh - 0.54),
             [[(fit(proof.get("body", "")), F_LABEL, C_TEXT, False)]], line_spacing=1.04, space_after=1)
-    evidence_bar(sl, x, y + h - 0.44, w, 0.44, evidence_items[:3], header=_ui("Conclusion", "结论"))
+    table_rows = []
+    for idx, item in enumerate(evidence_items[:4], start=1):
+        head, body = (list(item) + ["", ""])[:2]
+        proof = proof_points[min(idx - 1, len(proof_points) - 1)] if proof_points else {"body": ""}
+        table_rows.append([
+            fit(head or f"层{idx}", 16),
+            fit(body or proof.get("title", ""), 24),
+            fit(proof.get("body", thesis), 34),
+        ])
+    if not table_rows:
+        table_rows = [["泵原理层", "稳定输送", "决定连续输送与低脉动能力"], ["密封结构层", "无动密封", "决定泄漏风险与维护边界"], ["叠加研究对象", "组合判断", "两层叠加后才形成本专题研究对象"]]
+    bottom_y = y + h - table_h
+    left_table_w = w * 0.64
+    right_table_x = x + left_table_w + 0.14
+    right_table_w = w - left_table_w - 0.14
+    add_table(
+        sl,
+        x,
+        bottom_y,
+        left_table_w,
+        table_h - 0.08,
+        ["层次", "回答什么", "研究含义"],
+        table_rows,
+        col_widths=[1.60, 1.95, 3.65],
+        first_col_style=False,
+    )
+    compact_rows = []
+    for idx, item in enumerate(evidence_items[:4], start=1):
+        head, body = (list(item) + ["", ""])[:2]
+        proof = proof_points[min(idx - 1, len(proof_points) - 1)] if proof_points else {"body": thesis}
+        compact_rows.append([
+            fit(head or f"变量{idx}", 16),
+            fit(body or proof.get("body", thesis), 30),
+        ])
+    if not compact_rows:
+        compact_rows = [["配置变量", "解释价差来源"], ["项目条件", "解释为什么同一口径会出现不同成交价"]]
+    add_table(
+        sl,
+        right_table_x,
+        bottom_y,
+        right_table_w,
+        table_h - 0.08,
+        ["配置变量", "为什么会拉开价差"],
+        compact_rows[:4],
+        col_widths=[1.25, 2.55],
+        first_col_style=False,
+    )
+    _one_line(sl, x, y + h - 0.02, 10.20, 0.10, thesis, 5.8, C_GREY, False)
 
 
 def render_phase_chevron_matrix_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):

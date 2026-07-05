@@ -844,6 +844,76 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertNotIn("来源材料", slide6_text)
             self.assertNotIn("238家马来西亚科技公司", slide6_text)
 
+    def test_medical_longdeck_definition_and_alternative_pages_use_source_driven_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-mid-semantic-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            slide4_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[3].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+            slide9_text = "\n".join(
+                " ".join(paopao_run._pptx_shape_text(shape).split())
+                for shape in prs.slides[8].shapes
+                if paopao_run._pptx_shape_text(shape).strip()
+            )
+
+            self.assertIn("三螺杆解决稳定输送", slide4_text)
+            self.assertIn("屏蔽式解决无动密封", slide4_text)
+            self.assertIn("不是天然独立赛道", slide4_text)
+            self.assertNotIn("模块1", slide4_text)
+            self.assertNotIn("说明1", slide4_text)
+            self.assertNotIn("支撑本页核心判断", slide4_text)
+
+            self.assertIn("主流泵型地图", slide9_text)
+            self.assertIn("卫生级泵竞争", slide9_text)
+            self.assertIn("切换价值验证", slide9_text)
+            self.assertNotIn("区块1", slide9_text)
+            self.assertNotIn("补充矩阵区块说明", slide9_text)
+            self.assertNotIn("补充决策含义", slide9_text)
+
     def test_medical_longdeck_company_expert_and_roadmap_pages_use_source_driven_text(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-late-semantic-") as tmp:
             task_dir = Path(tmp)

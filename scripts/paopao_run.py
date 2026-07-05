@@ -6211,6 +6211,146 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     "region": main_region(),
                     "variant": variant,
                 }}
+            if component == "render_pyramid_layer_model_page":
+                definition_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=3)
+                while len(definition_items) < 3:
+                    definition_items.append(["三螺杆解决稳定输送", "屏蔽式解决无动密封", "二者叠加形成研究对象"][len(definition_items)])
+                definition_text = " ".join([claim] + definition_items)
+                is_pricing_definition = any(
+                    token in definition_text
+                    for token in ("电极", "衬里", "防爆", "协议", "分体", "安装", "配置", "成交价", "加价")
+                )
+                if is_pricing_definition:
+                    config_items = unique_lines(evidence + assignment_evidence() + slide_section_evidence(), limit=4)
+                    fallback_config = ["电极材质差异", "衬里差异", "防爆和协议差异", "分体式加价友好"]
+                    while len(config_items) < 4:
+                        config_items.append(fallback_config[len(config_items)])
+                    story_cards = [
+                        {{
+                            "title": "价格判断层",
+                            "bullets": [
+                                fit_text("这页不是解释标准口径，而是解释哪些配置组合会把真实成交价真正拉开。", 64),
+                                fit_text(claim, 60),
+                                fit_text("标准型号往往只决定报价起点，项目配置才决定最终成交区间。", 60),
+                            ],
+                        }},
+                        {{
+                            "title": "接液材质层",
+                            "bullets": [
+                                fit_text(config_items[0], 40),
+                                fit_text("电极和衬里直接对应介质适配、腐蚀风险与寿命要求，因此往往最先拉开配置级价差。", 64),
+                                fit_text("一旦进入更苛刻介质或寿命要求，材质升级通常不会是小幅加价。", 60),
+                            ],
+                        }},
+                        {{
+                            "title": "功能认证层",
+                            "bullets": [
+                                fit_text(config_items[1], 40),
+                                fit_text("防爆等级、通讯协议和认证要求会把同一口径产品推向完全不同的交付复杂度与审批门槛。", 64),
+                                fit_text("这类功能项看似是附加项，实际常常决定客户能否立项和能否过审。", 60),
+                            ],
+                        }},
+                        {{
+                            "title": "安装集成层",
+                            "bullets": [
+                                fit_text(config_items[2], 40),
+                                fit_text("分体式、现场安装条件与系统集成要求，决定项目最终更像标准品还是配置品。", 64),
+                                fit_text("因此安装方式不是收尾问题，而是前端报价时就要提前判断的配置变量。", 60),
+                            ],
+                        }},
+                    ]
+                    definition_proof_points = [
+                        {{
+                            "title": "材质变量如何影响价格",
+                            "body": fit_text("电极与衬里不是简单附件，而是直接影响耐腐蚀、耐磨损和适用介质范围，因此常构成第一层价格分化。", 92),
+                        }},
+                        {{
+                            "title": "功能项为什么会继续加价",
+                            "body": fit_text("防爆、协议和认证要求会增加制造复杂度、交付约束和项目审批要求，导致同一型号出现显著配置型价差。", 92),
+                        }},
+                        {{
+                            "title": "安装方式为什么不能忽略",
+                            "body": fit_text("分体式和安装条件不仅影响硬件成本，也影响施工、接线、调试与售后维护边界，因此会继续放大成交价差。", 92),
+                        }},
+                        {{
+                            "title": "对销售判断意味着什么",
+                            "body": fit_text("真正决定毛利和成交难度的通常不是标准口径，而是配置组合是否进入高要求工况与高约束项目。", 88),
+                        }},
+                    ]
+                    evidence_rows = [
+                        ("接液材质", fit_text(config_items[0], 30)),
+                        ("功能认证", fit_text(config_items[1], 30)),
+                        ("安装集成", fit_text(config_items[2], 30)),
+                        ("项目加价", fit_text(config_items[3], 30)),
+                    ]
+                else:
+                    story_cards = [
+                        {{
+                            "title": "研究对象层",
+                            "bullets": [
+                                fit_text("医疗专题里讨论的是一种叠加对象，而不是单独新品类。", 46),
+                                fit_text(claim, 46),
+                            ],
+                        }},
+                        {{
+                            "title": "泵原理层",
+                            "bullets": [
+                                fit_text(definition_items[0], 40),
+                                fit_text("先回答连续输送、低脉动和工况适配问题。", 40),
+                            ],
+                        }},
+                        {{
+                            "title": "密封结构层",
+                            "bullets": [
+                                fit_text(definition_items[1], 40),
+                                fit_text("再回答泄漏风险、维护边界和无动密封要求。", 40),
+                            ],
+                        }},
+                        {{
+                            "title": "叠加定义层",
+                            "bullets": [
+                                fit_text(definition_items[2], 40),
+                                fit_text("两层叠加后才形成本专题真正研究对象。", 40),
+                            ],
+                        }},
+                    ]
+                    definition_proof_points = [
+                        {{
+                            "title": "泵原理回答什么",
+                            "body": fit_text("三螺杆层主要回答稳定输送、低脉动和特定工况适配。", 66),
+                        }},
+                        {{
+                            "title": "密封结构回答什么",
+                            "body": fit_text("屏蔽式层主要回答无动密封、泄漏风险和维护约束。", 66),
+                        }},
+                        {{
+                            "title": "为什么要叠加看",
+                            "body": fit_text("只有把泵原理与密封结构一起看，才不会把它误读成天然独立赛道。", 66),
+                        }},
+                        {{
+                            "title": "对研究意味着什么",
+                            "body": fit_text("后续访谈和竞争判断都应按“场景-原理-结构”拆开验证，而不是混成一个大词。", 66),
+                        }},
+                    ]
+                    evidence_rows = [
+                        ("泵原理层", fit_text(definition_items[0], 30)),
+                        ("密封结构层", fit_text(definition_items[1], 30)),
+                        ("叠加研究对象", fit_text(definition_items[2], 30)),
+                    ]
+                return {{
+                    "thesis": claim,
+                    "metrics": metrics,
+                    "evidence_items": evidence_rows,
+                    "story_cards": story_cards,
+                    "proof_points": definition_proof_points,
+                    "decision_items": [
+                        ("研究提醒", fit_text("不要把泵原理与密封结构混成一个模糊概念。", 46)),
+                        ("后续动作", fit_text("后续场景验证与访谈问题都要围绕这两层拆开。", 46)),
+                    ],
+                    "chart": {{}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
             if component == "render_ref_sapiens_growth_indicator_network_page":
                 framework_items = evidence[:4] or ["中心能力", "关键支撑", "组织约束", "执行路径"]
                 logic_steps = [
@@ -7122,6 +7262,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             takeaway = claim
             selected_component = str(orientation.get("selected_native_component") or "").strip()
             if selected_component in {{
+                "evaluation_matrix_summary",
+                "render_pyramid_layer_model_page",
                 "render_user_reference_04_landscape_zones_page",
                 "render_user_reference_10_thesis_risk_page",
                 "render_ref_sapiens_growth_indicator_network_page",
