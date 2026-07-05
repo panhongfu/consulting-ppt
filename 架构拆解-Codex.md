@@ -25,7 +25,7 @@ flowchart TD
 - 服务端不是只提供“素材站”
 - 服务端也不是唯一生成引擎
 - 它更像“授权中心 + 模板/运行时下发中心 + 页数额度控制中心”
-- 真正把演示稿做出来的最后一公里，仍然强依赖本地脚本和本地 agent 执行
+- 真正把演示稿做出来的最后一公里，仍然强依赖本地脚本和本地智能体执行
 
 ## 关键脚本职责
 
@@ -35,7 +35,7 @@ flowchart TD
 
 职责：
 
-- 告诉 agent 开始前先跑 `python3 .../paopao_run.py update`
+- 告诉智能体开始前先跑 `python3 .../paopao_run.py update`
 - 把真正要执行的流程指向更新后的 `skills/paopao-ppt/SKILL.md`
 - 对提示词和内部文件暴露做强限制
 
@@ -67,7 +67,7 @@ flowchart TD
 - 拉提示模板目录
 - 拉流程文件 / 流程包
 
-如果把 `paopao` 看成一个产品，这个文件就是“客户端 SDK”。
+如果把 `paopao` 看成一个产品，这个文件就是“客户端软件开发工具包”。
 
 ### `scripts/paopao_file_manifest.py`
 
@@ -92,7 +92,7 @@ flowchart TD
 - 组织 `make-deck`
 - 检查提示模板库
 - 驱动 `plan-prompts`
-- 串联 pipeline 各阶段
+- 串联整条产线的各阶段
 - 做多种 manifest / contract / QA 校验
 - 约束最终交付内容
 
@@ -148,21 +148,21 @@ flowchart TD
 
 1. 本地 `paopao_run.py` 的解析器和校验器
 2. 服务端返回的模板目录 / 提示模板文件
-3. 受控 page-structure / renderer / layout 绑定信息
+3. 受控页面骨架 / 渲染器 / 布局绑定信息
 
 `plan-prompts` 不是只看“有几个 md 文件”这么简单，它还要检查：
 
 - 模板字段是否齐
-- layout variant / signature 是否齐
-- 是否能绑定到内部 page structure
-- 是否满足后续 direct build 的严格约束
+- 布局变体 / 版式签名是否齐
+- 是否能绑定到内部页面骨架
+- 是否满足后续直接构建的严格约束
 
 所以只要出现下面任一情况，就会卡：
 
 - 提示模板文件只是简化版
 - 目录只开放了部分模板
-- 提示模板能看，但少 metadata
-- metadata 有，但和当前本地校验版本不一致
+- 提示模板能看，但少元数据
+- 元数据有，但和当前本地校验版本不一致
 
 这就是我之前遇到的“明明下发了提示模板，但还是不够 plan-prompts 用”的根本原因。
 
@@ -174,13 +174,13 @@ flowchart TD
 
 - 这一步只是告诉你“理论上有哪些模板”
 
-第二层：本地 pipeline 再判断这些模板能不能真正进入当前构建链路
+第二层：本地产线再判断这些模板能不能真正进入当前构建链路
 
-- 是否 free / 当前 plan 可用
-- 是否有完整 prompt 内容
+- 是否免费 / 当前套餐可用
+- 是否有完整提示模板内容
 - 是否能解析出布局标识
-- 是否能通过 page structure / renderer 绑定
-- 是否满足当前 build 路径要求
+- 是否能通过页面骨架 / 渲染器 绑定
+- 是否满足当前构建路径要求
 
 所以“看到 5 个模板”不等于“5 个都能落地成最终布局”。
 
@@ -194,16 +194,16 @@ flowchart LR
 
     B --> B1["入口 SKILL.md"]
     B --> B2["流程控制器"]
-    B --> B3["deck frame / 布局引擎"]
+    B --> B3["deck frame / 版式引擎"]
     B --> B4["质检 / 交付"]
 
     C --> C1["提示模板"]
     C --> C2["版式目录"]
     C --> C3["风格指南"]
 
-    D --> D1["license"]
-    D --> D2["usage quota"]
-    D --> D3["premium assets"]
+    D --> D1["授权"]
+    D --> D2["使用额度"]
+    D --> D3["高级资产"]
 ```
 
 我的建议是：
