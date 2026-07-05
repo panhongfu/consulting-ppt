@@ -6057,7 +6057,31 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             left, right = split_lr(0.62, gap=0.16, region=(x, y + 0.96, w, h - 1.58))
             lx, ly, lw, lh = left
             rx, ry, rw, rh = right
-            panel(sl, lx, ly, lw, lh, "关键证据", [[(fit_text(item, 60), 9.0, C_TEXT, False)] for item in evidence[:5]] or [[("补充关键证据", 9.0, C_TEXT, False)]])
+            table_rows = []
+            for idx, item in enumerate(evidence[:4], start=1):
+                table_rows.append([f"信号{{idx}}", fit_text(item, 26), "需要持续跟踪"])
+            if not table_rows:
+                table_rows = [["信号1", "补充关键证据", "需要持续跟踪"]]
+            add_table(
+                sl,
+                lx,
+                ly,
+                lw,
+                1.30,
+                ["维度", "观察", "含义"],
+                table_rows,
+                col_widths=[1.00, max(2.60, lw * 0.48), max(1.60, lw - 1.00 - max(2.60, lw * 0.48))],
+                first_col_style=False,
+            )
+            panel(
+                sl,
+                lx,
+                ly + 1.48,
+                lw,
+                max(0.90, lh - 1.48),
+                "关键判断",
+                [[(fit_text(item, 60), 9.0, C_TEXT, False)] for item in evidence[:4]] or [[("补充关键证据", 9.0, C_TEXT, False)]],
+            )
             rows = equal_rows(min(4, max(1, len(evidence[:4]))), gap=0.08, region=(rx, ry, rw, rh))
             for idx, (row_y, row_h) in enumerate(rows, start=1):
                 text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充含义与动作"
@@ -6105,6 +6129,53 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
 
 
+        def overlay_summary_action(sl, x: float, y: float, w: float, h: float, claim: str, evidence: list[str]) -> None:
+            stage_titles = [fit_text(item, 18) for item in evidence[:2]] or ["重点方向", "突破口"]
+            stages = [(f"S{{idx}}", title, "") for idx, title in enumerate(stage_titles, start=1)]
+            add_flow(sl, stages, region=(x, y, w, 1.18), highlight=1 if len(stages) > 1 else 0, arrow_ratio=0.92)
+            left, right = split_lr(0.48, gap=0.16, region=(x, y + 1.36, w, h - 1.92))
+            lx, ly, lw, lh = left
+            rx, ry, rw, rh = right
+            panel(
+                sl,
+                lx,
+                ly,
+                lw,
+                lh,
+                "核心判断",
+                [
+                    [(fit_text(claim, 88), 9.0, C_TEXT, False)],
+                    [(fit_text(evidence[0] if evidence else "优先聚焦高配置高毛利场景", 64), 8.8, C_TEXT, False)],
+                    [(fit_text(evidence[1] if len(evidence) > 1 else "只在少数明确行业突破口投入", 64), 8.8, C_TEXT, False)],
+                ],
+            )
+            add_table(
+                sl,
+                rx,
+                ry,
+                rw,
+                min(1.72, rh),
+                ["动作", "建议", "原因"],
+                [
+                    ["优先聚焦", fit_text(evidence[0] if evidence else "高配置高毛利场景", 24), "守住毛利与配置优势"],
+                    ["选择突破", fit_text(evidence[1] if len(evidence) > 1 else "少数明确行业突破口", 24), "避免资源分散"],
+                    ["明确不做", "泛行业低价铺量", "防止规模空转"],
+                ],
+                col_widths=[1.16, max(1.90, rw * 0.36), max(1.70, rw - 1.16 - max(1.90, rw * 0.36))],
+                first_col_style=False,
+            )
+            lower_y = ry + 1.90
+            lower_h = max(0.82, rh - 1.90)
+            lower_cols = equal_cols(2, gap=0.12, region=(rx, lower_y, rw, lower_h))
+            notes = [
+                fit_text("风险边界：若价格持续下探，应继续回避低价铺量。", 56),
+                fit_text("落地动作：围绕重点场景补配置、补案例、补渠道抓手。", 56),
+            ]
+            for idx, (cx, cw) in enumerate(lower_cols, start=1):
+                panel(sl, cx, lower_y, cw, lower_h, f"补充{{idx}}", [[(notes[idx - 1], 8.8, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
+
+
         def overlay_structured_exhibit(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
             headers = ["议题", "关键信息", "含义"]
             seeds = evidence[:3] or ["补充核心定义、结构或框架", "补充关键证据", "补充判断含义"]
@@ -6144,15 +6215,20 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
         def apply_locked_overlay(sl, orientation: dict[str, object], *, active_index: int) -> None:
             evidence = [fit_text(item, 72) for item in list(orientation.get("evidence_hints") or []) if fit_text(item, 72)]
             title = fit_text(orientation.get("title") or "咨询风页面", 90)
-            takeaway = fit_text(orientation.get("core_claim_hint") or title, 120)
+            claim = fit_text(orientation.get("core_claim_hint") or title, 120)
+            takeaway = claim
             box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
             draw_nav(sl, active_index)
             line(sl, 0.28, 0.42, 13.02, 0.42, RGBColor(0x37, 0x60, 0x92), 1.0)
             txt(sl, 0.36, 0.54, 12.20, 0.42, [[(title, 20.0, RGBColor(0x1C, 0x19, 0x17), True)]], line_spacing=0.94, space_after=0)
             x, y, w, h = main_region()
             archetype = str(orientation.get("visual_archetype") or "")
+            template = str(orientation.get("selected_template") or "")
+            role = str(orientation.get("role") or "")
             if archetype in {{"dashboard", "bridge_economics"}}:
                 overlay_dashboard(sl, x, y, w, h, evidence)
+            elif template == "05A_pain_point_cards.md" or (archetype == "scr_thesis" and (len(evidence) <= 2 or "总结" in role)):
+                overlay_summary_action(sl, x, y, w, h, claim, evidence)
             elif archetype in {{"matrix_grid", "map_landscape"}}:
                 overlay_matrix(sl, x, y, w, h, evidence)
             elif archetype in {{"flow_path", "scr_thesis"}}:

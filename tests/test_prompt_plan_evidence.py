@@ -198,6 +198,52 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertGreaterEqual(native_exhibit_counts[6], 1, msg=f"slide7 exhibits={native_exhibit_counts}")
             self.assertGreaterEqual(native_exhibit_counts[8], 1, msg=f"slide9 exhibits={native_exhibit_counts}")
 
+    def test_krohne_ten_page_build_adds_native_tables_to_dashboard_and_summary_pages(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-tables-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            table_counts = []
+            for slide in prs.slides:
+                table_counts.append(sum(1 for shape in slide.shapes if getattr(shape, "has_table", False)))
+
+            self.assertGreaterEqual(table_counts[7], 1, msg=f"slide8 tables={table_counts}")
+            self.assertGreaterEqual(table_counts[9], 1, msg=f"slide10 tables={table_counts}")
+
     def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
 
