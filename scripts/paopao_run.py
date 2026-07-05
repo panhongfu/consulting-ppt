@@ -5977,7 +5977,7 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
 
 
         def overlay_matrix(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
-            left, right = split_lr(0.74, gap=0.16, region=(x, y, w, h - 0.54))
+            left, right = split_lr(0.74, gap=0.16, region=(x, y, w, h - 1.06))
             lx, ly, lw, lh = left
             rx, ry, rw, rh = right
             cells = grid(2, 2, gap=0.12, region=(lx, ly, lw, lh))
@@ -5989,7 +5989,20 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             for idx, (row_y, row_h) in enumerate(rail_rows, start=1):
                 text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充决策含义"
                 panel(sl, rx, row_y, rw, row_h, f"决策{{idx}}", [[(fit_text(text, 40), 8.6, C_TEXT, False)]])
-            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="证据")
+            table_values = evidence[:3] or ["补充证据 1", "补充证据 2", "补充证据 3"]
+            headers = [f"证据{{idx}}" for idx in range(1, len(table_values) + 1)]
+            add_table(
+                sl,
+                x,
+                y + h - 0.84,
+                w,
+                0.50,
+                headers,
+                [[fit_text(item, 22) for item in table_values]],
+                col_widths=[w / len(table_values)] * len(table_values),
+                first_col_style=False,
+            )
+            evidence_bar(sl, x, y + h - 0.40, w, 0.40, evidence_pairs(evidence, limit=3), header="结论")
 
 
         def overlay_flow(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
@@ -6001,6 +6014,34 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 text = evidence[idx - 1] if idx - 1 < len(evidence) else "补充动作、角色与输出物"
                 panel(sl, cx, y + 1.36, cw, h - 1.92, f"模块{{idx}}", [[(fit_text(text, 46), 8.8, C_TEXT, False)]])
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="行动")
+
+
+        def overlay_structured_exhibit(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
+            headers = ["议题", "关键信息", "含义"]
+            seeds = evidence[:3] or ["补充核心定义、结构或框架", "补充关键证据", "补充判断含义"]
+            rows = []
+            for idx, item in enumerate(seeds, start=1):
+                rows.append([f"模块{{idx}}", fit_text(item, 38), "支撑本页核心判断"])
+            col_two = max(3.40, min(5.30, w * 0.46))
+            col_three = max(2.50, w - 1.18 - col_two)
+            add_table(
+                sl,
+                x,
+                y,
+                w,
+                1.72,
+                headers,
+                rows,
+                col_widths=[1.18, col_two, col_three],
+                first_col_style=False,
+            )
+            lower_y = y + 1.92
+            lower_h = h - 2.50
+            cols = equal_cols(min(2, max(1, len(evidence[:2]))), gap=0.14, region=(x, lower_y, w, max(0.90, lower_h)))
+            for idx, (cx, cw) in enumerate(cols, start=1):
+                text = evidence[idx + 1] if idx + 1 < len(evidence) else "补充机制、边界条件与下一步动作"
+                panel(sl, cx, lower_y, cw, max(0.90, lower_h), f"说明{{idx}}", [[(fit_text(text, 56), 8.8, C_TEXT, False)]])
+            evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
 
         def overlay_default(sl, x: float, y: float, w: float, h: float, evidence: list[str]) -> None:
@@ -6027,6 +6068,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 overlay_matrix(sl, x, y, w, h, evidence)
             elif archetype in {{"flow_path", "scr_thesis"}}:
                 overlay_flow(sl, x, y, w, h, evidence)
+            elif archetype in {{"value_chain", "reference_exhibit"}}:
+                overlay_structured_exhibit(sl, x, y, w, h, evidence)
             else:
                 overlay_default(sl, x, y, w, h, evidence)
             box(sl, 0.28, 6.78, 12.72, 0.34, fill=RGBColor(0x37, 0x60, 0x92), bcolor=RGBColor(0x37, 0x60, 0x92), bw=0.8, rounded=False)

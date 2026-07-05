@@ -10,6 +10,8 @@ import textwrap
 import unittest
 from pathlib import Path
 
+from pptx import Presentation
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts" / "paopao_run.py"
@@ -144,6 +146,57 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             )
             self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
             self.assertTrue((task_dir / "pptx" / "deck.pptx").exists())
+
+    def test_krohne_ten_page_build_keeps_native_exhibits_on_value_chain_and_framework_pages(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-exhibits-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_krohne_ten_page_fixture(task_dir)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                plan_result = paopao_run.cmd_plan_prompts(
+                    type("Args", (), {"task_dir": str(task_dir), "pages": 10, "topic": "科隆电磁流量计专家访谈纪要"})()
+                )
+                self.assertEqual(plan_result, 0)
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            prs = Presentation(str(task_dir / "pptx" / "deck.pptx"))
+            native_exhibit_counts = []
+            for slide in prs.slides:
+                count = 0
+                for shape in slide.shapes:
+                    if getattr(shape, "has_chart", False) or getattr(shape, "has_table", False):
+                        count += 1
+                native_exhibit_counts.append(count)
+
+            self.assertGreaterEqual(native_exhibit_counts[3], 1, msg=f"slide4 exhibits={native_exhibit_counts}")
+            self.assertGreaterEqual(native_exhibit_counts[6], 1, msg=f"slide7 exhibits={native_exhibit_counts}")
+            self.assertGreaterEqual(native_exhibit_counts[8], 1, msg=f"slide9 exhibits={native_exhibit_counts}")
 
     def test_scaffold_can_bind_all_slides_for_medical_longdeck_fixture(self) -> None:
         fixture = ROOT / "test_cases" / "medical_pump_longdeck" / "analysis" / "slide_story.json"
