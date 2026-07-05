@@ -307,7 +307,8 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertGreaterEqual(per_slide_tables[2], 2, msg=f"slide3 tables={per_slide_tables}")
             self.assertGreaterEqual(per_slide_chars[3], 520, msg=f"slide4 chars={per_slide_chars}")
             self.assertGreaterEqual(per_slide_tables[3], 2, msg=f"slide4 tables={per_slide_tables}")
-            self.assertGreaterEqual(per_slide_chars[6], 500, msg=f"slide7 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_chars[6], 700, msg=f"slide7 chars={per_slide_chars}")
+            self.assertGreaterEqual(per_slide_tables[6], 2, msg=f"slide7 tables={per_slide_tables}")
 
     def test_krohne_ten_page_build_turns_competition_page_into_brand_stage_landscape(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-competition-") as tmp:

@@ -6414,6 +6414,13 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     return ("信息不足", "暂不放大")
                 return ("持续跟踪", "补充证据")
 
+            metric_items = [
+                ("已验证方向", "船舶", "长期重点，应继续作为主抓方向。"),
+                ("探索方向", "数据中心", "值得跟踪，但仍应小步试点。"),
+                ("暂缓放大", "石化等其他行业", "体量可能不小，但当前证据覆盖不足。"),
+            ]
+            metric_strip(sl, x, y, w, 0.78, metric_items, fill=C_WHITE)
+
             rows = []
             for item in evidence[:3] or ["补充应用方向"]:
                 status, action = application_status(item)
@@ -6421,15 +6428,15 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             add_table(
                 sl,
                 x,
-                y,
+                y + 0.96,
                 w,
-                1.46,
+                1.38,
                 ["方向", "当前状态", "资源动作"],
                 rows,
                 col_widths=[max(2.40, w * 0.30), max(1.80, w * 0.22), max(2.20, w * 0.26)],
                 first_col_style=False,
             )
-            left, right = split_lr(0.54, gap=0.16, region=(x, y + 1.66, w, h - 2.12))
+            left, right = split_lr(0.54, gap=0.16, region=(x, y + 2.54, w, h - 3.10))
             lx, ly, lw, lh = left
             rx, ry, rw, rh = right
             panel(
@@ -6443,6 +6450,8 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     [(fit_text(claim, 78), 9.0, C_TEXT, False)],
                     [(fit_text("船舶线已有长期重点信号，应继续作为主抓方向。", 72), 8.8, C_TEXT, False)],
                     [(fit_text("数据中心值得跟踪，但还不能替代已验证方向的资源优先级。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("资源排序的关键不是“有没有机会”，而是先把已验证方向做深，再给新方向保留试点额度。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("只有当新方向开始出现项目案例、客户牵引或更完整访谈证据时，才值得从试点位升级到主抓位。", 72), 8.8, C_TEXT, False)],
                 ],
             )
             panel(
@@ -6456,7 +6465,24 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                     [(fit_text("石化等大行业体量不小，但当前证据覆盖不足，不宜过早扩大投入。", 72), 8.8, C_TEXT, False)],
                     [(fit_text("真正的分配原则应是先抓已验证方向，再对新机会做小步验证。", 72), 8.8, C_TEXT, False)],
                     [(fit_text("如果没有更多访谈或项目证据，其他行业只能维持观察位。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("因此这页讨论的不是所有行业的潜力，而是当前阶段哪些方向值得先分配资源。", 72), 8.8, C_TEXT, False)],
+                    [(fit_text("进入主抓位的前提应是方向已被项目验证，而不是只因为行业体量看起来足够大。", 72), 8.8, C_TEXT, False)],
                 ],
+            )
+            add_table(
+                sl,
+                x,
+                y + h - 1.08,
+                w,
+                0.54,
+                ["资源分配层级", "代表方向", "当前动作"],
+                [
+                    ["主抓", "船舶", "继续做深，围绕已有重点方向加固案例与资源"],
+                    ["试点", "数据中心", "保留跟踪与验证额度，谨慎推进"],
+                    ["观察", "石化等其他行业", "证据不足前先不扩大投入"],
+                ],
+                col_widths=[max(1.40, w * 0.16), max(1.70, w * 0.18), max(4.20, w * 0.44)],
+                first_col_style=False,
             )
             evidence_bar(sl, x, y + h - 0.46, w, 0.46, evidence_pairs(evidence, limit=3), header="结论")
 
