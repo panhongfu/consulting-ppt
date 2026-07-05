@@ -11077,6 +11077,191 @@ def _pptx_text_density_units(text: str) -> int:
     return int(round(len(text) + (PPTX_CJK_DENSITY_WEIGHT - 1.0) * cjk_chars))
 
 
+SUPPORTED_SHARED_COMPONENT_QA_IDS = {"C02", "C03", "C06"}
+
+
+def _pptx_shape_region(shape: object, slide_w: int, slide_h: int) -> dict[str, float]:
+    left = float(getattr(shape, "left", 0) or 0)
+    top = float(getattr(shape, "top", 0) or 0)
+    width = float(getattr(shape, "width", 0) or 0)
+    height = float(getattr(shape, "height", 0) or 0)
+    x = left / slide_w if slide_w else 0.0
+    y = top / slide_h if slide_h else 0.0
+    w = width / slide_w if slide_w else 0.0
+    h = height / slide_h if slide_h else 0.0
+    return {"x": x, "y": y, "w": w, "h": h, "x2": x + w, "y2": y + h}
+
+
+def _pptx_shape_text(shape: object) -> str:
+    if not getattr(shape, "has_text_frame", False):
+        return ""
+    return re.sub(r"\s+", " ", str(getattr(shape, "text", "") or "")).strip()
+
+
+def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int) -> dict[str, bool]:
+    bottom_footer = False
+    right_rail_headings = 0
+    right_rail_bodies = 0
+    right_rail_text_chars = 0
+    right_rail_tables = 0
+    decision_box_signals = 0
+    lower_right_text_count = 0
+
+    for shape in getattr(slide, "shapes", []):
+        region = _pptx_shape_region(shape, slide_w, slide_h)
+        text = _pptx_shape_text(shape)
+        text_len = len(text)
+        has_table = bool(getattr(shape, "has_table", False))
+        has_chart = bool(getattr(shape, "has_chart", False))
+
+        if (
+            text_len >= 12
+            and region["y"] >= 0.88
+            and region["w"] >= 0.45
+            and region["h"] <= 0.08
+        ):
+            bottom_footer = True
+
+        is_right_side = (
+            region["x"] >= 0.66
+            and region["y"] >= 0.14
+            and region["y2"] <= 0.90
+            and region["w"] <= 0.34
+        )
+        if is_right_side:
+            if text_len:
+                right_rail_text_chars += text_len
+                if region["h"] <= 0.06 and text_len <= 24:
+                    right_rail_headings += 1
+                if region["h"] >= 0.025 or text_len >= 18:
+                    right_rail_bodies += 1
+                if region["x"] >= 0.74 and region["y"] >= 0.78:
+                    lower_right_text_count += 1
+            if has_table or has_chart:
+                right_rail_tables += 1
+            if (
+                region["y"] >= 0.18
+                and (
+                    "决策" in text
+                    or "判断" in text
+                    or "行动" in text
+                    or "go / no-go" in text.lower()
+                    or "go/no-go" in text.lower()
+                )
+            ):
+                decision_box_signals += 1
+            if (
+                (has_table or has_chart)
+                and region["y"] >= 0.15
+                and region["h"] >= 0.18
+            ):
+                decision_box_signals += 1
+            if (
+                text_len >= 18
+                and region["y"] >= 0.24
+                and region["h"] >= 0.08
+            ):
+                decision_box_signals += 1
+
+    right_thesis_rail = (
+        right_rail_text_chars >= 40
+        and right_rail_headings >= 1
+        and (right_rail_bodies >= 2 or right_rail_tables >= 1)
+    )
+    decision_box = (
+        decision_box_signals >= 2
+        or (
+            right_rail_text_chars >= 25
+            and right_rail_headings >= 1
+            and right_rail_tables >= 1
+        )
+        or (
+            decision_box_signals >= 1
+            and lower_right_text_count >= 3
+        )
+    )
+
+    return {
+        "C02": right_thesis_rail,
+        "C03": decision_box,
+        "C06": bottom_footer,
+    }
+
+
+def check_pptx_required_shared_components(
+    task_dir: Path,
+    pptx: Path,
+    issues: list[str],
+) -> dict[str, object]:
+    manifest_path = task_dir / "qa" / "direct_build_prompt_manifest.json"
+    if not manifest_path.exists():
+        return {
+            "ok": True,
+            "checked_component_ids": sorted(SUPPORTED_SHARED_COMPONENT_QA_IDS),
+            "slides": [],
+            "note": "direct_build_prompt_manifest.json missing; shared component QA skipped",
+        }
+    data = _read_json_file(manifest_path)
+    slides = data.get("slides") if isinstance(data, dict) else None
+    if not isinstance(slides, list):
+        return {
+            "ok": False,
+            "checked_component_ids": sorted(SUPPORTED_SHARED_COMPONENT_QA_IDS),
+            "slides": [],
+            "note": "direct_build_prompt_manifest.json slides invalid",
+        }
+    try:
+        from pptx import Presentation
+    except Exception:
+        issues.append("python-pptx unavailable; cannot inspect shared components in PPTX")
+        return {
+            "ok": False,
+            "checked_component_ids": sorted(SUPPORTED_SHARED_COMPONENT_QA_IDS),
+            "slides": [],
+            "note": "python-pptx unavailable",
+        }
+
+    prs = Presentation(pptx)
+    slide_reports: list[dict[str, object]] = []
+    missing_count = 0
+    for idx, plan_entry in enumerate(slides, start=1):
+        if idx > len(prs.slides) or not isinstance(plan_entry, dict):
+            continue
+        required = [
+            str(item).strip().upper()
+            for item in (plan_entry.get("shared_components") if isinstance(plan_entry.get("shared_components"), list) else [])
+            if str(item).strip().upper()
+        ]
+        if not required:
+            continue
+        detected = detect_shared_components_on_slide(prs.slides[idx - 1], prs.slide_width, prs.slide_height)
+        checked = [cid for cid in required if cid in SUPPORTED_SHARED_COMPONENT_QA_IDS]
+        unsupported = [cid for cid in required if cid not in SUPPORTED_SHARED_COMPONENT_QA_IDS]
+        present = [cid for cid in checked if detected.get(cid)]
+        missing = [cid for cid in checked if not detected.get(cid)]
+        if missing:
+            missing_count += 1
+            issues.append(
+                f"PPTX slide {idx} missing required shared component(s): {', '.join(missing)}. "
+                "Selected layout planned these structures, but the rendered slide did not show a detectable matching module."
+            )
+        slide_reports.append({
+            "slide": idx,
+            "required": required,
+            "checked": checked,
+            "present": present,
+            "missing": missing,
+            "unsupported": unsupported,
+        })
+    return {
+        "ok": missing_count == 0,
+        "checked_component_ids": sorted(SUPPORTED_SHARED_COMPONENT_QA_IDS),
+        "slides": slide_reports,
+        "failed_slides": missing_count,
+        "passed_slides": len(slide_reports) - missing_count,
+    }
+
+
 def check_pptx_file(pptx: Path, expected: int, issues: list[str]) -> dict[str, object] | None:
     if not pptx.exists():
         issues.append(f"PPTX missing: {pptx}")
@@ -12694,6 +12879,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         )
         if direct_pptx:
             counts["powerpoint_review"] = check_powerpoint_review(task_dir, expected, issues, pptx)
+            counts["shared_component_presence"] = check_pptx_required_shared_components(task_dir, pptx, issues)
     if stage in {"delivery"}:
         counts.update(check_delivery_files(task_dir, expected, issues))
     if stage in {"pipeline"}:

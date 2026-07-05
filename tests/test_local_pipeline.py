@@ -228,6 +228,19 @@ class LocalPipelineTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(check.returncode, 0, msg=f"{check.stdout}\n{check.stderr}")
+            payload = json.loads(check.stdout)
+            self.assertIn("shared_component_presence", payload)
+            self.assertTrue(payload["shared_component_presence"]["ok"])
+            slide_reports = payload["shared_component_presence"]["slides"]
+            self.assertTrue(any(report["checked"] for report in slide_reports))
+            self.assertTrue(
+                any("C02" in report["present"] for report in slide_reports),
+                msg=check.stdout,
+            )
+            self.assertTrue(
+                any("C06" in report["present"] for report in slide_reports),
+                msg=check.stdout,
+            )
 
     def test_docs_focus_on_skill_itself_not_repo_history(self) -> None:
         docs = {

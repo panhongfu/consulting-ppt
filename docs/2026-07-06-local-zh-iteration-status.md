@@ -24,10 +24,17 @@
 - 能对长 deck 做页型路由与无重复约束
   - `<=25` 页尽量不重复用户可见页型
   - `<=50` 页尽量不重复底层真布局
+- 能在 `pptx` 验收阶段检查部分共享组件是否真正落到页上
+  - 当前已纳入检查：`C02 Right Thesis Rail`
+  - 当前已纳入检查：`C03 Decision Box`
+  - 当前已纳入检查：`C06 Takeaway Footer`
 
 ## 2. 本轮刚补强的点
 
-这轮的重点不是新增页数，而是把 reference-bound 页面继续改成真正吃源材料的 source-driven 页面。
+这轮的重点不是新增页数，而是同时推进两件事：
+
+- 把 reference-bound 页面继续改成真正吃源材料的 source-driven 页面
+- 让共享组件不只停留在 packet 合同里，而是开始进入 `pptx` 质检
 
 已补强页面：
 
@@ -46,13 +53,16 @@
 - 第 11 页改为围绕 `热管理角色 / 泵应用角色 / 制药工艺角色 / 怎么找人` 的角色交叉点
 - 第 12 页改为围绕 `第一阶段验证 A 线 / 第二阶段评估 B 线 / 输出物和访谈路径` 的行动路线
 - 真实成稿里不再命中上述典型参考残留词
+- 第 7 页中心框架页已补出更明确的 `Right Thesis Rail`
+- 第 11 页专家画像页已补出更明确的 `Decision Box`
+- `check --stage pptx` 已能识别这类组件是否在成稿里真正出现
 
 ## 3. 本轮验证结果
 
 代码与测试：
 
 - `python3 -m unittest tests/test_prompt_story_selection.py tests/test_prompt_plan_evidence.py tests/test_local_pipeline.py`
-- 结果：`53 tests OK`
+- 结果：`54 tests OK`
 
 真实任务闭环：
 
@@ -82,7 +92,7 @@
 - `A15 company_performance_board`
 - `A18 procurement_decision_sheet`
 
-### 4.2 共享组件还没有被真正显式建模
+### 4.2 共享组件仍然只完成了第一阶段显式化
 
 当前很多页面已经隐含使用：
 
@@ -92,7 +102,13 @@
 - 指标条
 - 表格摘要
 
-但这些还没有成为真正的“可组合组件层”。
+这一层现在已经比之前前进了一步：
+
+- prompt 元数据里已有 `shared_components`
+- packet 里已有共享组件合同
+- `pptx check` 已开始对 `C02/C03/C06` 做存在性检查
+
+但它还没有成为完整的“可组合组件层”。
 
 这会导致：
 
@@ -115,13 +131,14 @@
 推荐继续按这个顺序推进：
 
 1. 继续扫 reference-bound renderer，把仍有借壳风险的页面逐页 source-driven 化
-2. 把共享组件显式化，至少先沉淀：
+2. 继续把共享组件显式化，至少先沉淀：
    - `Top KPI Ribbon`
    - `Right Thesis Rail`
    - `Decision Box`
    - `Logic Bands`
    - `Legend Row`
    - `Takeaway Footer`
+   同时把尚未进入 QA 的组件继续补到可检测状态
 3. 用 `krohne 10p` 和 `medical 13p` 两套 benchmark 做横向比较
 4. 再补高价值增强页型，而不是盲目扩模板数量
 

@@ -597,6 +597,66 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertNotIn("工业4.0", slide12_text)
             self.assertNotIn("Open Innovation", slide12_text)
 
+    def test_medical_longdeck_pptx_check_reports_required_shared_components(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="paopao-medical-longdeck-shared-") as tmp:
+            task_dir = Path(tmp)
+            self._materialize_medical_longdeck_fixture(task_dir)
+
+            plan = paopao_run.select_prompt_plan(
+                task_dir,
+                expected=13,
+                topic="屏蔽式三螺杆泵医疗领域扫盲与访谈准备简报",
+            )
+            ((task_dir / "analysis") / "prompt_selection_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                packet_result = paopao_run.cmd_prepare_direct_build_packets(
+                    type("Args", (), {"task_dir": str(task_dir)})()
+                )
+                self.assertEqual(packet_result, 0)
+
+            scaffold = subprocess.run(
+                [
+                    "python3",
+                    str(RUNNER),
+                    "scaffold-direct-build-script",
+                    "--task-dir",
+                    str(task_dir),
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scaffold.returncode, 0, msg=f"{scaffold.stdout}\n{scaffold.stderr}")
+
+            built = subprocess.run(
+                ["python3", str(task_dir / "build_deck.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, msg=f"{built.stdout}\n{built.stderr}")
+
+            issues: list[str] = []
+            report = paopao_run.check_pptx_required_shared_components(
+                task_dir,
+                task_dir / "pptx" / "deck.pptx",
+                issues,
+            )
+
+            self.assertTrue(report["ok"], msg=str(issues))
+            by_slide = {item["slide"]: item for item in report["slides"]}
+            self.assertIn(11, by_slide)
+            self.assertIn(12, by_slide)
+            self.assertIn("C03", by_slide[11]["present"])
+            self.assertIn("C06", by_slide[11]["present"])
+            self.assertIn("C03", by_slide[12]["present"])
+            self.assertIn("C06", by_slide[12]["present"])
+
     def test_krohne_ten_page_build_keeps_native_exhibits_on_value_chain_and_framework_pages(self) -> None:
         with tempfile.TemporaryDirectory(prefix="paopao-krohne-10p-exhibits-") as tmp:
             task_dir = Path(tmp)

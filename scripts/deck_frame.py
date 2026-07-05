@@ -4695,6 +4695,13 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
     )
     while len(role_lines) < 4:
         role_lines.append(f"角色 {len(role_lines) + 1}")
+    decision_lines = _meaningful_signal_lines(
+        decision_items, proof_points, evidence_items,
+        fallback=["先锁定角色交叉点", "再按场景和岗位搜人"],
+        limit=2,
+    )
+    while len(decision_lines) < 2:
+        decision_lines.append(f"判断 {len(decision_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
     nav = ["01: 角色交叉点", "02: 场景口径", "03: 找人方法", "04: 访谈价值"]
@@ -4749,13 +4756,21 @@ def render_ref_rice_cooker_research_layer_grid_page(sl, *, thesis="", metrics=No
             oval(sl, x0 + 0.22, y0 + 0.58 + j * 0.32, 0.05, fill=C_PRIMARY, bcolor=C_PRIMARY)
             txt(sl, x0 + 0.40, y0 + 0.50 + j * 0.32, col_w - 0.62, 0.18, [[(bullet, 8.4, C_TEXT, False)]], line_spacing=0.92, space_after=0)
 
+    box(sl, 9.74, 5.82, 3.08, 0.68, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
+    box(sl, 9.74, 5.82, 3.08, 0.22, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
+    _one_line(sl, 10.08, 5.90, 2.40, 0.08, "下一步决策", 10.2, C_WHITE, True, align=PP_ALIGN.CENTER)
+    for i, line_text in enumerate(decision_lines[:2]):
+        yy = 6.08 + i * 0.16
+        oval(sl, 9.94, yy, 0.05, fill=C_PRIMARY, bcolor=C_PRIMARY)
+        _one_line(sl, 10.08, yy - 0.01, 2.40, 0.08, line_text, 8.0, C_TEXT, False)
+
     by = 6.42
     box(sl, 0.42, by, 1.40, 0.58, fill=C_PRIMARY, bcolor=C_PRIMARY)
     line(sl, 1.82, by, 2.08, by + 0.29, C_PRIMARY, 1.4)
     line(sl, 1.82, by + 0.58, 2.08, by + 0.29, C_PRIMARY, 1.4)
-    box(sl, 2.08, by, 10.78, 0.58, fill=C_WHITE, bcolor=C_BORDER, bw=0.8)
+    box(sl, 2.08, by, 7.34, 0.58, fill=C_WHITE, bcolor=C_BORDER, bw=0.8)
     _one_line(sl, 0.62, by + 0.23, 0.86, 0.10, "核心结论", 12.8, C_WHITE, True, align=PP_ALIGN.CENTER)
-    _one_line(sl, 2.28, by + 0.23, 9.92, 0.10, "先围绕角色交叉点搜人，比围绕产品名搜‘专家’更容易命中真正知道场景的人。", 11.4, C_TEXT, False)
+    _one_line(sl, 2.28, by + 0.23, 6.90, 0.10, "先围绕角色交叉点搜人，比围绕产品名搜‘专家’更容易命中真正知道场景的人。", 10.8, C_TEXT, False)
     _one_line(sl, 0.42, 7.16, 8.80, 0.10, "来源：源材料分析、专家画像判断与锁定构建包。", 6.0, C_PRIMARY, False)
 
 
@@ -4820,15 +4835,35 @@ def render_ref_sapiens_org_growth_dashboard_page(sl, *, thesis="", metrics=None,
 def render_ref_sapiens_growth_indicator_network_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
     """Bound to sapiens-business-insight-5p/image2_reference_03: growth metric orbit with benefit/risk side cards."""
     thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart = _page_inputs(thesis, metrics, evidence_items, story_cards, proof_points, decision_items, chart)
+    rail_lines = _meaningful_signal_lines(
+        decision_items, proof_points, evidence_items,
+        fallback=["技术适配更强", "采购链更清晰", "验证路径更短"],
+        limit=3,
+    )
+    while len(rail_lines) < 3:
+        rail_lines.append(f"判断 {len(rail_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
     box(sl, 0, 0, SW, 0.50, fill=C_PRIMARY, bcolor=C_PRIMARY)
-    _one_line(sl, 0.42, 0.88, 12.40, 0.42, "增长指标可能掩盖体验成本，管理者必须同时看系统与个体", 23, C_TEXT, True)
+    _one_line(sl, 0.42, 0.88, 12.40, 0.42, fit(thesis), 22, C_TEXT, True)
     box(sl, 0.44, 2.70, 2.66, 1.78, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
     _one_line(sl, 0.88, 3.08, 1.58, 0.12, "规模成功", 12, C_TEXT, True, align=PP_ALIGN.CENTER)
     txt(sl, 0.82, 3.48, 1.80, 0.52, [[("数量与产能提升可以让系统更强，但并不自动改善个体处境。", 8.0, C_TEXT, False)]], line_spacing=0.90, space_after=0)
-    box(sl, 10.08, 3.02, 2.58, 1.48, fill=C_WHITE, bcolor=C_ACCENT, bw=0.8, rounded=True)
-    _one_line(sl, 10.70, 3.40, 1.40, 0.12, "体验缺口", 12, C_TEXT, True, align=PP_ALIGN.CENTER)
-    txt(sl, 10.56, 3.78, 1.68, 0.38, [[("只看增长指标会错过员工、用户和生态伙伴压力。", 8.0, C_TEXT, False)]], line_spacing=0.90, space_after=0)
+    box(sl, 9.92, 1.70, 2.76, 3.16, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
+    box(sl, 9.92, 1.70, 2.76, 0.46, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
+    _one_line(sl, 10.22, 1.88, 2.16, 0.10, "判断栏", 12.5, C_WHITE, True, align=PP_ALIGN.CENTER)
+    rail_bodies = [
+        "优先保留最能解释为什么这条路径更容易赢的证据。",
+        "把采购链角色和场景匹配关系压成管理判断。",
+        "让验证路径比概念框架更靠前，避免页面只停留在示意层。",
+    ]
+    for i, line_text in enumerate(rail_lines[:3]):
+        ry = 2.34 + i * 0.76
+        oval(sl, 10.16, ry, 0.38, fill=None, bcolor=C_PRIMARY, bw=1.0)
+        _one_line(sl, 10.16, ry + 0.12, 0.38, 0.08, str(i + 1), 9.2, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+        _one_line(sl, 10.64, ry + 0.04, 1.76, 0.11, line_text, 9.6, C_TEXT, True)
+        txt(sl, 10.64, ry + 0.18, 1.76, 0.20, [[(rail_bodies[i], 7.2, C_TEXT, False)]], line_spacing=0.90, space_after=0)
+        if i < 2:
+            line(sl, 10.08, ry + 0.52, 12.42, ry + 0.52, C_BORDER, 0.55)
     oval(sl, 5.62, 2.88, 1.88, fill=C_PANEL, bcolor=C_PRIMARY, bw=1.6)
     _one_line(sl, 5.92, 3.28, 1.28, 0.16, "增长引擎", 14, C_TEXT, True, align=PP_ALIGN.CENTER)
     _one_line(sl, 5.90, 3.68, 1.32, 0.12, "规模 / 产能 / 效率\n不等于体验改善", 9.0, C_TEXT, True, align=PP_ALIGN.CENTER)
@@ -4842,8 +4877,8 @@ def render_ref_sapiens_growth_indicator_network_page(sl, *, thesis="", metrics=N
         line(sl, 6.56, 3.52, x0 + 0.62, y0 + 0.62, C_PRIMARY, 1.0 if num in {"1", "2", "4"} else 0.7)
     box(sl, 0.42, 6.24, 12.36, 0.62, fill=C_PRIMARY, bcolor=C_PRIMARY)
     _one_line(sl, 0.70, 6.46, 1.28, 0.10, "关键启发:", 12, C_WHITE, True)
-    _one_line(sl, 2.46, 6.46, 9.20, 0.10, "增长战略需要同时设置规模指标和体验指标，否则“成功”会变成反噬。", 11.2, C_WHITE, True)
-    _one_line(sl, 0.42, 7.14, 7.80, 0.10, "来源：《人类简史》中文版，2014；第82-99页附近", 6.0, C_GREY, False)
+    _one_line(sl, 2.46, 6.46, 9.20, 0.10, fit(thesis), 10.8, C_WHITE, True)
+    _one_line(sl, 0.42, 7.14, 7.80, 0.10, "来源：源材料分析、机制框架判断与锁定构建包。", 6.0, C_GREY, False)
 
 
 def render_ref_sapiens_future_dashboard_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
