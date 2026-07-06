@@ -876,6 +876,11 @@ class PromptPlanEvidenceTests(unittest.TestCase):
                 for shape in prs.slides[1].shapes
                 if getattr(shape, "has_text_frame", False) and shape.text.strip()
             )
+            slide3_text = "\n".join(
+                " ".join(shape.text.split())
+                for shape in prs.slides[2].shapes
+                if getattr(shape, "has_text_frame", False) and shape.text.strip()
+            )
             slide6_text = "\n".join(
                 " ".join(shape.text.split())
                 for shape in prs.slides[5].shapes
@@ -886,11 +891,21 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("访谈准备", slide1_text)
             self.assertNotIn("Princeton dissertation", slide1_text)
             self.assertNotIn("microeconomic", slide1_text.lower())
+            self.assertNotIn("模块1", slide1_text)
+            self.assertNotIn("来源：锁定构建包与源材料分析。", slide1_text)
 
             self.assertIn("范围界定", slide2_text)
             self.assertIn("技术拆解", slide2_text)
             self.assertIn("场景判断", slide2_text)
             self.assertNotIn("中国血脂管理指南", slide2_text)
+            self.assertNotIn("模块1", slide2_text)
+            self.assertNotIn("来源：锁定构建包与源材料分析。", slide2_text)
+
+            self.assertIn("影像液冷优先", slide3_text)
+            self.assertIn("制药输送可跟踪", slide3_text)
+            self.assertIn("患者液路暂缓", slide3_text)
+            self.assertNotIn("模块1", slide3_text)
+            self.assertNotIn("来源：锁定构建包与源材料分析。", slide3_text)
 
             self.assertIn("A 线优先", slide6_text)
             self.assertIn("B 线跟踪", slide6_text)

@@ -6118,13 +6118,78 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                 if any(token in text for token in ("风险", "约束", "门槛")):
                     return fit_text("这类约束决定投入边界，不能只写机会而不写限制。", 44)
                 return fit_text(f"需要补充“{{text}}”这一维度如何支撑中心判断。", 44)
+            if component == "render_ref_microeconomic_thesis_board_page":
+                cover_focus = unique_lines(slide_section_evidence() + evidence + assignment_evidence(), limit=3)
+                while len(cover_focus) < 3:
+                    cover_focus.append(["扫盲简报", "访谈准备", "内部使用"][len(cover_focus)])
+                return {{
+                    "thesis": title_hint,
+                    "metrics": [
+                        ("用途", "扫盲", "帮助团队统一主题与研究边界"),
+                        ("准备", "访谈", "为后续专家访谈准备问题与路径"),
+                        ("口径", "内部", "避免过早下最终市场结论"),
+                    ],
+                    "evidence_items": [(item, item) for item in cover_focus],
+                    "story_cards": [
+                        {{
+                            "title": "封面原则",
+                            "bullets": [
+                                fit_text("先说明这份简报是做什么的，再进入定义、应用与竞争页。", 48),
+                                fit_text("封面要先统一研究口径，而不是抢先给出终局市场结论。", 48),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [
+                        {{"title": "扫盲简报", "body": "先帮助团队统一专题名称、范围界定与研究语境。"}},
+                        {{"title": "访谈准备", "body": "后续页面围绕专家名单、问题设计和验证路径展开。"}},
+                        {{"title": "内部使用", "body": "当前仍是研究工作底稿，不把封面写成最终结论页。"}},
+                    ],
+                    "decision_items": [("S1", cover_focus[0]), ("S2", cover_focus[1]), ("S3", cover_focus[2])],
+                    "chart": {{}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
+            if component == "render_ref_lipid_landing_path_grid_page":
+                agenda_steps = unique_lines(slide_section_evidence() + evidence + assignment_evidence(), limit=5)
+                while len(agenda_steps) < 5:
+                    agenda_steps.append(["范围界定", "技术拆解", "场景判断", "竞争替代", "访谈落地"][len(agenda_steps)])
+                return {{
+                    "thesis": title_hint,
+                    "metrics": metrics,
+                    "evidence_items": agenda_steps,
+                    "story_cards": [
+                        {{
+                            "title": "目录原则",
+                            "bullets": [
+                                fit_text("目录页不是留白缓冲，而是先把整套 deck 的阅读路径讲清楚。", 48),
+                                fit_text("先范围界定，再技术拆解和场景判断，最后落到竞争替代与访谈动作。", 48),
+                            ],
+                        }}
+                    ],
+                    "proof_points": [
+                        {{"title": "范围界定", "body": "先定义研究对象和边界，避免把技术扫盲与市场测算混在一起。"}},
+                        {{"title": "技术拆解", "body": "再拆技术对象、应用结构和关键接口，给中段分析铺路。"}},
+                        {{"title": "场景判断", "body": "中段先给场景优先级，再进入竞争替代与访谈落地。"}},
+                    ],
+                    "decision_items": [("S1", agenda_steps[0]), ("S2", agenda_steps[1]), ("S3", agenda_steps[2])],
+                    "chart": {{}},
+                    "region": main_region(),
+                    "variant": variant,
+                }}
             if component == "scr_dashboard_thesis_rail":
                 priority_items = evidence[:3] or ["优先级判断 1", "优先级判断 2", "优先级判断 3"]
                 return {{
                     "situation": {{
                         "bullets": [fit_text(priority_items[0], 48)],
                         "metrics": metrics[:2],
-                        "chart": chart_spec(priority_items[:2]),
+                        "chart": {{
+                            "title": "优先级信号",
+                            "categories": [fit_text(priority_items[0], 18), fit_text(priority_items[1] if len(priority_items) > 1 else priority_items[0], 18)],
+                            "series": [("优先级", [3, 2])],
+                            "chart_type": "column",
+                            "show_legend": False,
+                            "label_fmt": "0",
+                        }},
                     }},
                     "complication": {{
                         "engines": [
@@ -7599,6 +7664,9 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
             if selected_component in {{
                 "render_market_status_page",
                 "render_ref_coffee_penetration_dashboard_page",
+                "render_ref_lipid_landing_path_grid_page",
+                "render_ref_microeconomic_thesis_board_page",
+                "scr_dashboard_thesis_rail",
             }}:
                 draw_nav(sl, active_index)
                 return
@@ -11896,6 +11964,7 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
     upper_ribbon_bodies = 0
     bottom_footer = False
     logic_band_positions: list[tuple[float, float]] = []
+    logic_band_label_positions: list[tuple[float, float]] = []
     logic_band_table = False
     right_rail_headings = 0
     right_rail_bodies = 0
@@ -11945,6 +12014,17 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
             and LOGIC_BAND_MARKER_RE.fullmatch(text)
         ):
             logic_band_positions.append((region["x"], region["y"]))
+        normalized_text = re.sub(r"\s+", "", text)
+        if (
+            text_len >= 2
+            and text_len <= 12
+            and normalized_text
+            and not normalized_text.isdigit()
+            and 0.18 <= region["y"] <= 0.62
+            and region["h"] <= 0.035
+            and 0.05 <= region["w"] <= 0.18
+        ):
+            logic_band_label_positions.append((region["x"], region["y"]))
         if (
             has_table
             and region["w"] >= 0.70
@@ -12007,6 +12087,10 @@ def detect_shared_components_on_slide(slide: object, slide_w: int, slide_h: int)
         xs = [x for x, _ in logic_band_positions]
         ys = [y for _, y in logic_band_positions]
         logic_bands = (max(xs) - min(xs) >= 0.20) or (max(ys) - min(ys) >= 0.12 and len(logic_band_positions) >= 3)
+    if not logic_bands and len(logic_band_label_positions) >= 4:
+        xs = [x for x, _ in logic_band_label_positions]
+        ys = [y for _, y in logic_band_label_positions]
+        logic_bands = (max(xs) - min(xs) >= 0.45) and (max(ys) - min(ys) <= 0.42)
     logic_bands = logic_bands or logic_band_table
     right_thesis_rail = (
         right_rail_text_chars >= 40

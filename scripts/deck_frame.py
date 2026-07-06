@@ -4743,10 +4743,10 @@ def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evid
     while len(agenda_lines) < 5:
         agenda_lines.append(f"议程 {len(agenda_lines) + 1}")
     box(sl, 0, 0, SW, SH, fill=C_WHITE, bcolor=None)
-    _one_line(sl, 0.20, 0.24, 12.80, 0.42, fit(thesis), 22, RGBColor(4, 31, 84), True)
+    _one_line(sl, 0.20, 0.48, 12.80, 0.34, fit(thesis), 20.5, RGBColor(4, 31, 84), True)
     for i, tab in enumerate(["01 范围", "02 章节", "03 路径"]):
-        box(sl, 0.20 + i * 4.32, 0.86, 4.22, 0.34, fill=C_PRIMARY if i == 2 else C_WHITE, bcolor=C_BORDER, bw=0.5, rounded=True)
-        _one_line(sl, 0.20 + i * 4.32, 0.98, 4.22, 0.10, tab, 11.5, C_WHITE if i == 2 else C_GREY, True, align=PP_ALIGN.CENTER)
+        box(sl, 0.20 + i * 4.32, 0.92, 4.22, 0.34, fill=C_PRIMARY if i == 2 else C_WHITE, bcolor=C_BORDER, bw=0.5, rounded=True)
+        _one_line(sl, 0.20 + i * 4.32, 1.04, 4.22, 0.10, tab, 11.5, C_WHITE if i == 2 else C_GREY, True, align=PP_ALIGN.CENTER)
     steps = [
         ("范围", [agenda_lines[0], "先界定专题边界，避免把技术扫盲和市场测算混成一个问题。"]),
         ("拆解", [agenda_lines[1], "先拆技术对象与应用结构，再进入判断。"]),
@@ -4756,13 +4756,13 @@ def render_ref_lipid_landing_path_grid_page(sl, *, thesis="", metrics=None, evid
     ]
     for i, (head, bullets) in enumerate(steps):
         x0 = 0.22 + i * 2.55
-        box(sl, x0, 1.36, 2.42, 1.98, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8)
-        _one_line(sl, x0 + 0.28, 1.58, 0.34, 0.10, str(i + 1), 13, C_WHITE, True, align=PP_ALIGN.CENTER)
-        oval(sl, x0 + 0.18, 1.48, 0.38, fill=C_PRIMARY, bcolor=C_PRIMARY)
-        _one_line(sl, x0 + 0.78, 1.54, 1.30, 0.14, head, 12, C_PRIMARY, True)
-        _bullets(sl, x0 + 0.78, 2.02, 1.42, 0.86, bullets, size=7.5, max_items=3)
+        box(sl, x0, 1.42, 2.42, 1.92, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.8)
+        _one_line(sl, x0 + 0.28, 1.64, 0.34, 0.10, str(i + 1), 13, C_WHITE, True, align=PP_ALIGN.CENTER)
+        oval(sl, x0 + 0.18, 1.54, 0.38, fill=C_PRIMARY, bcolor=C_PRIMARY)
+        _one_line(sl, x0 + 0.78, 1.60, 1.30, 0.14, head, 12, C_PRIMARY, True)
+        _bullets(sl, x0 + 0.78, 2.08, 1.42, 0.80, bullets, size=7.5, max_items=3)
         if i < 4:
-            _one_line(sl, x0 + 2.28, 2.22, 0.30, 0.14, ">", 19, C_PRIMARY, True, align=PP_ALIGN.CENTER)
+            _one_line(sl, x0 + 2.28, 2.24, 0.30, 0.14, ">", 19, C_PRIMARY, True, align=PP_ALIGN.CENTER)
     box(sl, 0.22, 3.58, 9.26, 2.14, fill=C_WHITE, bcolor=C_PRIMARY, bw=0.9, rounded=True)
     box(sl, 0.22, 3.58, 9.26, 0.36, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
     _one_line(sl, 0.22, 3.70, 9.26, 0.10, "本简报阅读路径与页型分工", 10.5, C_WHITE, True, align=PP_ALIGN.CENTER)
@@ -4914,8 +4914,18 @@ def render_ref_microeconomic_thesis_board_page(sl, *, thesis="", metrics=None, e
         first_col_style=True,
     )
     box(sl, 0.42, 6.12, 12.40, 0.68, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=True)
-    txt(sl, 1.20, 6.30, 10.80, 0.24, [[("这页应像咨询项目封面一样先界定主题、用途与阅读预期。", 10.6, C_WHITE, True)]], line_spacing=0.90, space_after=0, align=PP_ALIGN.CENTER)
-    _one_line(sl, 0.42, 7.14, 8.60, 0.10, "来源：锁定构建包与源材料分析。", 6.2, C_GREY, False)
+    txt(
+        sl,
+        0.94,
+        6.26,
+        11.36,
+        0.28,
+        [[("用途：用于扫盲、访谈准备与后续研究口径统一，不在封面页直接下最终市场结论。", 10.1, C_WHITE, True)]],
+        line_spacing=0.90,
+        space_after=0,
+        align=PP_ALIGN.CENTER,
+    )
+    _one_line(sl, 0.42, 7.14, 9.20, 0.10, "工作底稿：内部研究使用，后续页面将继续补充定义、应用、竞争与访谈路径。", 6.0, C_GREY, False)
 
 
 def render_ref_microeconomic_anxiety_roadmap_page(sl, *, thesis="", metrics=None, evidence_items=None, story_cards=None, proof_points=None, decision_items=None, chart=None, region=None, variant=None):
