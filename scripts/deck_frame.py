@@ -975,6 +975,8 @@ def evaluation_matrix_summary(
     rows,
     summaries=None,
     legend=None,
+    thesis="",
+    takeaway="",
     region=None,
     variant=None,
 ):
@@ -1002,18 +1004,23 @@ def evaluation_matrix_summary(
         "native_benchmark_matrix_readout",
     }
     native_table_variant = variant in {"", "native_benchmark_matrix_readout"}
+    title_h = 0.42 if thesis else 0.0
+    takeaway_h = 0.56 if takeaway else 0.0
     summary_h = 0.0 if rail_variant else (0.88 if summaries else 0.0)
     legend_h = 0.34
     gap = 0.12
+    content_y = y + title_h + (0.08 if thesis else 0.0)
     rail_w = min(2.25, w * 0.20) if rail_variant and summaries else 0
     table_w = w - rail_w - (0.16 if rail_w else 0)
     rail_left = variant in {"risk_assessment_matrix", "image2_risk_register_table"} and rail_w
     rail_x = x if rail_left else x + table_w + (0.16 if rail_w else 0)
     table_x = x + rail_w + 0.16 if rail_left else x
-    table_h = h - summary_h - legend_h - gap * (1 + (1 if summaries else 0))
+    table_h = h - title_h - takeaway_h - summary_h - legend_h - gap * (1 + (1 if summaries else 0) + (1 if thesis else 0) + (1 if takeaway else 0))
     if table_h < 2.6:
-        table_h = h - legend_h - gap
+        table_h = h - title_h - takeaway_h - legend_h - gap * (1 + (1 if thesis else 0) + (1 if takeaway else 0))
         summary_h = 0
+    if thesis:
+        _one_line(sl, x, y + 0.02, w, title_h, fit(thesis), 21, RGBColor(4, 31, 84), True)
 
     columns = list(columns or [])[:7]
     rows = list(rows or [])[:9]
@@ -1045,8 +1052,8 @@ def evaluation_matrix_summary(
             while len(rendered) < ncols:
                 rendered.append("")
             native_rows.append(rendered[:ncols])
-        add_table(sl, table_x, y, table_w, table_h, columns[:ncols], native_rows[:9])
-        legend_y = y + table_h + gap
+        add_table(sl, table_x, content_y, table_w, table_h, columns[:ncols], native_rows[:9])
+        legend_y = content_y + table_h + gap
         box(sl, table_x, legend_y, table_w, legend_h, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
         item_w = min(1.65, table_w / max(3, len(legend)))
         for i, (label, marker) in enumerate(legend[:4]):
@@ -1055,11 +1062,12 @@ def evaluation_matrix_summary(
             _one_line(sl, lx + 0.24, legend_y + 0.04, item_w - 0.30, legend_h - 0.08,
                       label, F_LABEL, C_TEXT, False)
         if rail_w and summaries:
-            box(sl, rail_x, y, rail_w, h, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.1, rounded=False)
-            box(sl, rail_x, y, rail_w, 0.42, fill=C_PRIMARY)
-            _one_line(sl, rail_x, y, rail_w, 0.42, _ui("Readout", "判断"),
+            rail_h = h - title_h - takeaway_h - (0.08 if thesis else 0.0)
+            box(sl, rail_x, content_y, rail_w, rail_h, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.1, rounded=False)
+            box(sl, rail_x, content_y, rail_w, 0.42, fill=C_PRIMARY)
+            _one_line(sl, rail_x, content_y, rail_w, 0.42, _ui("Readout", "判断"),
                       F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
-            rail_rows = equal_rows(len(summaries), gap=0.08, region=(rail_x + 0.14, y + 0.58, rail_w - 0.28, h - 0.74))
+            rail_rows = equal_rows(len(summaries), gap=0.08, region=(rail_x + 0.14, content_y + 0.58, rail_w - 0.28, rail_h - 0.74))
             for i, summary in enumerate(summaries):
                 ry, rh = rail_rows[i]
                 metric = summary.get("metric", str(i + 1))
@@ -1086,20 +1094,27 @@ def evaluation_matrix_summary(
                 txt(sl, sx + 0.14, sy + 0.42, sw - 0.28, summary_h - 0.50,
                     [[(fit(summary.get("body", "")), F_LABEL, C_TEXT, False)]],
                     line_spacing=1.03, space_after=1)
+        if takeaway:
+            ty = legend_y + legend_h + gap
+            box(sl, table_x, ty, table_w, takeaway_h, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=False)
+            _one_line(sl, table_x + 0.18, ty + 0.18, 1.02, 0.12, _ui("Takeaway", "结论"), 10.2, C_WHITE, True)
+            txt(sl, table_x + 1.30, ty + 0.12, table_w - 1.48, takeaway_h - 0.20,
+                [[(fit(takeaway), 9.6, C_WHITE, True)]],
+                line_spacing=0.96, space_after=0)
         return
 
-    box(sl, table_x, y, table_w, table_h, fill=C_WHITE, bcolor=C_BORDER, bw=1.0, rounded=False)
-    box(sl, table_x, y, first_w, row_h, fill=C_PRIMARY)
-    _one_line(sl, table_x + 0.10, y, first_w - 0.20, row_h, columns[0],
+    box(sl, table_x, content_y, table_w, table_h, fill=C_WHITE, bcolor=C_BORDER, bw=1.0, rounded=False)
+    box(sl, table_x, content_y, first_w, row_h, fill=C_PRIMARY)
+    _one_line(sl, table_x + 0.10, content_y, first_w - 0.20, row_h, columns[0],
               F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
     for c in range(1, ncols):
         cx = table_x + first_w + (c - 1) * col_w
-        box(sl, cx, y, col_w, row_h, fill=C_PRIMARY)
-        _one_line(sl, cx + 0.08, y, col_w - 0.16, row_h,
+        box(sl, cx, content_y, col_w, row_h, fill=C_PRIMARY)
+        _one_line(sl, cx + 0.08, content_y, col_w - 0.16, row_h,
                   columns[c], F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
 
     for r, row in enumerate(rows):
-        ry = y + row_h * (r + 1)
+        ry = content_y + row_h * (r + 1)
         fill = C_WHITE if r % 2 == 0 else C_PANEL
         box(sl, table_x, ry, first_w, row_h, fill=fill, bcolor=C_BORDER, bw=0.8, rounded=False)
         _one_line(sl, table_x + 0.12, ry + 0.08, first_w - 0.24, 0.22,
@@ -1123,7 +1138,7 @@ def evaluation_matrix_summary(
                     [[(fit(cell.get("note")), F_LABEL, C_TEXT, False)]],
                     line_spacing=1.02, space_after=0)
 
-    legend_y = y + table_h + gap
+    legend_y = content_y + table_h + gap
     box(sl, table_x, legend_y, table_w, legend_h, fill=C_WHITE, bcolor=C_BORDER, bw=0.8, rounded=False)
     item_w = min(1.65, table_w / max(3, len(legend)))
     for i, (label, marker) in enumerate(legend[:4]):
@@ -1150,11 +1165,12 @@ def evaluation_matrix_summary(
                 [[(fit(summary.get("body", "")), F_LABEL, C_TEXT, False)]],
                 line_spacing=1.03, space_after=1)
     if rail_w and summaries:
-        box(sl, rail_x, y, rail_w, h, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.1, rounded=False)
-        box(sl, rail_x, y, rail_w, 0.42, fill=C_PRIMARY)
-        _one_line(sl, rail_x, y, rail_w, 0.42, _ui("Readout", "判断"),
+        rail_h = h - title_h - takeaway_h - (0.08 if thesis else 0.0)
+        box(sl, rail_x, content_y, rail_w, rail_h, fill=C_WHITE, bcolor=C_PRIMARY, bw=1.1, rounded=False)
+        box(sl, rail_x, content_y, rail_w, 0.42, fill=C_PRIMARY)
+        _one_line(sl, rail_x, content_y, rail_w, 0.42, _ui("Readout", "判断"),
                   F_SMALL, C_WHITE, True, align=PP_ALIGN.CENTER)
-        rail_rows = equal_rows(len(summaries), gap=0.08, region=(rail_x + 0.14, y + 0.58, rail_w - 0.28, h - 0.74))
+        rail_rows = equal_rows(len(summaries), gap=0.08, region=(rail_x + 0.14, content_y + 0.58, rail_w - 0.28, rail_h - 0.74))
         for i, summary in enumerate(summaries):
             ry, rh = rail_rows[i]
             metric = summary.get("metric", str(i + 1))
@@ -1164,6 +1180,13 @@ def evaluation_matrix_summary(
             txt(sl, rail_x + 0.16, ry + 0.34, rail_w - 0.32, max(0.18, rh - 0.40),
                 [[(fit(summary.get("body", "")), F_LABEL, C_TEXT, False)]],
                 line_spacing=1.03, space_after=1)
+    if takeaway:
+        ty = legend_y + legend_h + gap if summary_h == 0 else sy + summary_h + gap
+        box(sl, table_x, ty, table_w, takeaway_h, fill=C_PRIMARY, bcolor=C_PRIMARY, rounded=False)
+        _one_line(sl, table_x + 0.18, ty + 0.18, 1.02, 0.12, _ui("Takeaway", "结论"), 10.2, C_WHITE, True)
+        txt(sl, table_x + 1.30, ty + 0.12, table_w - 1.48, takeaway_h - 0.20,
+            [[(fit(takeaway), 9.6, C_WHITE, True)]],
+            line_spacing=0.96, space_after=0)
 
 
 def _num(value, default=0.0):

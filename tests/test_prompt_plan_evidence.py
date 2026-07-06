@@ -983,6 +983,8 @@ class PromptPlanEvidenceTests(unittest.TestCase):
             self.assertIn("卫生级泵竞争", slide9_text)
             self.assertIn("切换价值验证", slide9_text)
             self.assertIn("采购链", slide9_text)
+            self.assertIn("制药/生物制药输送是可关注的新兴方向", slide9_text)
+            self.assertIn("先看谁在主导，再判断是否存在真实替代窗口", slide9_text)
             self.assertIn("先看谁在主导", slide9_text)
             self.assertIn("不是现成主流答案", slide9_text)
             self.assertGreater(len(slide9_text), 200)

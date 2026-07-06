@@ -6283,10 +6283,12 @@ def render_direct_build_scaffold(task_dir: Path, manifest: dict[str, object]) ->
                         }},
                     ]
                     return {{
+                        "thesis": title_hint,
                         "columns": columns,
                         "rows": rows,
                         "summaries": summaries,
                         "legend": [("强", "filled"), ("中", "half"), ("弱", "empty")],
+                        "takeaway": fit_text("先把成熟卫生级主流泵当作对照基线，再验证卫生级三螺杆是否在特定场景具备真实替代窗口。", 88),
                         "region": main_region(),
                         "variant": "native_benchmark_matrix_readout",
                     }}
